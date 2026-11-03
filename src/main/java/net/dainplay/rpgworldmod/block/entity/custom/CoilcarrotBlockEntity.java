@@ -27,15 +27,41 @@ public class CoilcarrotBlockEntity extends BlockEntity {
 		super(ModBlockEntities.COILCARROTS_BLOCK_ENTITY.get(), pos, state);
 	}
 
-	public int getStage() { return stage; }
-	public float getPrevAnimationProgress() { return prevAnimationProgress; }
-	public float getAnimationProgress() { return animationProgress; }
+	public static void clientTick(Level level, BlockPos pos, BlockState state, CoilcarrotBlockEntity be) {
+		be.prevAnimationProgress = be.animationProgress;
+		if (be.animationProgress < 1f) {
+			be.animationProgress = Math.min(1f,
+					be.animationProgress + 1f / ANIMATION_DURATION_TICKS);
+		}
+	}
 
-	public float getRotationStart() { return stage > 0 ? (stage - 1) * 90f : 0f; }
-	public float getRotationEnd()   { return stage * 90f; }
+	public int getStage() {
+		return stage;
+	}
 
-	public float getOffsetStart() { return stage > 0 ? -2f / 16f : 0f; }
-	public float getOffsetEnd()   { return 0f; }
+	public float getPrevAnimationProgress() {
+		return prevAnimationProgress;
+	}
+
+	public float getAnimationProgress() {
+		return animationProgress;
+	}
+
+	public float getRotationStart() {
+		return stage > 0 ? (stage - 1) * 90f : 0f;
+	}
+
+	public float getRotationEnd() {
+		return stage * 90f;
+	}
+
+	public float getOffsetStart() {
+		return stage > 0 ? -2f / 16f : 0f;
+	}
+
+	public float getOffsetEnd() {
+		return 0f;
+	}
 
 	public boolean canClick(Direction clicked) {
 		if (clicked.getAxis().isVertical()) return false;
@@ -67,19 +93,11 @@ public class CoilcarrotBlockEntity extends BlockEntity {
 	private Direction getNextClockwise(Direction dir) {
 		return switch (dir) {
 			case NORTH -> Direction.EAST;
-			case EAST  -> Direction.SOUTH;
+			case EAST -> Direction.SOUTH;
 			case SOUTH -> Direction.WEST;
-			case WEST  -> Direction.NORTH;
-			default    -> dir;
+			case WEST -> Direction.NORTH;
+			default -> dir;
 		};
-	}
-
-	public static void clientTick(Level level, BlockPos pos, BlockState state, CoilcarrotBlockEntity be) {
-		be.prevAnimationProgress = be.animationProgress;
-		if (be.animationProgress < 1f) {
-			be.animationProgress = Math.min(1f,
-					be.animationProgress + 1f / ANIMATION_DURATION_TICKS);
-		}
 	}
 
 	@Override

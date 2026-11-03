@@ -9,7 +9,7 @@ public enum Form implements StringRepresentable {
 
 	private final String name;
 
-	private Form(String pName) {
+	Form(String pName) {
 		this.name = pName;
 	}
 

@@ -31,6 +31,11 @@ import java.util.Map;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientPacketHandlers {
+	private static final long MAX_PULL_DURATION_MS = 5000L;
+	private static final long PULL_GAP_RESET_MS = 500L;
+	private static final double MAX_PULL_DISTANCE = 5.0;
+	private static final Map<Integer, PullData> pullDataMap = new HashMap<>();
+
 	public static void handleManaSync(int mana) {
 		ClientManaData.set(mana);
 	}
@@ -88,18 +93,6 @@ public class ClientPacketHandlers {
 			razorleaf.getEntityData().set(Razorleaf.DATA_PULL_DIRECTION_Z, (float) pullDirection.z);
 			razorleaf.getEntityData().set(Razorleaf.DATA_HAS_ITEM_IN_MOUTH, hasItemInMouth);
 		}
-	}
-
-	private static final long MAX_PULL_DURATION_MS = 5000L;
-	private static final long PULL_GAP_RESET_MS = 500L;
-	private static final double MAX_PULL_DISTANCE = 5.0;
-
-	private static final Map<Integer, PullData> pullDataMap = new HashMap<>();
-
-	private static class PullData {
-		int sourceId;
-		long startTime;
-		long lastPacketTime;
 	}
 
 	public static void handleSyncEntityMotion(int entityId, int sourceEntityId, boolean isPull,
@@ -259,6 +252,85 @@ public class ClientPacketHandlers {
 		}
 	}
 
+	public static void handleTargetValidationResult(int targetId, boolean isValid) {
+		ClientAnimateTargetData.setValidationResult(targetId, isValid);
+	}
+
+	public static void handleSyncEffect(int entityId, boolean hasEffect, int amplifier, int duration) {
+		Level level = Minecraft.getInstance().level;
+		if (level == null) return;
+		Entity entity = level.getEntity(entityId);
+		if (entity instanceof LivingEntity livingEntity) {
+			if (hasEffect) {
+				livingEntity.addEffect(new MobEffectInstance(
+						ModEffects.HAPPINESS.get(),
+						duration,
+						amplifier,
+						false, false, true
+				));
+			} else {
+				livingEntity.removeEffect(ModEffects.HAPPINESS.get());
+			}
+		}
+	}
+
+	public static void handleParanoiaSound(int entityId) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null && mc.player.getId() == entityId) {
+			mc.player.playNotifySound(
+					SoundEvents.AMBIENT_CAVE.value(),
+					SoundSource.AMBIENT,
+					2.0f, 1.0f
+			);
+		}
+	}
+
+	public static void handleFireExtinguishParticles(BlockPos fireCatcherPos, BlockPos firePos) {
+		Level level = Minecraft.getInstance().level;
+		if (level == null) return;
+
+		double catcherX = fireCatcherPos.getX() + 0.5;
+		double catcherY = fireCatcherPos.getY() + 0.5;
+		double catcherZ = fireCatcherPos.getZ() + 0.5;
+
+		double fireX = firePos.getX() + 0.5;
+		double fireY = firePos.getY() + 0.5;
+		double fireZ = firePos.getZ() + 0.5;
+
+		double dx = catcherX - fireX;
+		double dy = catcherY - fireY;
+		double dz = catcherZ - fireZ;
+
+		double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+		if (distance < 0.1) return;
+
+		dx /= distance;
+		dy /= distance;
+		dz /= distance;
+
+		double speed = distance / 8.5 * 15 * 0.03;
+
+		for (int i = 0; i < 3; i++) {
+			double offsetX = (level.random.nextDouble() - 0.5) * 0.3;
+			double offsetY = (level.random.nextDouble() - 0.5) * 0.3;
+			double offsetZ = (level.random.nextDouble() - 0.5) * 0.3;
+
+			double particleX = fireX + offsetX;
+			double particleY = fireY + offsetY;
+			double particleZ = fireZ + offsetZ;
+
+			level.addParticle(ParticleTypes.FLAME,
+					particleX, particleY, particleZ,
+					dx * speed, dy * speed, dz * speed);
+		}
+	}
+
+	private static class PullData {
+		int sourceId;
+		long startTime;
+		long lastPacketTime;
+	}
+
 	public static class BeamSoundManager {
 		private static final Map<Integer, List<PositionedLoopSound>> activeBeamSounds = new HashMap<>();
 
@@ -293,7 +365,7 @@ public class ClientPacketHandlers {
 			for (int i = 0; i < maxSize; i++) {
 				if (i < newPositions.size()) {
 					if (i < oldSounds.size()) {
-						
+
 						PositionedLoopSound sound = oldSounds.get(i);
 						sound.setPosition(newPositions.get(i));
 						sound.setActive(shouldBeActive);
@@ -410,79 +482,6 @@ public class ClientPacketHandlers {
 					oldEndSound.setVolume(0.3F);
 				}
 			}
-		}
-	}
-
-	public static void handleTargetValidationResult(int targetId, boolean isValid) {
-		ClientAnimateTargetData.setValidationResult(targetId, isValid);
-	}
-
-	public static void handleSyncEffect(int entityId, boolean hasEffect, int amplifier, int duration) {
-		Level level = Minecraft.getInstance().level;
-		if (level == null) return;
-		Entity entity = level.getEntity(entityId);
-		if (entity instanceof LivingEntity livingEntity) {
-			if (hasEffect) {
-				livingEntity.addEffect(new MobEffectInstance(
-						ModEffects.HAPPINESS.get(),
-						duration,
-						amplifier,
-						false, false, true
-				));
-			} else {
-				livingEntity.removeEffect(ModEffects.HAPPINESS.get());
-			}
-		}
-	}
-
-	public static void handleParanoiaSound(int entityId) {
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.player != null && mc.player.getId() == entityId) {
-			mc.player.playNotifySound(
-					SoundEvents.AMBIENT_CAVE.value(),
-					SoundSource.AMBIENT,
-					2.0f, 1.0f
-			);
-		}
-	}
-
-	public static void handleFireExtinguishParticles(BlockPos fireCatcherPos, BlockPos firePos) {
-		Level level = Minecraft.getInstance().level;
-		if (level == null) return;
-
-		double catcherX = fireCatcherPos.getX() + 0.5;
-		double catcherY = fireCatcherPos.getY() + 0.5;
-		double catcherZ = fireCatcherPos.getZ() + 0.5;
-
-		double fireX = firePos.getX() + 0.5;
-		double fireY = firePos.getY() + 0.5;
-		double fireZ = firePos.getZ() + 0.5;
-
-		double dx = catcherX - fireX;
-		double dy = catcherY - fireY;
-		double dz = catcherZ - fireZ;
-
-		double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-		if (distance < 0.1) return;
-
-		dx /= distance;
-		dy /= distance;
-		dz /= distance;
-
-		double speed = distance / 8.5 * 15 * 0.03;
-
-		for (int i = 0; i < 3; i++) {
-			double offsetX = (level.random.nextDouble() - 0.5) * 0.3;
-			double offsetY = (level.random.nextDouble() - 0.5) * 0.3;
-			double offsetZ = (level.random.nextDouble() - 0.5) * 0.3;
-
-			double particleX = fireX + offsetX;
-			double particleY = fireY + offsetY;
-			double particleZ = fireZ + offsetZ;
-
-			level.addParticle(ParticleTypes.FLAME,
-					particleX, particleY, particleZ,
-					dx * speed, dy * speed, dz * speed);
 		}
 	}
 }

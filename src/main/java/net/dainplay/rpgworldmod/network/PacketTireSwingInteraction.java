@@ -1,4 +1,3 @@
-
 package net.dainplay.rpgworldmod.network;
 
 import net.dainplay.rpgworldmod.entity.custom.TireSwingEntity;

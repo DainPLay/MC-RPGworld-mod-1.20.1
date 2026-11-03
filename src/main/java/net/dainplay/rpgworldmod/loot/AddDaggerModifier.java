@@ -22,13 +22,6 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class AddDaggerModifier extends LootModifier {
-	private final Item item;
-	private final float chance;
-	private final float potionEffectChance;
-	private final int enchantLevel;
-	private final float enchantChance;
-	private final boolean damaged;
-
 	public static final Supplier<Codec<AddDaggerModifier>> CODEC = Suppliers.memoize(() ->
 			RecordCodecBuilder.create(inst -> codecStart(inst)
 					.and(ForgeRegistries.ITEMS.getCodec().fieldOf("item").forGetter(m -> m.item))
@@ -39,6 +32,12 @@ public class AddDaggerModifier extends LootModifier {
 					.and(Codec.BOOL.optionalFieldOf("damaged", false).forGetter(m -> m.damaged))
 					.apply(inst, AddDaggerModifier::new)
 			));
+	private final Item item;
+	private final float chance;
+	private final float potionEffectChance;
+	private final int enchantLevel;
+	private final float enchantChance;
+	private final boolean damaged;
 
 	public AddDaggerModifier(LootItemCondition[] conditions,
 							 Item item,

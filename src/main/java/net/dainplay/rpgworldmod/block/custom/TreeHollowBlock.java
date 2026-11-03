@@ -121,15 +121,14 @@ public class TreeHollowBlock extends BaseEntityBlock {
 	private void dispenseMob(Level pLevel, BlockPos pPos, BlockState pState, Player pPlayer, BlockHitResult pHit) {
 		if (!pLevel.isClientSide) {
 			BlockEntity blockentity = pLevel.getBlockEntity(pPos);
-			if (blockentity instanceof TreeHollowBlockEntity) {
-				TreeHollowBlockEntity TreeHollowBlockEntity = (TreeHollowBlockEntity) blockentity;
+			if (blockentity instanceof TreeHollowBlockEntity TreeHollowBlockEntity) {
 				ItemStack itemstack = TreeHollowBlockEntity.getItem(0);
 				TreeHollowBlockEntity.clearContent();
 				if (!itemstack.isEmpty()) {
 					Item item = itemstack.getItem();
 					EntityType<?> entityType = (((SpawnEggItem) item).getType(itemstack.getTag()));
 					BlockPos blockpos = pHit.getBlockPos();
-					pLevel.playSound((Player) null, pPos, RPGSounds.TREE_HOLLOW_GET.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+					pLevel.playSound(null, pPos, RPGSounds.TREE_HOLLOW_GET.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
 					entityType.spawn((ServerLevel) pLevel, itemstack, pPlayer, blockpos.relative(pState.getValue(FACING)), MobSpawnType.DISPENSER, false, false);
 				}
 			}
@@ -139,13 +138,12 @@ public class TreeHollowBlock extends BaseEntityBlock {
 	private void dispenseItem(Level pLevel, BlockPos pPos, BlockState pState) {
 		if (!pLevel.isClientSide) {
 			BlockEntity blockentity = pLevel.getBlockEntity(pPos);
-			if (blockentity instanceof TreeHollowBlockEntity) {
-				TreeHollowBlockEntity TreeHollowBlockEntity = (TreeHollowBlockEntity) blockentity;
+			if (blockentity instanceof TreeHollowBlockEntity TreeHollowBlockEntity) {
 				ItemStack itemstack = TreeHollowBlockEntity.getItem(0);
 				if (!itemstack.isEmpty()) {
-					pLevel.playSound((Player) null, pPos, RPGSounds.TREE_HOLLOW_GET.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+					pLevel.playSound(null, pPos, RPGSounds.TREE_HOLLOW_GET.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
 					TreeHollowBlockEntity.clearContent();
-					double d0 = (double) EntityType.ITEM.getWidth();
+					double d0 = EntityType.ITEM.getWidth();
 					double d1 = 0.45D - d0;
 					double d2 = 1;
 					double d3 = Math.floor(pPos.getX()) + d1 + (pState.getValue(FACING) == Direction.EAST ? d2 : 0) - (pState.getValue(FACING) == Direction.WEST ? 0.5 : 0);
@@ -163,12 +161,11 @@ public class TreeHollowBlock extends BaseEntityBlock {
 	private void dropMob(Level pLevel, BlockPos pPos, Player pPlayer) {
 		if (!pLevel.isClientSide) {
 			BlockEntity blockentity = pLevel.getBlockEntity(pPos);
-			if (blockentity instanceof TreeHollowBlockEntity) {
-				TreeHollowBlockEntity TreeHollowBlockEntity = (TreeHollowBlockEntity) blockentity;
+			if (blockentity instanceof TreeHollowBlockEntity TreeHollowBlockEntity) {
 				ItemStack itemstack = TreeHollowBlockEntity.getItem(0);
 				if (!itemstack.isEmpty()) {
 					Item item = itemstack.getItem();
-					pLevel.playSound((Player) null, pPos, RPGSounds.TREE_HOLLOW_GET.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+					pLevel.playSound(null, pPos, RPGSounds.TREE_HOLLOW_GET.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
 					TreeHollowBlockEntity.clearContent();
 					EntityType<?> entityType = (((SpawnEggItem) item).getType(itemstack.getTag()));
 					entityType.spawn((ServerLevel) pLevel, itemstack, pPlayer, pPos, MobSpawnType.DISPENSER, false, false);
@@ -181,13 +178,12 @@ public class TreeHollowBlock extends BaseEntityBlock {
 	private void dropItem(Level pLevel, BlockPos pPos) {
 		if (!pLevel.isClientSide) {
 			BlockEntity blockentity = pLevel.getBlockEntity(pPos);
-			if (blockentity instanceof TreeHollowBlockEntity) {
-				TreeHollowBlockEntity TreeHollowBlockEntity = (TreeHollowBlockEntity) blockentity;
+			if (blockentity instanceof TreeHollowBlockEntity TreeHollowBlockEntity) {
 				ItemStack itemstack = TreeHollowBlockEntity.getItem(0);
 				if (!itemstack.isEmpty()) {
-					pLevel.playSound((Player) null, pPos, RPGSounds.TREE_HOLLOW_GET.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+					pLevel.playSound(null, pPos, RPGSounds.TREE_HOLLOW_GET.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
 					TreeHollowBlockEntity.clearContent();
-					double d0 = (double) EntityType.ITEM.getWidth();
+					double d0 = EntityType.ITEM.getWidth();
 					double d1 = 1.0D - d0;
 					double d2 = d0 / 2.0D;
 					double d3 = Math.floor(pPos.getX()) + pLevel.getRandom().nextDouble() * d1 + d2;

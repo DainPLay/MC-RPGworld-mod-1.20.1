@@ -95,10 +95,7 @@ public class HoltsReflectionBlock extends BaseEntityBlock implements net.minecra
 
 	@Override
 	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, net.minecraftforge.common.IPlantable plantable) {
-		if (plantable instanceof HoltsReflectionBlock && ((HoltsReflectionBlock) plantable).mayPlaceOn(state, world, pos))
-			return true;
-
-		return false;
+		return plantable instanceof HoltsReflectionBlock && ((HoltsReflectionBlock) plantable).mayPlaceOn(state, world, pos);
 	}
 
 	@Override
@@ -110,7 +107,7 @@ public class HoltsReflectionBlock extends BaseEntityBlock implements net.minecra
 
 	@Override
 	public boolean isPathfindable(BlockState pState, BlockGetter pLevel, BlockPos pPos, PathComputationType pType) {
-		return pType == PathComputationType.AIR && !this.hasCollision ? true : super.isPathfindable(pState, pLevel, pPos, pType);
+		return pType == PathComputationType.AIR && !this.hasCollision || super.isPathfindable(pState, pLevel, pPos, pType);
 	}
 
 	@Override

@@ -10,9 +10,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 public class AITweakRegistry {
-	private final LinkedHashMap<ResourceLocation, List<ITweak>> tweakMap = new LinkedHashMap<>();
-
 	private static AITweakRegistry INSTANCE;
+	private final LinkedHashMap<ResourceLocation, List<ITweak>> tweakMap = new LinkedHashMap<>();
 
 	public static AITweakRegistry instance() {
 		if (INSTANCE == null)

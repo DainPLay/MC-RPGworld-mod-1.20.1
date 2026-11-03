@@ -110,10 +110,7 @@ public class SmeltingModifier extends LootModifier {
 
 
 	private boolean shouldSmeltItem(ItemStack stack, LootContext context, float chance) {
-		if (context.getRandom().nextFloat() < chance) {
-			return true;
-		}
-		return false;
+		return context.getRandom().nextFloat() < chance;
 	}
 
 	@Override

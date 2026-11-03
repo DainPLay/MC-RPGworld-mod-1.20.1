@@ -66,117 +66,8 @@ public class EmberGemItem extends Item implements RPGtooltip, ManaCostItem, Orbi
 		this.animationLength = animationLength;
 	}
 
-	@Override
-	public String getTexture(ItemStack stack, Entity entity) {
-		return texture;
-	}
-
-	@Override
-	public int getAnimationSpeed(ItemStack stack, Entity entity) {
-		return animationSpeed;
-	}
-
-	@Override
-	public int getAnimationLength(ItemStack stack, Entity entity) {
-		return animationLength;
-	}
-
-	@Override
-	public int getColor(ItemStack stack, Entity entity) {
-		return color;
-	}
-
-	@Override
-	public int getManaCost(ItemStack item, Player player) {
-		return manacost;
-	}
-
-	@Override
-	public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-		super.inventoryTick(stack, level, entity, slotId, isSelected);
-
-		if (!level.isClientSide && entity instanceof Player player) {
-			if (isSelected || player.getOffhandItem() == stack) {
-				updateManaTag(stack, player);
-			}
-		}
-	}
-
-	public boolean isFoil(ItemStack pStack) {
-		return true;
-	}
-
-	@Override
-	public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
-		DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-				ClientRPGtooltipHandler.appendHoverText(pStack, pLevel, pTooltip, pFlag, this)
-		);
-	}
-
-	@Override
-	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-		ItemStack itemstack = player.getItemInHand(hand);
-
-		if (!level.isClientSide) {
-			AtomicBoolean cir = new AtomicBoolean(false);
-
-			if (!player.getAbilities().instabuild) {
-				player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-					if (mana.getMana() < manacost) {
-						cir.set(true);
-						return;
-					}
-					mana.reduceMana((ServerPlayer) player, manacost);
-				});
-			}
-
-			if (cir.get()) {
-				return InteractionResultHolder.fail(itemstack);
-			}
-			player.getCooldowns().addCooldown(this, 20);
-
-			Vec3 lookAngle = player.getLookAngle();
-			Vec3 startPos = player.getEyePosition().add(lookAngle.scale(0.5));
-
-			EmberProjectileData projectile = new EmberProjectileData(
-					player.getUUID(),
-					startPos,
-					lookAngle.scale(1.0),
-					level.getGameTime()
-			);
-
-			getActiveProjectiles(level).put(UUID.randomUUID(), projectile);
-
-			level.playSound(null, player.getX(), player.getY(), player.getZ(),
-					RPGSounds.EMBER_GEM_SNAP.get(), SoundSource.PLAYERS,
-					0.5F, 0.8F + level.random.nextFloat() * 0.4F);
-		} else {
-			if (!player.getAbilities().instabuild) {
-				boolean hasEnoughMana = DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> () -> ClientManaData.get() >= manacost);
-				if (!hasEnoughMana) return InteractionResultHolder.fail(itemstack);
-			}
-		}
-
-		player.gameEvent(GameEvent.PROJECTILE_SHOOT);
-		return InteractionResultHolder.sidedSuccess(itemstack, level.isClientSide());
-	}
-
 	private static Map<UUID, EmberProjectileData> getActiveProjectiles(Level level) {
 		return activeProjectiles.computeIfAbsent(level, k -> new HashMap<>());
-	}
-
-	private static class EmberProjectileData {
-		private final UUID ownerId;
-		private Vec3 position;
-		private Vec3 velocity;
-		private final long spawnTime;
-
-		public EmberProjectileData(UUID ownerId, Vec3 position, Vec3 velocity, long spawnTime) {
-			this.ownerId = ownerId;
-			this.position = position;
-			this.velocity = velocity;
-			this.spawnTime = spawnTime;
-		}
 	}
 
 	public static void processProjectilesStatic(ServerLevel level) {
@@ -433,7 +324,116 @@ public class EmberGemItem extends Item implements RPGtooltip, ManaCostItem, Orbi
 	}
 
 	@Override
+	public String getTexture(ItemStack stack, Entity entity) {
+		return texture;
+	}
+
+	@Override
+	public int getAnimationSpeed(ItemStack stack, Entity entity) {
+		return animationSpeed;
+	}
+
+	@Override
+	public int getAnimationLength(ItemStack stack, Entity entity) {
+		return animationLength;
+	}
+
+	@Override
+	public int getColor(ItemStack stack, Entity entity) {
+		return color;
+	}
+
+	@Override
+	public int getManaCost(ItemStack item, Player player) {
+		return manacost;
+	}
+
+	@Override
+	public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+		super.inventoryTick(stack, level, entity, slotId, isSelected);
+
+		if (!level.isClientSide && entity instanceof Player player) {
+			if (isSelected || player.getOffhandItem() == stack) {
+				updateManaTag(stack, player);
+			}
+		}
+	}
+
+	public boolean isFoil(ItemStack pStack) {
+		return true;
+	}
+
+	@Override
+	public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
+		DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+				ClientRPGtooltipHandler.appendHoverText(pStack, pLevel, pTooltip, pFlag, this)
+		);
+	}
+
+	@Override
+	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+		ItemStack itemstack = player.getItemInHand(hand);
+
+		if (!level.isClientSide) {
+			AtomicBoolean cir = new AtomicBoolean(false);
+
+			if (!player.getAbilities().instabuild) {
+				player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+					if (mana.getMana() < manacost) {
+						cir.set(true);
+						return;
+					}
+					mana.reduceMana((ServerPlayer) player, manacost);
+				});
+			}
+
+			if (cir.get()) {
+				return InteractionResultHolder.fail(itemstack);
+			}
+			player.getCooldowns().addCooldown(this, 20);
+
+			Vec3 lookAngle = player.getLookAngle();
+			Vec3 startPos = player.getEyePosition().add(lookAngle.scale(0.5));
+
+			EmberProjectileData projectile = new EmberProjectileData(
+					player.getUUID(),
+					startPos,
+					lookAngle.scale(1.0),
+					level.getGameTime()
+			);
+
+			getActiveProjectiles(level).put(UUID.randomUUID(), projectile);
+
+			level.playSound(null, player.getX(), player.getY(), player.getZ(),
+					RPGSounds.EMBER_GEM_SNAP.get(), SoundSource.PLAYERS,
+					0.5F, 0.8F + level.random.nextFloat() * 0.4F);
+		} else {
+			if (!player.getAbilities().instabuild) {
+				boolean hasEnoughMana = DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> () -> ClientManaData.get() >= manacost);
+				if (!hasEnoughMana) return InteractionResultHolder.fail(itemstack);
+			}
+		}
+
+		player.gameEvent(GameEvent.PROJECTILE_SHOOT);
+		return InteractionResultHolder.sidedSuccess(itemstack, level.isClientSide());
+	}
+
+	@Override
 	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
 		return !ItemStack.isSameItem(oldStack, newStack);
+	}
+
+	private static class EmberProjectileData {
+		private final UUID ownerId;
+		private final long spawnTime;
+		private Vec3 position;
+		private final Vec3 velocity;
+
+		public EmberProjectileData(UUID ownerId, Vec3 position, Vec3 velocity, long spawnTime) {
+			this.ownerId = ownerId;
+			this.position = position;
+			this.velocity = velocity;
+			this.spawnTime = spawnTime;
+		}
 	}
 }

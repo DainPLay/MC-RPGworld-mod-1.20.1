@@ -18,16 +18,6 @@ public class CharmModel extends HumanoidModel<LivingEntity> {
 		super(part, renderType);
 	}
 
-	@Override
-	protected Iterable<ModelPart> headParts() {
-		return ImmutableList.of();
-	}
-
-	@Override
-	protected Iterable<ModelPart> bodyParts() {
-		return ImmutableList.of(body);
-	}
-
 	public static MeshDefinition createCharm() {
 		MeshDefinition mesh = createMesh(new CubeDeformation(1.1F), 0);
 
@@ -38,5 +28,15 @@ public class CharmModel extends HumanoidModel<LivingEntity> {
 		);
 
 		return mesh;
+	}
+
+	@Override
+	protected Iterable<ModelPart> headParts() {
+		return ImmutableList.of();
+	}
+
+	@Override
+	protected Iterable<ModelPart> bodyParts() {
+		return ImmutableList.of(body);
 	}
 }

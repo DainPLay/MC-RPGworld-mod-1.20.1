@@ -24,6 +24,6 @@ public class ActiveRechargeEnchantment extends Enchantment {
 	}
 
 	public boolean checkCompatibility(Enchantment pEnch) {
-		return pEnch instanceof DigDurabilityEnchantment ? false : super.checkCompatibility(pEnch);
+		return !(pEnch instanceof DigDurabilityEnchantment) && super.checkCompatibility(pEnch);
 	}
 }

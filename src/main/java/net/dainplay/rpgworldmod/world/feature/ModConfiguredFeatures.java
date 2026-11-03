@@ -93,6 +93,8 @@ public class ModConfiguredFeatures {
 	public static final ResourceKey<ConfiguredFeature<?, ?>> TREE_HOLLOW_NORTH_KEY = registerKey("tree_hollow_north");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> TREE_HOLLOW_SOUTH_KEY = registerKey("tree_hollow_south");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_MOSS_RIE_KEY = registerKey("patch_moss_rie");
+	public static final Music RIE_WEALD_MUSIC = new Music(RPGSounds.MUSIC_BIOME_RIE_WEALD.getHolder().orElseThrow(), 1200, 12000, true);
+	public static final Music RIE_WEALD_MUSIC_FOG = new Music(RPGSounds.MUSIC_BIOME_RIE_WEALD_FOG.getHolder().orElseThrow(), 1200, 12000, true);
 
 	private static TreeConfiguration.TreeConfigurationBuilder createRieTree() {
 		return createStraightBlobTree(ModBlocks.RIE_LOG.get(), ModBlocks.RIE_LEAVES.get(), 6, 3, 0, 2);
@@ -310,7 +312,6 @@ public class ModConfiguredFeatures {
 		register(context, PATCH_MOSS_RIE_KEY, Feature.RANDOM_PATCH, new RandomPatchConfiguration(32, 7, 3, PlacementUtils.filtered(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder().add(ModBlocks.WIDOWEED.get().defaultBlockState(), 3).add(Blocks.MOSS_CARPET.defaultBlockState(), 1))), BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, (BlockPredicate.matchesBlocks(Direction.DOWN.getNormal(), Blocks.GRASS_BLOCK))))));
 	}
 
-
 	public static ResourceKey<ConfiguredFeature<?, ?>> registerKey(String name) {
 		return ResourceKey.create(Registries.CONFIGURED_FEATURE, new ResourceLocation(RPGworldMod.MOD_ID, name));
 	}
@@ -319,8 +320,5 @@ public class ModConfiguredFeatures {
 																						  ResourceKey<ConfiguredFeature<?, ?>> key, F feature, FC configuration) {
 		context.register(key, new ConfiguredFeature<>(feature, configuration));
 	}
-
-	public static final Music RIE_WEALD_MUSIC = new Music(RPGSounds.MUSIC_BIOME_RIE_WEALD.getHolder().orElseThrow(), 1200, 12000, true);
-	public static final Music RIE_WEALD_MUSIC_FOG = new Music(RPGSounds.MUSIC_BIOME_RIE_WEALD_FOG.getHolder().orElseThrow(), 1200, 12000, true);
 
 }

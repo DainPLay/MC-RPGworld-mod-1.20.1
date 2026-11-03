@@ -81,16 +81,69 @@ public class Burr_purr extends Monster implements NeutralMob {
 	private static final EntityDataAccessor<Integer> DATA_REMAINING_SPIKES = SynchedEntityData.defineId(Burr_purr.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> DATA_DEALT_DAMAGE = SynchedEntityData.defineId(Burr_purr.class, EntityDataSerializers.BOOLEAN);
 	private static final int SPIN_UP_TIME = 30;
+	private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
 	private Vec3 dashDirection = Vec3.ZERO;
 	@Nullable
 	private UUID persistentAngerTarget;
-	private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
 	private int remainingPersistentAngerTime;
 
 	public Burr_purr(EntityType<? extends Burr_purr> p_32219_, Level p_32220_) {
 		super(p_32219_, p_32220_);
 		this.getNavigation().setCanFloat(true);
 		this.xpReward = 4;
+	}
+
+	public static AttributeSupplier.Builder createAttributes() {
+		return Monster.createMonsterAttributes()
+				.add(Attributes.MAX_HEALTH, 12.0D)
+				.add(Attributes.MOVEMENT_SPEED, 0.3D)
+				.add(Attributes.FOLLOW_RANGE, 16.0D)
+				.add(Attributes.ARMOR, 5)
+				.add(Attributes.ATTACK_DAMAGE, 2.0);
+	}
+
+	public static boolean checkBurr_purrSpawnRules(EntityType<Burr_purr> burr_purr, LevelAccessor level, MobSpawnType type, BlockPos blockPos, RandomSource random) {
+		return hasRieLeavesAboveBlock(level, blockPos) && (level.dayTime() % 24000) >= 0 && (level.dayTime() % 24000) < 12300 && !level.getLevelData().isRaining() && !level.getLevelData().isThundering();
+	}
+
+	public static boolean hasRieLeavesAboveBlock(LevelAccessor world, BlockPos pos) {
+		int y = pos.getY() + 1;
+
+		while (y < world.getMaxBuildHeight()) {
+			BlockPos blockAbovePos = new BlockPos(pos.getX(), y, pos.getZ());
+			BlockState blockState = world.getBlockState(blockAbovePos);
+
+			if (!blockState.isAir()) {
+				Block blockAbove = blockState.getBlock();
+				return blockAbove == ModBlocks.RIE_LEAVES.get();
+			}
+
+			y++;
+		}
+
+		return false;
+	}
+
+	public static void spawnParticlesBehind(Entity entity, int amount, double distance) {
+		Vec3 lookVector = entity.getLookAngle();
+		Vec3 oppositeVector = lookVector.scale(-1);
+
+		for (int i = 0; i < amount; i++) {
+			double randomX = (Math.random() - 0.5) * 0.5;
+			double randomZ = (Math.random() - 0.5) * 0.5;
+
+
+			Vec3 particleOffset = oppositeVector.scale(distance).add(randomX, 0.5, randomZ);
+
+
+			entity.level().addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+					entity.getX() + particleOffset.x,
+					entity.getY() + particleOffset.y,
+					entity.getZ() + particleOffset.z, 0, 0.01, 0);
+
+		}
+
+
 	}
 
 	protected void registerGoals() {
@@ -103,15 +156,6 @@ public class Burr_purr extends Monster implements NeutralMob {
 		this.targetSelector.addGoal(1, (new HurtByTargetGoal(this)).setAlertOthers());
 		this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0D));
 		this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Mintobat.class, 16.0F, 1.0D, 1.2D));
-	}
-
-	public static AttributeSupplier.Builder createAttributes() {
-		return Monster.createMonsterAttributes()
-				.add(Attributes.MAX_HEALTH, 12.0D)
-				.add(Attributes.MOVEMENT_SPEED, 0.3D)
-				.add(Attributes.FOLLOW_RANGE, 16.0D)
-				.add(Attributes.ARMOR, 5)
-				.add(Attributes.ATTACK_DAMAGE, 2.0);
 	}
 
 	protected void defineSynchedData() {
@@ -153,29 +197,6 @@ public class Burr_purr extends Monster implements NeutralMob {
 		this.entityData.set(DATA_REMAINING_SPIKES, compound.getInt("Spikes"));
 		this.entityData.set(DATA_DEALT_DAMAGE, compound.getBoolean("Dealt damage"));
 	}
-
-	public static boolean checkBurr_purrSpawnRules(EntityType<Burr_purr> burr_purr, LevelAccessor level, MobSpawnType type, BlockPos blockPos, RandomSource random) {
-		return hasRieLeavesAboveBlock(level, blockPos) && (level.dayTime() % 24000) >= 0 && (level.dayTime() % 24000) < 12300 && !level.getLevelData().isRaining() && !level.getLevelData().isThundering();
-	}
-
-	public static boolean hasRieLeavesAboveBlock(LevelAccessor world, BlockPos pos) {
-		int y = pos.getY() + 1;
-
-		while (y < world.getMaxBuildHeight()) {
-			BlockPos blockAbovePos = new BlockPos(pos.getX(), y, pos.getZ());
-			BlockState blockState = world.getBlockState(blockAbovePos);
-
-			if (!blockState.isAir()) {
-				Block blockAbove = blockState.getBlock();
-				return blockAbove == ModBlocks.RIE_LEAVES.get();
-			}
-
-			y++;
-		}
-
-		return false;
-	}
-
 
 	@Override
 	public boolean isPreventingPlayerRest(Player pPlayer) {
@@ -221,28 +242,6 @@ public class Burr_purr extends Monster implements NeutralMob {
 		return super.doHurtTarget(pEntity);
 	}
 
-	public static void spawnParticlesBehind(Entity entity, int amount, double distance) {
-		Vec3 lookVector = entity.getLookAngle();
-		Vec3 oppositeVector = lookVector.scale(-1);
-
-		for (int i = 0; i < amount; i++) {
-			double randomX = (Math.random() - 0.5) * 0.5;
-			double randomZ = (Math.random() - 0.5) * 0.5;
-
-
-			Vec3 particleOffset = oppositeVector.scale(distance).add(randomX, 0.5, randomZ);
-
-
-			entity.level().addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-					entity.getX() + particleOffset.x,
-					entity.getY() + particleOffset.y,
-					entity.getZ() + particleOffset.z, 0, 0.01, 0);
-
-		}
-
-
-	}
-
 	@Override
 	public void tick() {
 		super.tick();
@@ -268,7 +267,7 @@ public class Burr_purr extends Monster implements NeutralMob {
 		if (this.level() != target.level()) return false;
 
 
-		if (target instanceof LivingEntity && ((LivingEntity) target).isInvisible()) return false;
+		if (target instanceof LivingEntity && target.isInvisible()) return false;
 
 		Level world = this.level();
 		Vec3 start = this.getEyePosition();

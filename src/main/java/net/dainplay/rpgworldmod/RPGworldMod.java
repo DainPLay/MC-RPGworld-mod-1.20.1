@@ -162,6 +162,14 @@ public class RPGworldMod {
 
 	}
 
+	public static ItemStack createPotion(Potion potion) {
+		return PotionUtils.setPotion(new ItemStack(Items.POTION), potion);
+	}
+
+	public static ResourceLocation prefix(String name) {
+		return new ResourceLocation(MOD_ID, name.toLowerCase(Locale.ROOT));
+	}
+
 	public void onItemFished(ItemFishedEvent event) {
 		FishingHook hook = event.getHookEntity();
 		if (!(hook.getPlayerOwner() instanceof ServerPlayer player)) {
@@ -819,18 +827,10 @@ public class RPGworldMod {
 
 	}
 
-	public static ItemStack createPotion(Potion potion) {
-		return PotionUtils.setPotion(new ItemStack(Items.POTION), potion);
-	}
-
 	private void processIMC(final InterModProcessEvent event) {
 		LOGGER.info("Got IMC {}", event.getIMCStream().
 				map(m -> m.getMessageSupplier().get()).
 				collect(Collectors.toList()));
-	}
-
-	public static ResourceLocation prefix(String name) {
-		return new ResourceLocation(MOD_ID, name.toLowerCase(Locale.ROOT));
 	}
 
 	public void enqueueIMC(final InterModEnqueueEvent event) {

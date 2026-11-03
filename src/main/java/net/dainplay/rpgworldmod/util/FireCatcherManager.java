@@ -32,20 +32,6 @@ public class FireCatcherManager extends SavedData {
 	private final Map<ResourceKey<Level>, DimensionData> dimensionData = new HashMap<>();
 	private final Map<ResourceKey<Level>, Set<Long>> pendingRestoration = new HashMap<>();
 
-	private static class DimensionData {
-		final Map<BlockPos, FireCatcherInfo> fireCatchers = new HashMap<>();
-		final Map<Long, Byte> chunkProtection = new HashMap<>();
-	}
-
-	private static class FireCatcherInfo {
-		final boolean isHungry;
-		final Set<Long> protectedChunks = new HashSet<>();
-
-		FireCatcherInfo(boolean isHungry) {
-			this.isHungry = isHungry;
-		}
-	}
-
 	public static FireCatcherManager get(Level level) {
 		if (level.isClientSide) {
 			throw new IllegalStateException("FireCatcherManager доступен только на сервере");
@@ -58,6 +44,42 @@ public class FireCatcherManager extends SavedData {
 
 		DimensionDataStorage storage = overworld.getDataStorage();
 		return storage.computeIfAbsent(FireCatcherManager::load, FireCatcherManager::new, DATA_NAME);
+	}
+
+	public static FireCatcherManager load(CompoundTag tag) {
+		FireCatcherManager manager = new FireCatcherManager();
+
+		CompoundTag dimensionsTag = tag.getCompound("Dimensions");
+		for (String dimKey : dimensionsTag.getAllKeys()) {
+			ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(dimKey));
+			DimensionData data = new DimensionData();
+
+			CompoundTag dimTag = dimensionsTag.getCompound(dimKey);
+			CompoundTag catchersTag = dimTag.getCompound("FireCatchers");
+
+			for (String posKey : catchersTag.getAllKeys()) {
+				CompoundTag catcherTag = catchersTag.getCompound(posKey);
+				BlockPos pos = BlockPos.of(catcherTag.getLong("Pos"));
+				boolean isHungry = catcherTag.getBoolean("Hungry");
+
+				FireCatcherInfo info = new FireCatcherInfo(isHungry);
+				ListTag chunksTag = catcherTag.getList("Chunks", Tag.TAG_LONG);
+
+				for (int i = 0; i < chunksTag.size(); i++) {
+					Tag element = chunksTag.get(i);
+					if (element.getId() == Tag.TAG_LONG) {
+						info.protectedChunks.add(((LongTag) element).getAsLong());
+					}
+				}
+
+				data.fireCatchers.put(pos, info);
+			}
+
+			manager.dimensionData.put(dimension, data);
+			manager.updateChunkProtection(data);
+		}
+
+		return manager;
 	}
 
 	public void serverTick(ServerLevel level) {
@@ -318,42 +340,6 @@ public class FireCatcherManager extends SavedData {
 		return ((long) chunkX << 32) | (chunkZ & 0xFFFFFFFFL);
 	}
 
-	public static FireCatcherManager load(CompoundTag tag) {
-		FireCatcherManager manager = new FireCatcherManager();
-
-		CompoundTag dimensionsTag = tag.getCompound("Dimensions");
-		for (String dimKey : dimensionsTag.getAllKeys()) {
-			ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(dimKey));
-			DimensionData data = new DimensionData();
-
-			CompoundTag dimTag = dimensionsTag.getCompound(dimKey);
-			CompoundTag catchersTag = dimTag.getCompound("FireCatchers");
-
-			for (String posKey : catchersTag.getAllKeys()) {
-				CompoundTag catcherTag = catchersTag.getCompound(posKey);
-				BlockPos pos = BlockPos.of(catcherTag.getLong("Pos"));
-				boolean isHungry = catcherTag.getBoolean("Hungry");
-
-				FireCatcherInfo info = new FireCatcherInfo(isHungry);
-				ListTag chunksTag = catcherTag.getList("Chunks", Tag.TAG_LONG);
-
-				for (int i = 0; i < chunksTag.size(); i++) {
-					Tag element = chunksTag.get(i);
-					if (element.getId() == Tag.TAG_LONG) {
-						info.protectedChunks.add(((LongTag) element).getAsLong());
-					}
-				}
-
-				data.fireCatchers.put(pos, info);
-			}
-
-			manager.dimensionData.put(dimension, data);
-			manager.updateChunkProtection(data);
-		}
-
-		return manager;
-	}
-
 	@Override
 	public @NotNull CompoundTag save(CompoundTag tag) {
 		CompoundTag dimensionsTag = new CompoundTag();
@@ -382,5 +368,19 @@ public class FireCatcherManager extends SavedData {
 
 		tag.put("Dimensions", dimensionsTag);
 		return tag;
+	}
+
+	private static class DimensionData {
+		final Map<BlockPos, FireCatcherInfo> fireCatchers = new HashMap<>();
+		final Map<Long, Byte> chunkProtection = new HashMap<>();
+	}
+
+	private static class FireCatcherInfo {
+		final boolean isHungry;
+		final Set<Long> protectedChunks = new HashSet<>();
+
+		FireCatcherInfo(boolean isHungry) {
+			this.isHungry = isHungry;
+		}
 	}
 }

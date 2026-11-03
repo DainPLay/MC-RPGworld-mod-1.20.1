@@ -557,7 +557,6 @@ public class RPGworldClient {
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
 				if (entity instanceof Player player && player.getCooldowns().isOnCooldown(stack.getItem()) && player.swinging && player.getItemInHand(player.swingingArm) == stack)
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
-				;
 				return 0.0F;
 			});
 			ItemProperties.register(ModItems.STONE_DAGGER.get().asItem(), new ResourceLocation("stabbing"), (stack, world, entity, seed) -> {
@@ -565,7 +564,6 @@ public class RPGworldClient {
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
 				if (entity instanceof Player player && player.getCooldowns().isOnCooldown(stack.getItem()) && player.swinging && player.getItemInHand(player.swingingArm) == stack)
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
-				;
 				return 0.0F;
 			});
 			ItemProperties.register(ModItems.IRON_DAGGER.get().asItem(), new ResourceLocation("stabbing"), (stack, world, entity, seed) -> {
@@ -573,7 +571,6 @@ public class RPGworldClient {
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
 				if (entity instanceof Player player && player.getCooldowns().isOnCooldown(stack.getItem()) && player.swinging && player.getItemInHand(player.swingingArm) == stack)
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
-				;
 				return 0.0F;
 			});
 			ItemProperties.register(ModItems.GOLDEN_DAGGER.get().asItem(), new ResourceLocation("stabbing"), (stack, world, entity, seed) -> {
@@ -581,7 +578,6 @@ public class RPGworldClient {
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
 				if (entity instanceof Player player && player.getCooldowns().isOnCooldown(stack.getItem()) && player.swinging && player.getItemInHand(player.swingingArm) == stack)
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
-				;
 				return 0.0F;
 			});
 			ItemProperties.register(ModItems.DIAMOND_DAGGER.get().asItem(), new ResourceLocation("stabbing"), (stack, world, entity, seed) -> {
@@ -589,7 +585,6 @@ public class RPGworldClient {
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
 				if (entity instanceof Player player && player.getCooldowns().isOnCooldown(stack.getItem()) && player.swinging && player.getItemInHand(player.swingingArm) == stack)
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
-				;
 				return 0.0F;
 			});
 			ItemProperties.register(ModItems.NETHERITE_DAGGER.get().asItem(), new ResourceLocation("stabbing"), (stack, world, entity, seed) -> {
@@ -597,7 +592,6 @@ public class RPGworldClient {
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
 				if (entity instanceof Player player && player.getCooldowns().isOnCooldown(stack.getItem()) && player.swinging && player.getItemInHand(player.swingingArm) == stack)
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
-				;
 				return 0.0F;
 			});
 			ItemProperties.register(ModItems.MASKONITE_DAGGER.get().asItem(), new ResourceLocation("stabbing"), (stack, world, entity, seed) -> {
@@ -605,7 +599,6 @@ public class RPGworldClient {
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
 				if (entity instanceof Player player && player.getCooldowns().isOnCooldown(stack.getItem()) && player.swinging && player.getItemInHand(player.swingingArm) == stack)
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
-				;
 				return 0.0F;
 			});
 			ItemProperties.register(ModItems.FLINT_DAGGER.get().asItem(), new ResourceLocation("stabbing"), (stack, world, entity, seed) -> {
@@ -613,7 +606,6 @@ public class RPGworldClient {
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
 				if (entity instanceof Player player && player.getCooldowns().isOnCooldown(stack.getItem()) && player.swinging && player.getItemInHand(player.swingingArm) == stack)
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
-				;
 				return 0.0F;
 			});
 			ItemProperties.register(ModItems.WOODEN_DAGGER.get().asItem(), new ResourceLocation("effect"), (stack, world, entity, seed) -> {

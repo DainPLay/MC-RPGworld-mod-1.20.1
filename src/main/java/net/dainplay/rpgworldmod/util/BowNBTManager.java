@@ -1,8 +1,6 @@
 package net.dainplay.rpgworldmod.util;
 
 import net.dainplay.rpgworldmod.item.ModItems;
-import net.dainplay.rpgworldmod.item.custom.StaffItem;
-import net.dainplay.rpgworldmod.network.ModMessages;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;

@@ -14,7 +14,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -54,8 +53,8 @@ public class ThrownHurricarrot extends AbstractArrow {
 			SynchedEntityData.defineId(ThrownHurricarrot.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<ItemStack> ID_ITEM_STACK =
 			SynchedEntityData.defineId(ThrownHurricarrot.class, EntityDataSerializers.ITEM_STACK);
-	
-	
+
+
 	private static final EntityDataAccessor<Boolean> ID_TARGETING_FLIGHT =
 			SynchedEntityData.defineId(ThrownHurricarrot.class, EntityDataSerializers.BOOLEAN);
 
@@ -78,9 +77,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 	private static final double LATCH_SIDE_EPS_SQ = 1.0E-4;
 	private static final double LATCH_LOOK_DELTA = 0.001;
 
-	
-	
-	
+
 	private static final double FLIGHT_STEP = 2.5;
 
 	private static final float LATCHED_SPIN_PER_TICK = 4.0F;
@@ -117,6 +114,63 @@ public class ThrownHurricarrot extends AbstractArrow {
 		this.setSemiReturning(false);
 		this.setLatched(false);
 		this.setNoGravity(true);
+	}
+
+	private static boolean aabbIntersectsSegment(AABB box, Vec3 a, Vec3 b, double radiusSq) {
+		double r = Math.sqrt(radiusSq);
+		AABB expanded = box.inflate(r);
+
+		Vec3 dir = b.subtract(a);
+		double tMin = 0.0;
+		double tMax = 1.0;
+
+		if (Math.abs(dir.x) < 1.0E-8) {
+			if (a.x < expanded.minX || a.x > expanded.maxX) return false;
+		} else {
+			double inv = 1.0 / dir.x;
+			double t1 = (expanded.minX - a.x) * inv;
+			double t2 = (expanded.maxX - a.x) * inv;
+			if (t1 > t2) {
+				double tmp = t1;
+				t1 = t2;
+				t2 = tmp;
+			}
+			tMin = Math.max(tMin, t1);
+			tMax = Math.min(tMax, t2);
+			if (tMin > tMax) return false;
+		}
+
+		if (Math.abs(dir.y) < 1.0E-8) {
+			if (a.y < expanded.minY || a.y > expanded.maxY) return false;
+		} else {
+			double inv = 1.0 / dir.y;
+			double t1 = (expanded.minY - a.y) * inv;
+			double t2 = (expanded.maxY - a.y) * inv;
+			if (t1 > t2) {
+				double tmp = t1;
+				t1 = t2;
+				t2 = tmp;
+			}
+			tMin = Math.max(tMin, t1);
+			tMax = Math.min(tMax, t2);
+			if (tMin > tMax) return false;
+		}
+
+		if (Math.abs(dir.z) < 1.0E-8) {
+			return !(a.z < expanded.minZ) && !(a.z > expanded.maxZ);
+		} else {
+			double inv = 1.0 / dir.z;
+			double t1 = (expanded.minZ - a.z) * inv;
+			double t2 = (expanded.maxZ - a.z) * inv;
+			if (t1 > t2) {
+				double tmp = t1;
+				t1 = t2;
+				t2 = tmp;
+			}
+			tMin = Math.max(tMin, t1);
+			tMax = Math.min(tMax, t2);
+			return !(tMin > tMax);
+		}
 	}
 
 	@Override
@@ -202,7 +256,6 @@ public class ThrownHurricarrot extends AbstractArrow {
 		this.bounced = value;
 	}
 
-	
 	public boolean isTargetingFlight() {
 		return this.entityData.get(ID_TARGETING_FLIGHT);
 	}
@@ -405,7 +458,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 			this.detach();
 			this.setNoPhysics(true);
 			if (this.isReturning() || this.isSemiReturning()) {
-				
+
 			} else if (this.getBites() > 0) {
 				this.enterSemiReturning();
 			} else {
@@ -641,53 +694,6 @@ public class ThrownHurricarrot extends AbstractArrow {
 		this.setNoGravity(true);
 	}
 
-	private static boolean aabbIntersectsSegment(AABB box, Vec3 a, Vec3 b, double radiusSq) {
-		double r = Math.sqrt(radiusSq);
-		AABB expanded = box.inflate(r);
-
-		Vec3 dir = b.subtract(a);
-		double tMin = 0.0;
-		double tMax = 1.0;
-
-		if (Math.abs(dir.x) < 1.0E-8) {
-			if (a.x < expanded.minX || a.x > expanded.maxX) return false;
-		} else {
-			double inv = 1.0 / dir.x;
-			double t1 = (expanded.minX - a.x) * inv;
-			double t2 = (expanded.maxX - a.x) * inv;
-			if (t1 > t2) { double tmp = t1; t1 = t2; t2 = tmp; }
-			tMin = Math.max(tMin, t1);
-			tMax = Math.min(tMax, t2);
-			if (tMin > tMax) return false;
-		}
-
-		if (Math.abs(dir.y) < 1.0E-8) {
-			if (a.y < expanded.minY || a.y > expanded.maxY) return false;
-		} else {
-			double inv = 1.0 / dir.y;
-			double t1 = (expanded.minY - a.y) * inv;
-			double t2 = (expanded.maxY - a.y) * inv;
-			if (t1 > t2) { double tmp = t1; t1 = t2; t2 = tmp; }
-			tMin = Math.max(tMin, t1);
-			tMax = Math.min(tMax, t2);
-			if (tMin > tMax) return false;
-		}
-
-		if (Math.abs(dir.z) < 1.0E-8) {
-			if (a.z < expanded.minZ || a.z > expanded.maxZ) return false;
-		} else {
-			double inv = 1.0 / dir.z;
-			double t1 = (expanded.minZ - a.z) * inv;
-			double t2 = (expanded.maxZ - a.z) * inv;
-			if (t1 > t2) { double tmp = t1; t1 = t2; t2 = tmp; }
-			tMin = Math.max(tMin, t1);
-			tMax = Math.min(tMax, t2);
-			if (tMin > tMax) return false;
-		}
-
-		return true;
-	}
-
 	@Nullable
 	private Entity findTarget(double radius) {
 		if (radius <= 0.0) return null;
@@ -800,7 +806,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 			}
 			if (entity instanceof Player player) {
 				if (owner.getLastHurtMob() == player) return true;
-				if (owner.getLastHurtByMob() == player) return true;
+				return owner.getLastHurtByMob() == player;
 			}
 		}
 		return false;
@@ -895,11 +901,8 @@ public class ThrownHurricarrot extends AbstractArrow {
 	private void flyToOwner() {
 		Entity owner = this.getOwner();
 		if (owner == null || !owner.isAlive()) {
-			
-			
-			
-			
-			
+
+
 			this.dropPickupItemIfAllowed();
 			this.discard();
 			return;
@@ -922,7 +925,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 		this.setDeltaMovement(this.getDeltaMovement().scale(0.95D).add(vec.normalize().scale(speed)));
 	}
 
-	
+
 	private void dropPickupItemIfAllowed() {
 		if (this.pickup != AbstractArrow.Pickup.ALLOWED) return;
 		this.spawnAtLocation(this.getPickupItem());
@@ -1045,7 +1048,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 		this.lifeTicks = compound.getInt("LifeTicks");
 		this.latchedTicks = compound.getInt("LatchedTicks");
 		this.spinAccumulator = compound.getFloat("SpinAccumulator");
-		
+
 		this.initialTargetingDone = this.lifeTicks > 0;
 		this.setNoGravity(true);
 	}

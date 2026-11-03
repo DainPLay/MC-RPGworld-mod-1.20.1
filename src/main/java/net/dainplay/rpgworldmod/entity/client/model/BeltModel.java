@@ -18,17 +18,6 @@ public class BeltModel extends HumanoidModel<LivingEntity> {
 		super(part, renderType);
 	}
 
-
-	@Override
-	protected Iterable<ModelPart> headParts() {
-		return ImmutableList.of();
-	}
-
-	@Override
-	protected Iterable<ModelPart> bodyParts() {
-		return ImmutableList.of(body);
-	}
-
 	public static MeshDefinition createBelt() {
 		MeshDefinition mesh = createMesh(new CubeDeformation(0.5F), 0);
 
@@ -39,5 +28,15 @@ public class BeltModel extends HumanoidModel<LivingEntity> {
 		);
 
 		return mesh;
+	}
+
+	@Override
+	protected Iterable<ModelPart> headParts() {
+		return ImmutableList.of();
+	}
+
+	@Override
+	protected Iterable<ModelPart> bodyParts() {
+		return ImmutableList.of(body);
 	}
 }

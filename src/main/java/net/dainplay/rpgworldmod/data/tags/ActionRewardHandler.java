@@ -16,20 +16,6 @@ public class ActionRewardHandler {
 	private static final int TIME_LIMIT_TICKS = 20;
 	private static final Map<UUID, PlayerActionData> playerData = new HashMap<>();
 
-	private static class PlayerActionData {
-		boolean iscrouching;
-		int crouchCount;
-		int wealdBladeUseCount;
-		long lastActionTime;
-
-		PlayerActionData() {
-			this.iscrouching = false;
-			this.crouchCount = 0;
-			this.wealdBladeUseCount = 0;
-			this.lastActionTime = 0;
-		}
-	}
-
 	@SubscribeEvent
 	public static void onUpdate(LivingEvent.LivingTickEvent event) {
 		if (!(event.getEntity() instanceof ServerPlayer player) || !(player.getMainHandItem().is(ModItems.WEALD_BLADE.get()) || player.getOffhandItem().is(ModItems.WEALD_BLADE.get())) || player.getAdvancements().getOrStartProgress(player.getServer().getAdvancements().getAdvancement(WealdBladeGesturesTrigger.ID)).isDone())
@@ -88,7 +74,6 @@ public class ActionRewardHandler {
 		}
 	}
 
-
 	private static boolean isActionWithinTimeLimit(ServerPlayer player, PlayerActionData data) {
 		return (player.level().getGameTime() - data.lastActionTime) <= TIME_LIMIT_TICKS;
 	}
@@ -97,6 +82,20 @@ public class ActionRewardHandler {
 		data.crouchCount = 0;
 		data.wealdBladeUseCount = 0;
 		data.lastActionTime = 0;
+	}
+
+	private static class PlayerActionData {
+		boolean iscrouching;
+		int crouchCount;
+		int wealdBladeUseCount;
+		long lastActionTime;
+
+		PlayerActionData() {
+			this.iscrouching = false;
+			this.crouchCount = 0;
+			this.wealdBladeUseCount = 0;
+			this.lastActionTime = 0;
+		}
 	}
 
 

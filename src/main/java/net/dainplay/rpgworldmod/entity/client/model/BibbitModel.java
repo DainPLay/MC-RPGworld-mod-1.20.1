@@ -19,9 +19,9 @@ import net.minecraft.util.Mth;
 
 public class BibbitModel<Type extends Bibbit> extends EntityModel<Bibbit> {
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(RPGworldMod.MOD_ID, "bibbit"), "main");
-	ModelPart head;
 	public final ModelPart left_leg;
 	public final ModelPart right_leg;
+	ModelPart head;
 	ModelPart sitting_head;
 
 	public BibbitModel(ModelPart root) {

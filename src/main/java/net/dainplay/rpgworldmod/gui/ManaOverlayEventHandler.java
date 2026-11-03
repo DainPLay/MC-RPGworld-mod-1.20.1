@@ -24,7 +24,8 @@ import static java.lang.Math.max;
 
 public class ManaOverlayEventHandler implements IGuiOverlay {
 	public static final ResourceLocation ICONS = new ResourceLocation(RPGworldMod.MOD_ID, "textures/gui/icons.png");
-
+	private final static int UNKNOWN_VALUE = -1;
+	private static final Minecraft mc = Minecraft.getInstance();
 	private static long lastManaTime = 0;
 	private static long manaBlinkTime = 0;
 	private static int lastMana = -1;
@@ -38,11 +39,14 @@ public class ManaOverlayEventHandler implements IGuiOverlay {
 	private static boolean showManaBar = false;
 	private static long fullManaBlinkEndTime = 0;
 	private static int manaBeforeSpend = -1;
-
 	private static int manaCostToShow = 0;
-	private static long lastHighlightTime = 0;
+	private static final long lastHighlightTime = 0;
 	private static float highlightAlpha = 1.0f;
-	private static boolean highlightIncreasing = false;
+	private static final boolean highlightIncreasing = false;
+	private static int previousManaValue = UNKNOWN_VALUE;
+	private static int previousMaxManaValue = UNKNOWN_VALUE;
+	private static ManaIcon[] manaIcons = new ManaIcon[0];
+	private static ManaIcon[] maxManaIcons = new ManaIcon[0];
 
 	public static void drawStar(GuiGraphics stack, int x, int y, int textureX, int textureY, int width, int height) {
 		stack.blit(ICONS, x, y, textureX, textureY, width, height);
@@ -71,14 +75,6 @@ public class ManaOverlayEventHandler implements IGuiOverlay {
 		return to_return;
 	}
 
-	private final static int UNKNOWN_VALUE = -1;
-	private static int previousManaValue = UNKNOWN_VALUE;
-	private static int previousMaxManaValue = UNKNOWN_VALUE;
-
-	private static final Minecraft mc = Minecraft.getInstance();
-	private static ManaIcon[] manaIcons = new ManaIcon[0];
-	private static ManaIcon[] maxManaIcons = new ManaIcon[0];
-
 	private static int[] createHappinessOffset(int maxMana, int tickCount) {
 		int[] offset = new int[maxMana];
 		if (maxMana > 0) {
@@ -86,52 +82,6 @@ public class ManaOverlayEventHandler implements IGuiOverlay {
 			offset[position] = -2;
 		}
 		return offset;
-	}
-
-	public void render(ForgeGui gui, GuiGraphics guiGraphics, float partialTick, int screenWidth, int screenHeight) {
-		if (!mc.options.hideGui && gui.shouldDrawSurvivalElements()) {
-			gui.setupOverlayRenderState(true, false);
-
-			int maxMana = ClientMaxManaData.get();
-
-			boolean hasManaCostItem = false;
-			manaCostToShow = 0;
-
-			if (mc.player != null) {
-				ItemStack mainHandItem = mc.player.getMainHandItem();
-				ItemStack offHandItem = mc.player.getOffhandItem();
-
-				if (mainHandItem.getItem() instanceof ManaCostItem manaCostItem) {
-					if (mainHandItem.getItem() instanceof OrbitingItem orbitingItem)
-						hasManaCostItem = orbitingItem.shouldOrbit(mainHandItem, mc.player) && !manaCostItem.usesHealthInsteadOfMana(mainHandItem);
-					else hasManaCostItem = !manaCostItem.usesHealthInsteadOfMana(mainHandItem);
-					if (hasManaCostItem)
-						manaCostToShow = ((ManaCostItem) mainHandItem.getItem()).getManaCost(mainHandItem, mc.player);
-				} else if (offHandItem.getItem() instanceof ManaCostItem manaCostItem) {
-					if (offHandItem.getItem() instanceof OrbitingItem orbitingItem)
-						hasManaCostItem = orbitingItem.shouldOrbit(offHandItem, mc.player) && !manaCostItem.usesHealthInsteadOfMana(offHandItem);
-					else hasManaCostItem = !manaCostItem.usesHealthInsteadOfMana(offHandItem);
-					if (hasManaCostItem)
-						manaCostToShow = ((ManaCostItem) offHandItem.getItem()).getManaCost(offHandItem, mc.player);
-				}
-			}
-
-			if (shouldRenderMana() && mc.player != null) {
-				int[] randomOffset;
-				if (mc.player.hasEffect(ModEffects.HAPPINESS.get()))
-					randomOffset = createHappinessOffset(maxMana / 3, mc.player.tickCount);
-				else randomOffset = new Random(mc.player.tickCount).ints(0, 2).limit(maxMana).toArray();
-
-				updateManaBlink();
-				updateManaCostHighlight();
-
-				renderManaBG(gui, guiGraphics, screenWidth, screenHeight, randomOffset);
-				renderManaBar(gui, guiGraphics, screenWidth, screenHeight, randomOffset);
-				if (hasManaCostItem && manaCostToShow > 0) {
-					renderManaCostHighlight(guiGraphics, screenWidth, screenHeight, randomOffset);
-				}
-			}
-		}
 	}
 
 	public static boolean shouldRenderMana() {
@@ -755,5 +705,51 @@ public class ManaOverlayEventHandler implements IGuiOverlay {
 
 	private static void color4f(float r, float g, float b, float a) {
 		RenderSystem.setShaderColor(r, g, b, a);
+	}
+
+	public void render(ForgeGui gui, GuiGraphics guiGraphics, float partialTick, int screenWidth, int screenHeight) {
+		if (!mc.options.hideGui && gui.shouldDrawSurvivalElements()) {
+			gui.setupOverlayRenderState(true, false);
+
+			int maxMana = ClientMaxManaData.get();
+
+			boolean hasManaCostItem = false;
+			manaCostToShow = 0;
+
+			if (mc.player != null) {
+				ItemStack mainHandItem = mc.player.getMainHandItem();
+				ItemStack offHandItem = mc.player.getOffhandItem();
+
+				if (mainHandItem.getItem() instanceof ManaCostItem manaCostItem) {
+					if (mainHandItem.getItem() instanceof OrbitingItem orbitingItem)
+						hasManaCostItem = orbitingItem.shouldOrbit(mainHandItem, mc.player) && !manaCostItem.usesHealthInsteadOfMana(mainHandItem);
+					else hasManaCostItem = !manaCostItem.usesHealthInsteadOfMana(mainHandItem);
+					if (hasManaCostItem)
+						manaCostToShow = ((ManaCostItem) mainHandItem.getItem()).getManaCost(mainHandItem, mc.player);
+				} else if (offHandItem.getItem() instanceof ManaCostItem manaCostItem) {
+					if (offHandItem.getItem() instanceof OrbitingItem orbitingItem)
+						hasManaCostItem = orbitingItem.shouldOrbit(offHandItem, mc.player) && !manaCostItem.usesHealthInsteadOfMana(offHandItem);
+					else hasManaCostItem = !manaCostItem.usesHealthInsteadOfMana(offHandItem);
+					if (hasManaCostItem)
+						manaCostToShow = ((ManaCostItem) offHandItem.getItem()).getManaCost(offHandItem, mc.player);
+				}
+			}
+
+			if (shouldRenderMana() && mc.player != null) {
+				int[] randomOffset;
+				if (mc.player.hasEffect(ModEffects.HAPPINESS.get()))
+					randomOffset = createHappinessOffset(maxMana / 3, mc.player.tickCount);
+				else randomOffset = new Random(mc.player.tickCount).ints(0, 2).limit(maxMana).toArray();
+
+				updateManaBlink();
+				updateManaCostHighlight();
+
+				renderManaBG(gui, guiGraphics, screenWidth, screenHeight, randomOffset);
+				renderManaBar(gui, guiGraphics, screenWidth, screenHeight, randomOffset);
+				if (hasManaCostItem && manaCostToShow > 0) {
+					renderManaCostHighlight(guiGraphics, screenWidth, screenHeight, randomOffset);
+				}
+			}
+		}
 	}
 }

@@ -25,11 +25,6 @@ public class IgniteSelfPacket {
 		this.healthToIgnite = buf.readInt();
 	}
 
-	public void toBytes(FriendlyByteBuf buf) {
-		buf.writeInt(playerId);
-		buf.writeInt(healthToIgnite);
-	}
-
 	public static void handle(IgniteSelfPacket msg, Supplier<NetworkEvent.Context> ctx) {
 		ctx.get().enqueueWork(() -> {
 			ServerPlayer player = ctx.get().getSender();
@@ -54,5 +49,10 @@ public class IgniteSelfPacket {
 			}
 		});
 		ctx.get().setPacketHandled(true);
+	}
+
+	public void toBytes(FriendlyByteBuf buf) {
+		buf.writeInt(playerId);
+		buf.writeInt(healthToIgnite);
 	}
 }

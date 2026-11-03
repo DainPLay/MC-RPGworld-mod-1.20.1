@@ -41,10 +41,10 @@ public abstract class EnchantmentHelperMixin {
 				|| pStack.getItem() instanceof ScrollItem) {
 			tryAddEnchantment(list, ModEnchantments.RESTORATION.get(), pLevel);
 			tryAddEnchantment(list, ModEnchantments.DESTRUCTION.get(), pLevel);
-			tryAddEnchantment(list, ModEnchantments.ILLUSION.get(),    pLevel);
-			tryAddEnchantment(list, ModEnchantments.ALTERATION.get(),  pLevel);
+			tryAddEnchantment(list, ModEnchantments.ILLUSION.get(), pLevel);
+			tryAddEnchantment(list, ModEnchantments.ALTERATION.get(), pLevel);
 			tryAddEnchantment(list, ModEnchantments.CONJURATION.get(), pLevel);
-			tryAddEnchantment(list, ModEnchantments.NECROMANCY.get(),  pLevel);
+			tryAddEnchantment(list, ModEnchantments.NECROMANCY.get(), pLevel);
 		}
 
 		return list;

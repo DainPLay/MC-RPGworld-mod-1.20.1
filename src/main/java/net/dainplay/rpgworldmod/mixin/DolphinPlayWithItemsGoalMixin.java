@@ -22,7 +22,7 @@ public abstract class DolphinPlayWithItemsGoalMixin {
 	private void dropParalysisCheck(CallbackInfo ci) {
 		if (dolphin.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(ParalysisEffect.MODIFIER_UUID) != null) {
 			if (!dolphin.level().getEntitiesOfClass(ItemEntity.class, dolphin.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Dolphin.ALLOWED_ITEMS).isEmpty()) {
-				dolphin.getNavigation().moveTo(dolphin.level().getEntitiesOfClass(ItemEntity.class, dolphin.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Dolphin.ALLOWED_ITEMS).get(0), (double) 1.2F);
+				dolphin.getNavigation().moveTo(dolphin.level().getEntitiesOfClass(ItemEntity.class, dolphin.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Dolphin.ALLOWED_ITEMS).get(0), 1.2F);
 			}
 			ci.cancel();
 		}

@@ -21,7 +21,9 @@ public class ModFluids {
 	public static final DeferredRegister<Fluid> FLUIDS =
 			DeferredRegister.create(ForgeRegistries.FLUIDS, RPGworldMod.MOD_ID);
 
-	public static final RegistryObject<FlowingFluid> SOURCE_ARBOR_FUEL = FLUIDS.register("arbor_fuel_fluid",
+	public static void register(IEventBus eventBus) {
+		FLUIDS.register(eventBus);
+	}	public static final RegistryObject<FlowingFluid> SOURCE_ARBOR_FUEL = FLUIDS.register("arbor_fuel_fluid",
 			() -> new ForgeFlowingFluid.Source(ModFluids.ARBOR_FUEL_FLUID_PROPERTIES) {
 				@Override
 				protected boolean canSpreadTo(BlockGetter level, BlockPos fromPos, BlockState fromBlockState,
@@ -63,7 +65,5 @@ public class ModFluids {
 			.bucket(ModItems.ARBOR_FUEL_BUCKET);
 
 
-	public static void register(IEventBus eventBus) {
-		FLUIDS.register(eventBus);
-	}
+
 }

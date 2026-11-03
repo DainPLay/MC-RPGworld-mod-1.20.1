@@ -51,17 +51,9 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class EntFaceBlockEntity extends BlockEntity {
-	private int tickCounter = 0;
 	private static final int UPDATE_INTERVAL = 2;
 	private static final double MAX_DISTANCE = 40.0;
 	private static final int SCAN_RADIUS = 10;
-	private Direction lastFacing = Direction.NORTH;
-	private Looking lastLooking = Looking.STRAIGHT;
-	private final List<BlockPos> relatedBlocks = new ArrayList<>();
-	private boolean hasScanned = false;
-
-
-	private float destroyProgress = 0.0f;
 	private static final float DESTROY_DECAY_RATE = 0.0005f;
 	private static final float BASE_DESTROY_INCREMENT = 0.005f;
 	private static final float TOOL_MULTIPLIER = 0.015f;
@@ -70,9 +62,6 @@ public class EntFaceBlockEntity extends BlockEntity {
 	private static final int TRUNK_MAX_RADIUS = 6;
 	private static final int FOLIAGE_MAX_RADIUS = 4;
 	private static final int FOLIAGE_HEIGHT_VARIATION = 5;
-
-
-	private int attackCooldown = 0;
 	private static final int MIN_ATTACK_COOLDOWN = 80;
 	private static final int MAX_ATTACK_COOLDOWN = 120;
 	private static final int LEAF_ATTACK_RANGE = 12;
@@ -80,45 +69,174 @@ public class EntFaceBlockEntity extends BlockEntity {
 	private static final int FORCE_LOOK_DURATION = 400;
 	private static final int FORCE_LOOK_WINDUP = 40;
 	private static final int FORCE_LOOK_COOLDOWN = 300;
-	private int forceLookCooldown = 0;
-	private UUID forceLookTarget = null;
-
-
-	private final List<BlockPos> availableLeafPositions = new ArrayList<>();
-	private int leafAttackTimer = 0;
 	private static final int LEAF_ATTACK_DURATION = 60;
-	private int leafSpawnTimer = 0;
 	private static final int LEAF_SPAWN_INTERVAL = 2;
-
-
-	private int meleeAttackTimer = 0;
 	private static final int MELEE_ATTACK_WINDUP = 60;
 	private static final double MELEE_ATTACK_RADIUS = 2.0;
-
-
-	private int forceLookTimer = 0;
-
-
-	private int noPlayerTimer = 0;
 	private static final int SLEEP_DELAY = 20 * 20;
-
-
-	private int ignoreVisionTimer = 0;
 	private static final int IGNORE_VISION_DURATION = 20 * 5;
-
-
-	private int patrolTimer = 0;
-	private int lookingCycleTimer = 0;
 	private static final int PATROL_DIRECTION_CHANGE_INTERVAL = 20 * 5;
 	private static final int LOOKING_CYCLE_INTERVAL = 10;
+	private final List<BlockPos> relatedBlocks = new ArrayList<>();
+	private final List<BlockPos> availableLeafPositions = new ArrayList<>();
+	private int tickCounter = 0;
+	private Direction lastFacing = Direction.NORTH;
+	private Looking lastLooking = Looking.STRAIGHT;
+	private boolean hasScanned = false;
+	private float destroyProgress = 0.0f;
+	private int attackCooldown = 0;
+	private int forceLookCooldown = 0;
+	private UUID forceLookTarget = null;
+	private int leafAttackTimer = 0;
+	private int leafSpawnTimer = 0;
+	private int meleeAttackTimer = 0;
+	private int forceLookTimer = 0;
+	private int noPlayerTimer = 0;
+	private int ignoreVisionTimer = 0;
+	private int patrolTimer = 0;
+	private int lookingCycleTimer = 0;
 	private boolean isPatrolling = false;
-	private Looking[] lookingCycle = {Looking.LEFT, Looking.STRAIGHT, Looking.RIGHT, Looking.STRAIGHT};
+	private final Looking[] lookingCycle = {Looking.LEFT, Looking.STRAIGHT, Looking.RIGHT, Looking.STRAIGHT};
 	private int currentLookingIndex = 0;
 
 	public EntFaceBlockEntity(BlockPos pWorldPosition, BlockState pBlockState) {
 		super(ModBlockEntities.ENT_FACE_BLOCK_ENTITY.get(), pWorldPosition, pBlockState);
 		this.lastFacing = pBlockState.getValue(EntFaceBlock.FACING);
 		this.lastLooking = pBlockState.getValue(EntFaceBlock.LOOKING);
+	}
+
+	public static int computeEntId(BlockPos facePos) {
+		int hash = Math.abs(facePos.getX() * 31 + facePos.getY() * 37 + facePos.getZ() * 41);
+		return (hash % 128) + 1;
+	}
+
+	public static void scanAndSaveRelatedBlocks(Level level, BlockPos facePos) {
+		if (level == null || level.isClientSide()) return;
+
+		int entId = computeEntId(facePos);
+		Set<BlockPos> scannedLogs = new HashSet<>();
+		Set<BlockPos> scannedLeaves = new HashSet<>();
+
+
+		scanTrunkBlocks(level, facePos, entId, scannedLogs);
+
+
+		scanFoliageBlocks(level, scannedLogs, entId, scannedLeaves);
+
+
+		BlockEntity blockEntity = level.getBlockEntity(facePos);
+		if (blockEntity instanceof EntFaceBlockEntity entFace) {
+			entFace.relatedBlocks.clear();
+			entFace.relatedBlocks.addAll(scannedLogs);
+			entFace.relatedBlocks.addAll(scannedLeaves);
+			entFace.availableLeafPositions.clear();
+			entFace.availableLeafPositions.addAll(scannedLeaves);
+			entFace.hasScanned = true;
+			entFace.setChanged();
+		}
+	}
+
+	private static void scanTrunkBlocks(Level level, BlockPos facePos, int entId, Set<BlockPos> scannedLogs) {
+		int minY = facePos.getY() - TRUNK_MAX_HEIGHT;
+		int maxY = facePos.getY() + TRUNK_MAX_HEIGHT;
+		int radius = TRUNK_MAX_RADIUS;
+
+
+		for (int y = minY; y <= maxY; y++) {
+			for (int dx = -radius; dx <= radius; dx++) {
+				for (int dz = -radius; dz <= radius; dz++) {
+					if (dx * dx + dz * dz > radius * radius) continue;
+
+					BlockPos checkPos = new BlockPos(facePos.getX() + dx, y, facePos.getZ() + dz);
+					BlockState state = level.getBlockState(checkPos);
+
+					if (state.getBlock() instanceof LivingWoodLogBlock) {
+						if (state.getValue(LivingWoodLogBlock.RELATED_TO_ENT) == 0) {
+							level.setBlock(checkPos, state.setValue(LivingWoodLogBlock.RELATED_TO_ENT, entId), 2);
+							scannedLogs.add(checkPos.immutable());
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private static void scanFoliageBlocks(Level level, Set<BlockPos> logPositions, int entId, Set<BlockPos> scannedLeaves) {
+		for (BlockPos logPos : logPositions) {
+			int minY = logPos.getY() - FOLIAGE_HEIGHT_VARIATION;
+			int maxY = logPos.getY() + FOLIAGE_HEIGHT_VARIATION;
+			int radius = FOLIAGE_MAX_RADIUS;
+
+			for (int y = minY; y <= maxY; y++) {
+				for (int dx = -radius; dx <= radius; dx++) {
+					for (int dz = -radius; dz <= radius; dz++) {
+						if (dx * dx + dz * dz > radius * radius) continue;
+
+						BlockPos checkPos = new BlockPos(logPos.getX() + dx, y, logPos.getZ() + dz);
+
+
+						if (scannedLeaves.contains(checkPos)) continue;
+
+						BlockState state = level.getBlockState(checkPos);
+
+						if (state.getBlock() instanceof RieLeavesBlock) {
+							if (state.getValue(RieLeavesBlock.SPAWNED_FOR_ENT) && state.getValue(RieLeavesBlock.RELATED_TO_ENT) == 0) {
+								level.setBlock(checkPos,
+										ModBlocks.RIE_LEAVES.get().defaultBlockState()
+												.setValue(RieLeavesBlock.RELATED_TO_ENT, entId), 2);
+								scannedLeaves.add(checkPos.immutable());
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	public static void destroyEntBlocks(Level level, BlockPos facePos) {
+		if (level == null || level.isClientSide()) return;
+
+		BlockEntity blockEntity = level.getBlockEntity(facePos);
+		if (!(blockEntity instanceof EntFaceBlockEntity entFace)) {
+			level.destroyBlock(facePos, true);
+			return;
+		}
+
+		int entId = computeEntId(facePos);
+
+		List<Map.Entry<BlockPos, ItemStack>> pendingDrops = new ArrayList<>();
+
+		for (BlockPos pos : entFace.relatedBlocks) {
+			BlockState state = level.getBlockState(pos);
+			if (state.isAir()) continue;
+
+			boolean isRelatedLog = state.getBlock() instanceof LivingWoodLogBlock
+					&& state.getValue(LivingWoodLogBlock.RELATED_TO_ENT) == entId;
+			boolean isRelatedLeaf = state.getBlock() instanceof RieLeavesBlock
+					&& state.getValue(RieLeavesBlock.RELATED_TO_ENT) == entId;
+
+			if (!isRelatedLog && !isRelatedLeaf) continue;
+
+			if (level instanceof ServerLevel serverLevel) {
+				List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, null);
+				for (ItemStack drop : drops) {
+					if (!drop.isEmpty()) {
+						pendingDrops.add(Map.entry(pos.immutable(), drop));
+					}
+				}
+			}
+
+			level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+		}
+
+		level.playSound(null, facePos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS,
+				1.0F, 0.9F + level.random.nextFloat() * 0.2F);
+
+		for (Map.Entry<BlockPos, ItemStack> entry : pendingDrops) {
+			Block.popResource(level, entry.getKey(), entry.getValue());
+		}
+
+		level.destroyBlock(facePos, true);
 	}
 
 	public void tick() {
@@ -599,7 +717,6 @@ public class EntFaceBlockEntity extends BlockEntity {
 			level.gameEvent(null, GameEvent.ENTITY_ROAR, worldPosition);
 			startForceLookAttack(nearestPlayer);
 			attackCooldown = getRandomAttackCooldown();
-			return;
 		}
 	}
 
@@ -877,9 +994,7 @@ public class EntFaceBlockEntity extends BlockEntity {
 			double distanceToPlayer = playerEyePos.distanceTo(eyePos);
 
 
-			if (distanceToHit < distanceToPlayer - 0.1) {
-				return false;
-			}
+			return !(distanceToHit < distanceToPlayer - 0.1);
 		}
 
 		return true;
@@ -1112,7 +1227,6 @@ public class EntFaceBlockEntity extends BlockEntity {
 		setChanged();
 	}
 
-
 	public boolean hasGoldenKill(ServerPlayer player) {
 		PlayerAdvancements advancements = player.getAdvancements();
 
@@ -1248,7 +1362,6 @@ public class EntFaceBlockEntity extends BlockEntity {
 		}
 	}
 
-
 	private float calculateToolEfficiency(ItemStack tool, BlockState blockState) {
 		float baseEfficiency = BASE_DESTROY_INCREMENT;
 
@@ -1274,11 +1387,9 @@ public class EntFaceBlockEntity extends BlockEntity {
 		return baseEfficiency;
 	}
 
-
 	private boolean isToolEffectiveAgainstWood(ItemStack tool) {
 		return tool.is(net.minecraft.tags.ItemTags.AXES);
 	}
-
 
 	private int getEfficiencyLevel(ItemStack tool) {
 		if (tool.isEnchanted()) {
@@ -1301,94 +1412,6 @@ public class EntFaceBlockEntity extends BlockEntity {
 		setChanged();
 	}
 
-	public static int computeEntId(BlockPos facePos) {
-		int hash = Math.abs(facePos.getX() * 31 + facePos.getY() * 37 + facePos.getZ() * 41);
-		return (hash % 128) + 1;
-	}
-
-	public static void scanAndSaveRelatedBlocks(Level level, BlockPos facePos) {
-		if (level == null || level.isClientSide()) return;
-
-		int entId = computeEntId(facePos);
-		Set<BlockPos> scannedLogs = new HashSet<>();
-		Set<BlockPos> scannedLeaves = new HashSet<>();
-
-
-		scanTrunkBlocks(level, facePos, entId, scannedLogs);
-
-
-		scanFoliageBlocks(level, scannedLogs, entId, scannedLeaves);
-
-
-		BlockEntity blockEntity = level.getBlockEntity(facePos);
-		if (blockEntity instanceof EntFaceBlockEntity entFace) {
-			entFace.relatedBlocks.clear();
-			entFace.relatedBlocks.addAll(scannedLogs);
-			entFace.relatedBlocks.addAll(scannedLeaves);
-			entFace.availableLeafPositions.clear();
-			entFace.availableLeafPositions.addAll(scannedLeaves);
-			entFace.hasScanned = true;
-			entFace.setChanged();
-		}
-	}
-
-	private static void scanTrunkBlocks(Level level, BlockPos facePos, int entId, Set<BlockPos> scannedLogs) {
-		int minY = facePos.getY() - TRUNK_MAX_HEIGHT;
-		int maxY = facePos.getY() + TRUNK_MAX_HEIGHT;
-		int radius = TRUNK_MAX_RADIUS;
-
-
-		for (int y = minY; y <= maxY; y++) {
-			for (int dx = -radius; dx <= radius; dx++) {
-				for (int dz = -radius; dz <= radius; dz++) {
-					if (dx * dx + dz * dz > radius * radius) continue;
-
-					BlockPos checkPos = new BlockPos(facePos.getX() + dx, y, facePos.getZ() + dz);
-					BlockState state = level.getBlockState(checkPos);
-
-					if (state.getBlock() instanceof LivingWoodLogBlock) {
-						if (state.getValue(LivingWoodLogBlock.RELATED_TO_ENT) == 0) {
-							level.setBlock(checkPos, state.setValue(LivingWoodLogBlock.RELATED_TO_ENT, entId), 2);
-							scannedLogs.add(checkPos.immutable());
-						}
-					}
-				}
-			}
-		}
-	}
-
-	private static void scanFoliageBlocks(Level level, Set<BlockPos> logPositions, int entId, Set<BlockPos> scannedLeaves) {
-		for (BlockPos logPos : logPositions) {
-			int minY = logPos.getY() - FOLIAGE_HEIGHT_VARIATION;
-			int maxY = logPos.getY() + FOLIAGE_HEIGHT_VARIATION;
-			int radius = FOLIAGE_MAX_RADIUS;
-
-			for (int y = minY; y <= maxY; y++) {
-				for (int dx = -radius; dx <= radius; dx++) {
-					for (int dz = -radius; dz <= radius; dz++) {
-						if (dx * dx + dz * dz > radius * radius) continue;
-
-						BlockPos checkPos = new BlockPos(logPos.getX() + dx, y, logPos.getZ() + dz);
-
-
-						if (scannedLeaves.contains(checkPos)) continue;
-
-						BlockState state = level.getBlockState(checkPos);
-
-						if (state.getBlock() instanceof RieLeavesBlock) {
-							if (state.getValue(RieLeavesBlock.SPAWNED_FOR_ENT) && state.getValue(RieLeavesBlock.RELATED_TO_ENT) == 0) {
-								level.setBlock(checkPos,
-										ModBlocks.RIE_LEAVES.get().defaultBlockState()
-												.setValue(RieLeavesBlock.RELATED_TO_ENT, entId), 2);
-								scannedLeaves.add(checkPos.immutable());
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-
 	public void onRelatedBlockAttacked(BlockPos attackedPos) {
 		if (level == null || level.isClientSide) return;
 
@@ -1398,52 +1421,6 @@ public class EntFaceBlockEntity extends BlockEntity {
 		}
 
 		ignoreVisionTimer = IGNORE_VISION_DURATION;
-	}
-
-	public static void destroyEntBlocks(Level level, BlockPos facePos) {
-		if (level == null || level.isClientSide()) return;
-
-		BlockEntity blockEntity = level.getBlockEntity(facePos);
-		if (!(blockEntity instanceof EntFaceBlockEntity entFace)) {
-			level.destroyBlock(facePos, true);
-			return;
-		}
-
-		int entId = computeEntId(facePos);
-
-		List<Map.Entry<BlockPos, ItemStack>> pendingDrops = new ArrayList<>();
-
-		for (BlockPos pos : entFace.relatedBlocks) {
-			BlockState state = level.getBlockState(pos);
-			if (state.isAir()) continue;
-
-			boolean isRelatedLog = state.getBlock() instanceof LivingWoodLogBlock
-					&& state.getValue(LivingWoodLogBlock.RELATED_TO_ENT) == entId;
-			boolean isRelatedLeaf = state.getBlock() instanceof RieLeavesBlock
-					&& state.getValue(RieLeavesBlock.RELATED_TO_ENT) == entId;
-
-			if (!isRelatedLog && !isRelatedLeaf) continue;
-
-			if (level instanceof ServerLevel serverLevel) {
-				List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, null);
-				for (ItemStack drop : drops) {
-					if (!drop.isEmpty()) {
-						pendingDrops.add(Map.entry(pos.immutable(), drop));
-					}
-				}
-			}
-
-			level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
-		}
-
-		level.playSound(null, facePos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS,
-				1.0F, 0.9F + level.random.nextFloat() * 0.2F);
-
-		for (Map.Entry<BlockPos, ItemStack> entry : pendingDrops) {
-			Block.popResource(level, entry.getKey(), entry.getValue());
-		}
-
-		level.destroyBlock(facePos, true);
 	}
 
 	private void updateFacing() {

@@ -28,94 +28,94 @@ import java.util.List;
 
 public class HurricarrotItem extends Item implements Vanishable, RPGtooltip {
 
-    public HurricarrotItem(Properties properties) {
-        super(properties);
-    }
+	public HurricarrotItem(Properties properties) {
+		super(properties);
+	}
 
-    @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.SPEAR;
-    }
+	@Override
+	public UseAnim getUseAnimation(ItemStack stack) {
+		return UseAnim.SPEAR;
+	}
 
-    @Override
-    public int getUseDuration(ItemStack stack) {
-        return 72000;
-    }
+	@Override
+	public int getUseDuration(ItemStack stack) {
+		return 72000;
+	}
 
-    @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-        if (!(entity instanceof Player player)) return;
+	@Override
+	public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+		if (!(entity instanceof Player player)) return;
 
-        int chargeTime = this.getUseDuration(stack) - timeLeft;
-        if (chargeTime < 10) return; 
+		int chargeTime = this.getUseDuration(stack) - timeLeft;
+		if (chargeTime < 10) return;
 
-        if (!level.isClientSide) {
-            stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(player.getUsedItemHand()));
+		if (!level.isClientSide) {
+			stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(player.getUsedItemHand()));
 
-            ThrownHurricarrot projectile = new ThrownHurricarrot(level, player, stack);
-            projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.5F, 1.0F);
+			ThrownHurricarrot projectile = new ThrownHurricarrot(level, player, stack);
+			projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.5F, 1.0F);
 
-            if (player.getAbilities().instabuild) {
-                projectile.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-            }
+			if (player.getAbilities().instabuild) {
+				projectile.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+			}
 
-            level.addFreshEntity(projectile);
-            level.playSound((Player) null, projectile, RPGSounds.HURRICARROT_THROW.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+			level.addFreshEntity(projectile);
+			level.playSound(null, projectile, RPGSounds.HURRICARROT_THROW.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
 
-            if (!player.getAbilities().instabuild) {
-                player.getInventory().removeItem(stack);
-            }
-        }
+			if (!player.getAbilities().instabuild) {
+				player.getInventory().removeItem(stack);
+			}
+		}
 
-        player.awardStat(Stats.ITEM_USED.get(this));
-    }
+		player.awardStat(Stats.ITEM_USED.get(this));
+	}
 
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (stack.getDamageValue() >= stack.getMaxDamage() - 1) {
-            return InteractionResultHolder.fail(stack);
-        }
-        player.startUsingItem(hand);
-        return InteractionResultHolder.consume(stack);
-    }
+	@Override
+	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
+		if (stack.getDamageValue() >= stack.getMaxDamage() - 1) {
+			return InteractionResultHolder.fail(stack);
+		}
+		player.startUsingItem(hand);
+		return InteractionResultHolder.consume(stack);
+	}
 
-    @Override
-    public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
-        return repair.is(net.dainplay.rpgworldmod.item.ModItems.COILCARROT.get()) || super.isValidRepairItem(stack, repair);
-    }
+	@Override
+	public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
+		return repair.is(net.dainplay.rpgworldmod.item.ModItems.COILCARROT.get()) || super.isValidRepairItem(stack, repair);
+	}
 
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
+	@Override
+	public int getEnchantmentValue() {
+		return 1;
+	}
 
 
-    @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-        return (enchantment == ModEnchantments.COLLECTION.get() ||
-                enchantment == Enchantments.UNBREAKING ||
-                enchantment == Enchantments.MOB_LOOTING ||
-                enchantment == ModEnchantments.APPETITE.get() ||
-                enchantment == ModEnchantments.TARGETING.get() ||
-                super.canApplyAtEnchantingTable(stack, enchantment));
-    }
+	@Override
+	public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+		return (enchantment == ModEnchantments.COLLECTION.get() ||
+				enchantment == Enchantments.UNBREAKING ||
+				enchantment == Enchantments.MOB_LOOTING ||
+				enchantment == ModEnchantments.APPETITE.get() ||
+				enchantment == ModEnchantments.TARGETING.get() ||
+				super.canApplyAtEnchantingTable(stack, enchantment));
+	}
 
-    @Override
-    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
-        return (EnchantmentHelper.getEnchantments(book).containsKey(ModEnchantments.COLLECTION.get()) ||
-                EnchantmentHelper.getEnchantments(book).containsKey(Enchantments.UNBREAKING) ||
-                EnchantmentHelper.getEnchantments(book).containsKey(Enchantments.MOB_LOOTING) ||
-                EnchantmentHelper.getEnchantments(book).containsKey(ModEnchantments.APPETITE.get()) ||
-                EnchantmentHelper.getEnchantments(book).containsKey(ModEnchantments.TARGETING.get()) ||
-                EnchantmentHelper.getEnchantments(book).containsKey(Enchantments.MENDING) ||
-                super.isBookEnchantable(stack, book));
-    }
+	@Override
+	public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+		return (EnchantmentHelper.getEnchantments(book).containsKey(ModEnchantments.COLLECTION.get()) ||
+				EnchantmentHelper.getEnchantments(book).containsKey(Enchantments.UNBREAKING) ||
+				EnchantmentHelper.getEnchantments(book).containsKey(Enchantments.MOB_LOOTING) ||
+				EnchantmentHelper.getEnchantments(book).containsKey(ModEnchantments.APPETITE.get()) ||
+				EnchantmentHelper.getEnchantments(book).containsKey(ModEnchantments.TARGETING.get()) ||
+				EnchantmentHelper.getEnchantments(book).containsKey(Enchantments.MENDING) ||
+				super.isBookEnchantable(stack, book));
+	}
 
-    @Override
-    public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-                ClientRPGtooltipHandler.appendHoverText(pStack, pLevel, pTooltip, pFlag, this)
-        );
-    }
+	@Override
+	public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
+		DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+				ClientRPGtooltipHandler.appendHoverText(pStack, pLevel, pTooltip, pFlag, this)
+		);
+	}
 }

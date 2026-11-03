@@ -29,6 +29,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MouseHandler.class)
 public class MouseHandlerMixin {
+	@Unique
+	private final SmoothDouble customSmoothTurnX = new SmoothDouble();
+	@Unique
+	private final SmoothDouble customSmoothTurnY = new SmoothDouble();
 	@Shadow
 	private double xpos;
 	@Shadow
@@ -37,12 +41,10 @@ public class MouseHandlerMixin {
 	private double accumulatedDX;
 	@Shadow
 	private double accumulatedDY;
-
 	@Unique
 	private double frozenAccumulatedDX = 0;
 	@Unique
 	private double frozenAccumulatedDY = 0;
-
 	@Unique
 	private float targetYaw = 0;
 	@Unique
@@ -53,19 +55,12 @@ public class MouseHandlerMixin {
 	private float currentPitch = 0;
 	@Unique
 	private boolean isTracking = false;
-
 	@Shadow
 	private double lastMouseEventTime;
 	@Shadow
 	private SmoothDouble smoothTurnX;
 	@Shadow
 	private SmoothDouble smoothTurnY;
-
-
-	@Unique
-	private final SmoothDouble customSmoothTurnX = new SmoothDouble();
-	@Unique
-	private final SmoothDouble customSmoothTurnY = new SmoothDouble();
 	@Unique
 	private boolean wasDestructionActive = false;
 

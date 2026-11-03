@@ -57,24 +57,16 @@ import java.util.List;
 public class FriendlyRavager extends Ravager implements Saddleable, PlayerRideableJumping {
 	private static final EntityDataAccessor<Boolean> DATA_DASHING = SynchedEntityData.defineId(FriendlyRavager.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_SADDLE_ID = SynchedEntityData.defineId(FriendlyRavager.class, EntityDataSerializers.BOOLEAN);
+	protected boolean isJumping;
 	private ItemStack saddleItem = ItemStack.EMPTY;
-
 	private int dashCooldown = 0;
 	private float playerJumpPendingScale;
-	protected boolean isJumping;
 
 	public FriendlyRavager(EntityType<? extends Ravager> entityType, Level level) {
 		super(entityType, level);
 		this.setMaxUpStep(1.0F);
 		this.setPersistenceRequired();
 		this.xpReward = 0;
-	}
-
-	@Override
-	protected void defineSynchedData() {
-		super.defineSynchedData();
-		this.entityData.define(DATA_DASHING, false);
-		this.entityData.define(DATA_SADDLE_ID, false);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -86,6 +78,13 @@ public class FriendlyRavager extends Ravager implements Saddleable, PlayerRideab
 				.add(Attributes.ATTACK_KNOCKBACK, 1.5D)
 				.add(Attributes.FOLLOW_RANGE, 32.0D)
 				.add(Attributes.JUMP_STRENGTH, 0.5D);
+	}
+
+	@Override
+	protected void defineSynchedData() {
+		super.defineSynchedData();
+		this.entityData.define(DATA_DASHING, false);
+		this.entityData.define(DATA_SADDLE_ID, false);
 	}
 
 	@Override
@@ -408,23 +407,6 @@ public class FriendlyRavager extends Ravager implements Saddleable, PlayerRideab
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, entity -> isValidAttackTarget(entity, null)));
 	}
 
-	class FriendlyRavagerMeleeAttackGoal extends MeleeAttackGoal {
-		public FriendlyRavagerMeleeAttackGoal() {
-			super(FriendlyRavager.this, 1.0D, true);
-			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-		}
-
-		@Override
-		public boolean canUse() {
-			return !FriendlyRavager.this.isVehicle() && super.canUse();
-		}
-
-		@Override
-		public boolean canContinueToUse() {
-			return !FriendlyRavager.this.isVehicle() && super.canContinueToUse();
-		}
-	}
-
 	@Override
 	public void aiStep() {
 		super.aiStep();
@@ -578,5 +560,22 @@ public class FriendlyRavager extends Ravager implements Saddleable, PlayerRideab
 
 	public int getJumpCooldown() {
 		return this.dashCooldown;
+	}
+
+	class FriendlyRavagerMeleeAttackGoal extends MeleeAttackGoal {
+		public FriendlyRavagerMeleeAttackGoal() {
+			super(FriendlyRavager.this, 1.0D, true);
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+		}
+
+		@Override
+		public boolean canUse() {
+			return !FriendlyRavager.this.isVehicle() && super.canUse();
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return !FriendlyRavager.this.isVehicle() && super.canContinueToUse();
+		}
 	}
 }

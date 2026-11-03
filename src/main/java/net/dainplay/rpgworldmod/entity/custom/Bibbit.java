@@ -80,7 +80,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.Tags;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
@@ -101,6 +100,20 @@ public class Bibbit extends PathfinderMob {
 					&& checkVisibility(((LivingEntity) player), ModItems.FIG_LEAF.get()))
 					|| ((Player) player).getMainHandItem().getItem() == ModItems.FIG_LEAF.get()
 					|| ((Player) player).getOffhandItem().getItem() == ModItems.FIG_LEAF.get();
+	public static boolean was_crouching = false;
+	float crouchAmount;
+	float crouchAmountO;
+	private float interestedAngle;
+	private float interestedAngleO;
+
+	public Bibbit(EntityType<? extends Bibbit> pEntityType, Level p_28452_) {
+		super(pEntityType, p_28452_);
+		this.lookControl = new BibbitLookControl();
+		this.moveControl = new BibbitMoveControl();
+		this.setPathfindingMalus(BlockPathTypes.DANGER_OTHER, 0.0F);
+		this.setPathfindingMalus(BlockPathTypes.DAMAGE_OTHER, 0.0F);
+		this.setCanPickUpLoot(true);
+	}
 
 	static boolean checkVisibility(LivingEntity entity, Item item) {
 		AtomicBoolean cosmetic = new AtomicBoolean(false);
@@ -123,85 +136,13 @@ public class Bibbit extends PathfinderMob {
 		return cosmetic.get();
 	}
 
-	private float interestedAngle;
-	private float interestedAngleO;
-	float crouchAmount;
-	float crouchAmountO;
-
-	public Bibbit(EntityType<? extends Bibbit> pEntityType, Level p_28452_) {
-		super(pEntityType, p_28452_);
-		this.lookControl = new BibbitLookControl();
-		this.moveControl = new BibbitMoveControl();
-		this.setPathfindingMalus(BlockPathTypes.DANGER_OTHER, 0.0F);
-		this.setPathfindingMalus(BlockPathTypes.DAMAGE_OTHER, 0.0F);
-		this.setCanPickUpLoot(true);
-	}
-
-	protected void defineSynchedData() {
-		super.defineSynchedData();
-		this.entityData.define(DATA_FLAGS_ID, (byte) 0);
-	}
-
-
 	protected static void updateActivity(Bibbit bibbit) {
 		Brain<Bibbit> brain = bibbit.getBrain();
 		brain.setActiveActivityToFirstValid(ImmutableList.of(Activity.IDLE));
 	}
 
-	protected void registerGoals() {
-		this.goalSelector.addGoal(0, new BibbitFloatGoal());
-		this.goalSelector.addGoal(1, new BibbitPanicGoal(this, 200));
-		this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 16.0F, 1.6D, 1.4D, AVOID_PLAYERS::test));
-		this.goalSelector.addGoal(4, new BibbitTemptGoal(this, 1.2D, false));
-		this.goalSelector.addGoal(5, new BibbitTemptBibbitGoal(this, 1.2D, false));
-		this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 1.0D));
-		this.goalSelector.addGoal(12, new BibbitLookAtPlayerGoal(this, Player.class, 24.0F));
-		this.goalSelector.addGoal(13, new Bibbit.PerchAndSearchGoal());
-	}
-
-
-	protected void customServerAiStep() {
-		this.level().getProfiler().push("bibbitBrain");
-		this.getBrain().tick((ServerLevel) this.level(), this);
-		this.level().getProfiler().pop();
-		updateActivity(this);
-		super.customServerAiStep();
-	}
-
-	public void aiStep() {
-		if (!this.level().isClientSide && this.isAlive() && this.isEffectiveAi()) {
-			LivingEntity livingentity = this.getTarget();
-			if (livingentity == null || !livingentity.isAlive()) {
-				this.setIsInterested(false);
-			}
-		}
-
-		if (this.isImmobile()) {
-			this.jumping = false;
-			this.xxa = 0.0F;
-			this.zza = 0.0F;
-		}
-
-
-		super.aiStep();
-
-	}
-
-	public boolean isPushable() {
-		return !this.isCrouching();
-	}
-
-	protected boolean isImmobile() {
-		return this.isDeadOrDying();
-	}
-
-	public boolean canBeLeashed(Player pPlayer) {
-		return false;
-	}
-
-
 	public static AttributeSupplier.Builder createAttributes() {
-		return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, (double) 0.3F).add(Attributes.MAX_HEALTH, 8.0D).add(Attributes.FOLLOW_RANGE, 32.0D);
+		return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.3F).add(Attributes.MAX_HEALTH, 8.0D).add(Attributes.FOLLOW_RANGE, 32.0D);
 	}
 
 	public static boolean checkBibbitSpawnRules(EntityType<Bibbit> p_186214_, LevelAccessor p_186215_, MobSpawnType p_186216_, BlockPos p_186217_, RandomSource p_186218_) {
@@ -210,25 +151,6 @@ public class Bibbit extends PathfinderMob {
 
 	protected static boolean isBrightEnoughToSpawn(BlockAndTintGetter pLevel, BlockPos pPos) {
 		return pLevel.getRawBrightness(pPos, 0) > 8;
-	}
-
-	protected float getStandingEyeHeight(Pose pPose, EntityDimensions pSize) {
-		return pSize.height * 0.75F;
-	}
-
-
-	protected Brain.Provider<Bibbit> brainProvider() {
-		return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
-	}
-
-	protected Brain<?> makeBrain(Dynamic<?> pDynamic) {
-		Brain<Bibbit> brain = this.brainProvider().makeBrain(pDynamic);
-		initIdleActivity(brain);
-		initCoreActivity(brain);
-		brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
-		brain.setDefaultActivity(Activity.IDLE);
-		brain.useDefaultActivity();
-		return brain;
 	}
 
 	private static void initIdleActivity(Brain<Bibbit> pBrain) {
@@ -243,191 +165,11 @@ public class Bibbit extends PathfinderMob {
 		return new RunOne<>(ImmutableList.of(Pair.of(RandomStroll.stroll(0.6F), 2), Pair.of(InteractWith.of(ModEntities.BIBBIT.get(), 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2), Pair.of(new DoNothing(30, 60), 1)));
 	}
 
-	public Brain<Bibbit> getBrain() {
-		return (Brain<Bibbit>) super.getBrain();
-	}
-
-
-	public void addAdditionalSaveData(CompoundTag pCompound) {
-		super.addAdditionalSaveData(pCompound);
-
-		pCompound.putBoolean("Crouching", this.isCrouching());
-		pCompound.putBoolean("Was crouching", this.isCrouching());
-	}
-
-	public void readAdditionalSaveData(CompoundTag pCompound) {
-		super.readAdditionalSaveData(pCompound);
-
-		this.setIsCrouching(pCompound.getBoolean("Crouching"));
-		was_crouching = pCompound.getBoolean("Was crouching");
-
-	}
-
-	public static boolean was_crouching = false;
-
-	static class BibbitPanicGoal extends Goal {
-		private static int timer;
-		private final Bibbit mob;
-		private final int duration;
-		private static final UUID INVULNERABILITY_MODIFIER_UUID = UUID.fromString("d3064e68-58ff-4826-a2f9-cb8880749c6a");
-		private static final String INVULNERABILITY_MODIFIER_NAME = "Custom Panic Modifier";
-
-		public BibbitPanicGoal(Bibbit mob, int durationTicks) {
-			this.mob = mob;
-			this.duration = durationTicks;
-			this.setFlags(EnumSet.of(Flag.MOVE));
-		}
-
-		@Override
-		public boolean canUse() {
-			if (this.mob.isInWater() && this.mob.getFluidHeight(FluidTags.WATER) > 0.25D || this.mob.isInLava() || this.mob.isInFluidType()
-					|| !this.mob.level().getBlockState(this.mob.getOnPos(1)).getFluidState().isEmpty()) return false;
-			return this.mob.getLastHurtByMob() != null || this.mob.getLastAttacker() != null || was_crouching;
-		}
-
-		@Override
-		public boolean canContinueToUse() {
-			if (this.mob.isInWater() && this.mob.getFluidHeight(FluidTags.WATER) > 0.25D || this.mob.isInLava() || this.mob.isInFluidType()) {
-				timer = duration;
-			}
-
-			return timer < duration;
-		}
-
-		@Override
-		public void start() {
-			timer = 0;
-			applyInvulnerability();
-			mob.setIsCrouching(true);
-			was_crouching = false;
-			this.mob.setInvulnerable(true);
-			this.mob.getNavigation().stop();
-			this.mob.setSpeed(0F);
-		}
-
-		@Override
-		public void tick() {
-			if (timer < duration) {
-				mob.heal(8);
-				timer++;
-			}
-		}
-
-		@Override
-		public void stop() {
-			removeInvulnerability();
-			mob.setIsCrouching(false);
-			timer = 0;
-			was_crouching = false;
-			this.mob.setInvulnerable(false);
-			this.mob.setSpeed((float) this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
-		}
-
-		private void applyInvulnerability() {
-			AttributeInstance attribute = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
-			if (attribute != null) {
-				AttributeModifier modifier = new AttributeModifier(INVULNERABILITY_MODIFIER_UUID, INVULNERABILITY_MODIFIER_NAME, 1.0, AttributeModifier.Operation.ADDITION);
-				attribute.addTransientModifier(modifier);
-			}
-			AttributeInstance damageAttribute = mob.getAttribute(Attributes.ARMOR);
-			if (damageAttribute != null) {
-				AttributeModifier modifier = new AttributeModifier(INVULNERABILITY_MODIFIER_UUID, INVULNERABILITY_MODIFIER_NAME, 20, AttributeModifier.Operation.ADDITION);
-				damageAttribute.addTransientModifier(modifier);
-			}
-		}
-
-		private void removeInvulnerability() {
-			AttributeInstance attribute = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
-			if (attribute != null)
-				attribute.removeModifier(INVULNERABILITY_MODIFIER_UUID);
-			AttributeInstance damageAttribute = mob.getAttribute(Attributes.ARMOR);
-			if (damageAttribute != null) {
-				damageAttribute.removeModifier(INVULNERABILITY_MODIFIER_UUID);
-			}
-		}
-	}
-
-	public boolean wantsToPickUp(ItemStack pStack) {
-		return this.canPickUpLoot() && Player.getEquipmentSlotForItem(pStack) == EquipmentSlot.FEET && this.getItemBySlot(EquipmentSlot.FEET).isEmpty();
-	}
-
-
-	public boolean canBeAffected(MobEffectInstance pPotioneffect) {
-		return pPotioneffect.getEffect() == ModEffects.MOSSIOSIS.get() ? false : super.canBeAffected(pPotioneffect);
-	}
-
-	private void setFlag(int p_28533_, boolean p_28534_) {
-		if (p_28534_) {
-			this.entityData.set(DATA_FLAGS_ID, (byte) (this.entityData.get(DATA_FLAGS_ID) | p_28533_));
-		} else {
-			this.entityData.set(DATA_FLAGS_ID, (byte) (this.entityData.get(DATA_FLAGS_ID) & ~p_28533_));
-		}
-
-	}
-
-	private boolean getFlag(int p_28609_) {
-		return (this.entityData.get(DATA_FLAGS_ID) & p_28609_) != 0;
-	}
-
-	public boolean canTakeItem(ItemStack pItemstack) {
-		EquipmentSlot equipmentslot = this.getEquipmentSlotForItem(pItemstack);
-		if (!this.getItemBySlot(equipmentslot).isEmpty()) {
-			return false;
-		} else {
-			return equipmentslot == EquipmentSlot.FEET && super.canTakeItem(pItemstack);
-		}
-	}
-
 	public static EquipmentSlot getEquipmentSlotForItem(ItemStack pItem) {
 		final EquipmentSlot slot = pItem.getEquipmentSlot();
 		if (slot != null) return slot;
 		Equipable equipable = Equipable.get(pItem);
 		return equipable != null ? equipable.getEquipmentSlot() : EquipmentSlot.FEET;
-	}
-
-	public boolean canHoldItem(ItemStack pStack) {
-		ItemStack itemstack = this.getItemBySlot(EquipmentSlot.FEET);
-		return itemstack.isEmpty();
-	}
-
-
-	private void dropItemStack(ItemStack pStack) {
-		ItemEntity itementity = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), pStack);
-		this.level().addFreshEntity(itementity);
-	}
-
-
-	protected void pickUpItem(ItemEntity pItemEntity) {
-		Item boots = pItemEntity.getItem().getItem();
-		if (this.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(ParalysisEffect.MODIFIER_UUID) != null
-				&& !this.getItemBySlot(EquipmentSlot.FEET).isEmpty())
-			return;
-		ItemStack itemstack = pItemEntity.getItem();
-		if (this.canHoldItem(itemstack)) {
-			int i = itemstack.getCount();
-			if (i > 1) {
-				this.dropItemStack(itemstack.split(i - 1));
-			}
-
-			this.onItemPickup(pItemEntity);
-			this.setItemSlot(EquipmentSlot.FEET, itemstack.split(1));
-			this.handDropChances[EquipmentSlot.FEET.getIndex()] = 2.0F;
-			this.take(pItemEntity, itemstack.getCount());
-			pItemEntity.discard();
-			stopWalking(this);
-			Optional<Player> optional = this.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_PLAYER);
-			if (optional.isPresent()) {
-				throwItemsTowardPlayer(this, optional.get(), getBarterResponseItems(this, boots));
-			} else {
-				throwItemsTowardRandomPos(this, getBarterResponseItems(this, boots));
-			}
-		}
-
-	}
-
-	@Override
-	public boolean isPersistenceRequired() {
-		return true;
 	}
 
 	private static List<ItemStack> getBarterResponseItems(Bibbit bibbit, Item item) {
@@ -475,6 +217,195 @@ public class Bibbit extends PathfinderMob {
 
 	}
 
+	private static void stopWalking(Bibbit bibbit) {
+		bibbit.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+		bibbit.getNavigation().stop();
+	}
+
+	public static boolean isPathClear(Fox pFox, LivingEntity pLivingEntity) {
+		double d0 = pLivingEntity.getZ() - pFox.getZ();
+		double d1 = pLivingEntity.getX() - pFox.getX();
+		double d2 = d0 / d1;
+		int i = 6;
+
+		for (int j = 0; j < 6; ++j) {
+			double d3 = d2 == 0.0D ? 0.0D : d0 * (double) ((float) j / 6.0F);
+			double d4 = d2 == 0.0D ? d1 * (double) ((float) j / 6.0F) : d3 / d2;
+
+			for (int k = 1; k < 4; ++k) {
+				if (!pFox.level().getBlockState(BlockPos.containing(pFox.getX() + d4, pFox.getY() + (double) k, pFox.getZ() + d3)).canBeReplaced()) {
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
+	protected void defineSynchedData() {
+		super.defineSynchedData();
+		this.entityData.define(DATA_FLAGS_ID, (byte) 0);
+	}
+
+	protected void registerGoals() {
+		this.goalSelector.addGoal(0, new BibbitFloatGoal());
+		this.goalSelector.addGoal(1, new BibbitPanicGoal(this, 200));
+		this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 16.0F, 1.6D, 1.4D, AVOID_PLAYERS::test));
+		this.goalSelector.addGoal(4, new BibbitTemptGoal(this, 1.2D, false));
+		this.goalSelector.addGoal(5, new BibbitTemptBibbitGoal(this, 1.2D, false));
+		this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+		this.goalSelector.addGoal(12, new BibbitLookAtPlayerGoal(this, Player.class, 24.0F));
+		this.goalSelector.addGoal(13, new Bibbit.PerchAndSearchGoal());
+	}
+
+	protected void customServerAiStep() {
+		this.level().getProfiler().push("bibbitBrain");
+		this.getBrain().tick((ServerLevel) this.level(), this);
+		this.level().getProfiler().pop();
+		updateActivity(this);
+		super.customServerAiStep();
+	}
+
+	public void aiStep() {
+		if (!this.level().isClientSide && this.isAlive() && this.isEffectiveAi()) {
+			LivingEntity livingentity = this.getTarget();
+			if (livingentity == null || !livingentity.isAlive()) {
+				this.setIsInterested(false);
+			}
+		}
+
+		if (this.isImmobile()) {
+			this.jumping = false;
+			this.xxa = 0.0F;
+			this.zza = 0.0F;
+		}
+
+
+		super.aiStep();
+
+	}
+
+	public boolean isPushable() {
+		return !this.isCrouching();
+	}
+
+	protected boolean isImmobile() {
+		return this.isDeadOrDying();
+	}
+
+	public boolean canBeLeashed(Player pPlayer) {
+		return false;
+	}
+
+	protected float getStandingEyeHeight(Pose pPose, EntityDimensions pSize) {
+		return pSize.height * 0.75F;
+	}
+
+	protected Brain.Provider<Bibbit> brainProvider() {
+		return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
+	}
+
+	protected Brain<?> makeBrain(Dynamic<?> pDynamic) {
+		Brain<Bibbit> brain = this.brainProvider().makeBrain(pDynamic);
+		initIdleActivity(brain);
+		initCoreActivity(brain);
+		brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
+		brain.setDefaultActivity(Activity.IDLE);
+		brain.useDefaultActivity();
+		return brain;
+	}
+
+	public Brain<Bibbit> getBrain() {
+		return (Brain<Bibbit>) super.getBrain();
+	}
+
+	public void addAdditionalSaveData(CompoundTag pCompound) {
+		super.addAdditionalSaveData(pCompound);
+
+		pCompound.putBoolean("Crouching", this.isCrouching());
+		pCompound.putBoolean("Was crouching", this.isCrouching());
+	}
+
+	public void readAdditionalSaveData(CompoundTag pCompound) {
+		super.readAdditionalSaveData(pCompound);
+
+		this.setIsCrouching(pCompound.getBoolean("Crouching"));
+		was_crouching = pCompound.getBoolean("Was crouching");
+
+	}
+
+	public boolean wantsToPickUp(ItemStack pStack) {
+		return this.canPickUpLoot() && Player.getEquipmentSlotForItem(pStack) == EquipmentSlot.FEET && this.getItemBySlot(EquipmentSlot.FEET).isEmpty();
+	}
+
+	public boolean canBeAffected(MobEffectInstance pPotioneffect) {
+		return pPotioneffect.getEffect() != ModEffects.MOSSIOSIS.get() && super.canBeAffected(pPotioneffect);
+	}
+
+	private void setFlag(int p_28533_, boolean p_28534_) {
+		if (p_28534_) {
+			this.entityData.set(DATA_FLAGS_ID, (byte) (this.entityData.get(DATA_FLAGS_ID) | p_28533_));
+		} else {
+			this.entityData.set(DATA_FLAGS_ID, (byte) (this.entityData.get(DATA_FLAGS_ID) & ~p_28533_));
+		}
+
+	}
+
+	private boolean getFlag(int p_28609_) {
+		return (this.entityData.get(DATA_FLAGS_ID) & p_28609_) != 0;
+	}
+
+	public boolean canTakeItem(ItemStack pItemstack) {
+		EquipmentSlot equipmentslot = getEquipmentSlotForItem(pItemstack);
+		if (!this.getItemBySlot(equipmentslot).isEmpty()) {
+			return false;
+		} else {
+			return equipmentslot == EquipmentSlot.FEET && super.canTakeItem(pItemstack);
+		}
+	}
+
+	public boolean canHoldItem(ItemStack pStack) {
+		ItemStack itemstack = this.getItemBySlot(EquipmentSlot.FEET);
+		return itemstack.isEmpty();
+	}
+
+	private void dropItemStack(ItemStack pStack) {
+		ItemEntity itementity = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), pStack);
+		this.level().addFreshEntity(itementity);
+	}
+
+	protected void pickUpItem(ItemEntity pItemEntity) {
+		Item boots = pItemEntity.getItem().getItem();
+		if (this.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(ParalysisEffect.MODIFIER_UUID) != null
+				&& !this.getItemBySlot(EquipmentSlot.FEET).isEmpty())
+			return;
+		ItemStack itemstack = pItemEntity.getItem();
+		if (this.canHoldItem(itemstack)) {
+			int i = itemstack.getCount();
+			if (i > 1) {
+				this.dropItemStack(itemstack.split(i - 1));
+			}
+
+			this.onItemPickup(pItemEntity);
+			this.setItemSlot(EquipmentSlot.FEET, itemstack.split(1));
+			this.handDropChances[EquipmentSlot.FEET.getIndex()] = 2.0F;
+			this.take(pItemEntity, itemstack.getCount());
+			pItemEntity.discard();
+			stopWalking(this);
+			Optional<Player> optional = this.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_PLAYER);
+			if (optional.isPresent()) {
+				throwItemsTowardPlayer(this, optional.get(), getBarterResponseItems(this, boots));
+			} else {
+				throwItemsTowardRandomPos(this, getBarterResponseItems(this, boots));
+			}
+		}
+
+	}
+
+	@Override
+	public boolean isPersistenceRequired() {
+		return true;
+	}
 
 	public void tick() {
 		super.tick();
@@ -489,12 +420,6 @@ public class Bibbit extends PathfinderMob {
 		this.crouchAmountO = this.crouchAmount;
 
 	}
-
-	private static void stopWalking(Bibbit bibbit) {
-		bibbit.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-		bibbit.getNavigation().stop();
-	}
-
 
 	public boolean isPouncing() {
 		return this.getFlag(16);
@@ -572,25 +497,86 @@ public class Bibbit extends PathfinderMob {
 
 	}
 
+	static class BibbitPanicGoal extends Goal {
+		private static final UUID INVULNERABILITY_MODIFIER_UUID = UUID.fromString("d3064e68-58ff-4826-a2f9-cb8880749c6a");
+		private static final String INVULNERABILITY_MODIFIER_NAME = "Custom Panic Modifier";
+		private static int timer;
+		private final Bibbit mob;
+		private final int duration;
 
-	public static boolean isPathClear(Fox pFox, LivingEntity pLivingEntity) {
-		double d0 = pLivingEntity.getZ() - pFox.getZ();
-		double d1 = pLivingEntity.getX() - pFox.getX();
-		double d2 = d0 / d1;
-		int i = 6;
+		public BibbitPanicGoal(Bibbit mob, int durationTicks) {
+			this.mob = mob;
+			this.duration = durationTicks;
+			this.setFlags(EnumSet.of(Flag.MOVE));
+		}
 
-		for (int j = 0; j < 6; ++j) {
-			double d3 = d2 == 0.0D ? 0.0D : d0 * (double) ((float) j / 6.0F);
-			double d4 = d2 == 0.0D ? d1 * (double) ((float) j / 6.0F) : d3 / d2;
+		@Override
+		public boolean canUse() {
+			if (this.mob.isInWater() && this.mob.getFluidHeight(FluidTags.WATER) > 0.25D || this.mob.isInLava() || this.mob.isInFluidType()
+					|| !this.mob.level().getBlockState(this.mob.getOnPos(1)).getFluidState().isEmpty()) return false;
+			return this.mob.getLastHurtByMob() != null || this.mob.getLastAttacker() != null || was_crouching;
+		}
 
-			for (int k = 1; k < 4; ++k) {
-				if (!pFox.level().getBlockState(BlockPos.containing(pFox.getX() + d4, pFox.getY() + (double) k, pFox.getZ() + d3)).canBeReplaced()) {
-					return false;
-				}
+		@Override
+		public boolean canContinueToUse() {
+			if (this.mob.isInWater() && this.mob.getFluidHeight(FluidTags.WATER) > 0.25D || this.mob.isInLava() || this.mob.isInFluidType()) {
+				timer = duration;
+			}
+
+			return timer < duration;
+		}
+
+		@Override
+		public void start() {
+			timer = 0;
+			applyInvulnerability();
+			mob.setIsCrouching(true);
+			was_crouching = false;
+			this.mob.setInvulnerable(true);
+			this.mob.getNavigation().stop();
+			this.mob.setSpeed(0F);
+		}
+
+		@Override
+		public void tick() {
+			if (timer < duration) {
+				mob.heal(8);
+				timer++;
 			}
 		}
 
-		return true;
+		@Override
+		public void stop() {
+			removeInvulnerability();
+			mob.setIsCrouching(false);
+			timer = 0;
+			was_crouching = false;
+			this.mob.setInvulnerable(false);
+			this.mob.setSpeed((float) this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
+		}
+
+		private void applyInvulnerability() {
+			AttributeInstance attribute = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+			if (attribute != null) {
+				AttributeModifier modifier = new AttributeModifier(INVULNERABILITY_MODIFIER_UUID, INVULNERABILITY_MODIFIER_NAME, 1.0, AttributeModifier.Operation.ADDITION);
+				attribute.addTransientModifier(modifier);
+			}
+			AttributeInstance damageAttribute = mob.getAttribute(Attributes.ARMOR);
+			if (damageAttribute != null) {
+				AttributeModifier modifier = new AttributeModifier(INVULNERABILITY_MODIFIER_UUID, INVULNERABILITY_MODIFIER_NAME, 20, AttributeModifier.Operation.ADDITION);
+				damageAttribute.addTransientModifier(modifier);
+			}
+		}
+
+		private void removeInvulnerability() {
+			AttributeInstance attribute = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+			if (attribute != null)
+				attribute.removeModifier(INVULNERABILITY_MODIFIER_UUID);
+			AttributeInstance damageAttribute = mob.getAttribute(Attributes.ARMOR);
+			if (damageAttribute != null) {
+				damageAttribute.removeModifier(INVULNERABILITY_MODIFIER_UUID);
+			}
+		}
 	}
 
 	public class BramblefoxAlertableEntitiesSelector implements Predicate<LivingEntity> {

@@ -74,137 +74,14 @@ public class Drillhog extends Monster {
 		this.xpReward = 10;
 	}
 
-	protected void registerGoals() {
-		this.goalSelector.addGoal(0, new FloatGoal(this));
-		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0D, false));
-		this.goalSelector.addGoal(2, new MoveTowardsTargetGoal(this, 0.9D, 12.0F));
-		this.goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 6));
-		this.goalSelector.addGoal(2, new RandomLookAroundGoal(this));
-		this.goalSelector.addGoal(3, new RandomStrollGoal(this, 1.0));
-		this.targetSelector.addGoal(1, (new HurtByTargetGoal(this)).setAlertOthers());
-		this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0D));
-		this.goalSelector.addGoal(10, new Drillhog.DrillhogStripWoodGoal((double) 1.2F, 12, 1));
-		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, false));
-		this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Drillhog.class, true, false));
-		this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Mintobat.class, 16.0F, 1.0D, 1.2D));
-	}
-
-
-	protected void defineSynchedData() {
-		super.defineSynchedData();
-		this.entityData.define(DATA_DEALT_DAMAGE, false);
-	}
-
-	public void addAdditionalSaveData(CompoundTag compound) {
-		super.addAdditionalSaveData(compound);
-		compound.putBoolean("Dealt damage", this.entityData.get(DATA_DEALT_DAMAGE));
-	}
-
-	public void readAdditionalSaveData(CompoundTag compound) {
-		super.readAdditionalSaveData(compound);
-		this.entityData.set(DATA_DEALT_DAMAGE, compound.getBoolean("Dealt damage"));
-	}
-
 	public static AttributeSupplier.Builder createAttributes() {
 		return Monster.createMonsterAttributes()
 				.add(Attributes.MAX_HEALTH, 24.0D)
 				.add(Attributes.MOVEMENT_SPEED, 0.3D)
-				.add(Attributes.MOVEMENT_SPEED, (double) 0.3F)
-				.add(Attributes.KNOCKBACK_RESISTANCE, (double) 0.6F)
+				.add(Attributes.MOVEMENT_SPEED, 0.3F)
+				.add(Attributes.KNOCKBACK_RESISTANCE, 0.6F)
 				.add(Attributes.ATTACK_KNOCKBACK, 1.0D)
 				.add(Attributes.ATTACK_DAMAGE, 4.0D);
-	}
-
-	public void aiStep() {
-		if (this.attackAnimationRemainingTicks > 0) {
-			--this.attackAnimationRemainingTicks;
-		}
-
-		super.aiStep();
-	}
-
-	public void handleEntityEvent(byte pId) {
-		if (pId == 4) {
-			this.attackAnimationRemainingTicks = 10;
-			this.playSound(RPGSounds.DRILLHOG_ATTACK.get(), 1.0F, this.getVoicePitch());
-			this.playSound(RPGSounds.DRILLHOG_DRILL.get(), 1.0F, this.getVoicePitch());
-		} else {
-			super.handleEntityEvent(pId);
-		}
-
-	}
-
-	public class DrillhogStripWoodGoal extends MoveToBlockGoal {
-		protected int ticksWaited;
-
-		public DrillhogStripWoodGoal(double p_28675_, int p_28676_, int p_28677_) {
-			super(Drillhog.this, p_28675_, p_28676_, p_28677_);
-		}
-
-		public double acceptedDistance() {
-			return 2.0D;
-		}
-
-		public boolean shouldRecalculatePath() {
-			return this.tryTicks % 100 == 0;
-		}
-
-
-		protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
-			BlockState blockstate = pLevel.getBlockState(pPos);
-			return blockstate.is(BlockTags.LOGS) && blockstate.hasProperty(BlockStateProperties.AXIS) && !blockstate.is(ModTags.Blocks.LIVING_WOOD_LOGS);
-		}
-
-
-		public void tick() {
-			if (this.isReachedTarget()) {
-				if (this.ticksWaited >= 40) {
-					this.onReachedTarget();
-				} else {
-					++this.ticksWaited;
-				}
-			} else if (!this.isReachedTarget() && Drillhog.this.random.nextFloat() < 0.05F) {
-				Drillhog.this.playSound(RPGSounds.DRILLHOG_DRILL.get(), 1.0F, 1.0F);
-			}
-
-			super.tick();
-		}
-
-		protected void onReachedTarget() {
-			if (net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(Drillhog.this.level(), Drillhog.this)) {
-				this.stripWood();
-			}
-		}
-
-		private void stripWood() {
-			ItemStack axeStack = new ItemStack(Items.IRON_AXE);
-			BlockState state = Drillhog.this.level().getBlockState(blockPos);
-			BlockHitResult hitResult = new BlockHitResult(Vec3.atCenterOf(blockPos), Direction.UP, blockPos, false);
-			UseOnContext useOnContext = new UseOnContext(Drillhog.this.level(), null, InteractionHand.MAIN_HAND, axeStack, hitResult);
-
-
-			Optional<BlockState> strippedState = Optional.ofNullable(state.getBlock().getToolModifiedState(state, useOnContext, ToolActions.AXE_STRIP, false));
-
-			if (strippedState.isPresent()) {
-				Drillhog.this.level().setBlock(blockPos, strippedState.get(), 3);
-				Drillhog.this.level().playSound(null, blockPos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
-			}
-		}
-
-
-		public boolean canUse() {
-			return !Drillhog.this.isSleeping() && super.canUse();
-		}
-
-
-		public void start() {
-			this.ticksWaited = 0;
-			super.start();
-		}
-	}
-
-	public int getAttackAnimationRemainingTicks() {
-		return this.attackAnimationRemainingTicks;
 	}
 
 	public static boolean checkDrillhogSpawnRules(EntityType<Drillhog> drillhog, LevelAccessor level, MobSpawnType type, BlockPos blockPos, RandomSource random) {
@@ -227,6 +104,97 @@ public class Drillhog extends Monster {
 		}
 
 		return false;
+	}
+
+	static boolean hurtAndThrowTarget(LivingEntity entity, LivingEntity pTarget) {
+		float f1 = (float) entity.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		float f;
+		if (!entity.isBaby() && (int) f1 > 0) {
+			f = f1 / 2.0F + (float) entity.level().random.nextInt((int) f1);
+		} else {
+			f = f1;
+		}
+
+		boolean flag = pTarget.hurt(entity.damageSources().mobAttack(entity), f);
+		if (flag) {
+			entity.doEnchantDamageEffects(entity, pTarget);
+			if (!entity.isBaby()) {
+				throwTarget(entity, pTarget);
+			}
+		}
+
+		return flag;
+	}
+
+	static void throwTarget(LivingEntity entity, LivingEntity pTarget) {
+		if (pTarget instanceof Player player && player.getUseItem().canPerformAction(ToolActions.SHIELD_BLOCK))
+			player.disableShield(false);
+		double d0 = entity.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
+		double d1 = pTarget.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+		double d2 = d0 - d1;
+		if (!(d2 <= 0.0D)) {
+			double d3 = pTarget.getX() - entity.getX();
+			double d4 = pTarget.getZ() - entity.getZ();
+			float f = (float) (entity.level().random.nextInt(21) - 10);
+			double d5 = d2 * (double) (entity.level().random.nextFloat() * 0.5F + 0.2F);
+			Vec3 vec3 = (new Vec3(d3, 0.0D, d4)).normalize().scale(d5).yRot(f);
+			double d6 = d2 * (double) entity.level().random.nextFloat() * 0.5D;
+			pTarget.push(vec3.x, d6, vec3.z);
+			pTarget.hurtMarked = true;
+		}
+	}
+
+	protected void registerGoals() {
+		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0D, false));
+		this.goalSelector.addGoal(2, new MoveTowardsTargetGoal(this, 0.9D, 12.0F));
+		this.goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 6));
+		this.goalSelector.addGoal(2, new RandomLookAroundGoal(this));
+		this.goalSelector.addGoal(3, new RandomStrollGoal(this, 1.0));
+		this.targetSelector.addGoal(1, (new HurtByTargetGoal(this)).setAlertOthers());
+		this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+		this.goalSelector.addGoal(10, new Drillhog.DrillhogStripWoodGoal(1.2F, 12, 1));
+		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, false));
+		this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Drillhog.class, true, false));
+		this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Mintobat.class, 16.0F, 1.0D, 1.2D));
+	}
+
+	protected void defineSynchedData() {
+		super.defineSynchedData();
+		this.entityData.define(DATA_DEALT_DAMAGE, false);
+	}
+
+	public void addAdditionalSaveData(CompoundTag compound) {
+		super.addAdditionalSaveData(compound);
+		compound.putBoolean("Dealt damage", this.entityData.get(DATA_DEALT_DAMAGE));
+	}
+
+	public void readAdditionalSaveData(CompoundTag compound) {
+		super.readAdditionalSaveData(compound);
+		this.entityData.set(DATA_DEALT_DAMAGE, compound.getBoolean("Dealt damage"));
+	}
+
+	public void aiStep() {
+		if (this.attackAnimationRemainingTicks > 0) {
+			--this.attackAnimationRemainingTicks;
+		}
+
+		super.aiStep();
+	}
+
+	public void handleEntityEvent(byte pId) {
+		if (pId == 4) {
+			this.attackAnimationRemainingTicks = 10;
+			this.playSound(RPGSounds.DRILLHOG_ATTACK.get(), 1.0F, this.getVoicePitch());
+			this.playSound(RPGSounds.DRILLHOG_DRILL.get(), 1.0F, this.getVoicePitch());
+		} else {
+			super.handleEntityEvent(pId);
+		}
+
+	}
+
+	public int getAttackAnimationRemainingTicks() {
+		return this.attackAnimationRemainingTicks;
 	}
 
 	protected float getStandingEyeHeight(Pose pPose, EntityDimensions pSize) {
@@ -306,46 +274,76 @@ public class Drillhog extends Monster {
 		throwTarget(this, pEntity);
 	}
 
-
 	public boolean canDisableShield() {
 		return true;
 	}
 
-	static boolean hurtAndThrowTarget(LivingEntity entity, LivingEntity pTarget) {
-		float f1 = (float) entity.getAttributeValue(Attributes.ATTACK_DAMAGE);
-		float f;
-		if (!entity.isBaby() && (int) f1 > 0) {
-			f = f1 / 2.0F + (float) entity.level().random.nextInt((int) f1);
-		} else {
-			f = f1;
+	public class DrillhogStripWoodGoal extends MoveToBlockGoal {
+		protected int ticksWaited;
+
+		public DrillhogStripWoodGoal(double p_28675_, int p_28676_, int p_28677_) {
+			super(Drillhog.this, p_28675_, p_28676_, p_28677_);
 		}
 
-		boolean flag = pTarget.hurt(entity.damageSources().mobAttack(entity), f);
-		if (flag) {
-			entity.doEnchantDamageEffects(entity, pTarget);
-			if (!entity.isBaby()) {
-				throwTarget(entity, pTarget);
+		public double acceptedDistance() {
+			return 2.0D;
+		}
+
+		public boolean shouldRecalculatePath() {
+			return this.tryTicks % 100 == 0;
+		}
+
+
+		protected boolean isValidTarget(LevelReader pLevel, BlockPos pPos) {
+			BlockState blockstate = pLevel.getBlockState(pPos);
+			return blockstate.is(BlockTags.LOGS) && blockstate.hasProperty(BlockStateProperties.AXIS) && !blockstate.is(ModTags.Blocks.LIVING_WOOD_LOGS);
+		}
+
+
+		public void tick() {
+			if (this.isReachedTarget()) {
+				if (this.ticksWaited >= 40) {
+					this.onReachedTarget();
+				} else {
+					++this.ticksWaited;
+				}
+			} else if (!this.isReachedTarget() && Drillhog.this.random.nextFloat() < 0.05F) {
+				Drillhog.this.playSound(RPGSounds.DRILLHOG_DRILL.get(), 1.0F, 1.0F);
+			}
+
+			super.tick();
+		}
+
+		protected void onReachedTarget() {
+			if (net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(Drillhog.this.level(), Drillhog.this)) {
+				this.stripWood();
 			}
 		}
 
-		return flag;
-	}
+		private void stripWood() {
+			ItemStack axeStack = new ItemStack(Items.IRON_AXE);
+			BlockState state = Drillhog.this.level().getBlockState(blockPos);
+			BlockHitResult hitResult = new BlockHitResult(Vec3.atCenterOf(blockPos), Direction.UP, blockPos, false);
+			UseOnContext useOnContext = new UseOnContext(Drillhog.this.level(), null, InteractionHand.MAIN_HAND, axeStack, hitResult);
 
-	static void throwTarget(LivingEntity entity, LivingEntity pTarget) {
-		if (pTarget instanceof Player player && player.getUseItem().canPerformAction(ToolActions.SHIELD_BLOCK))
-			player.disableShield(false);
-		double d0 = entity.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
-		double d1 = pTarget.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
-		double d2 = d0 - d1;
-		if (!(d2 <= 0.0D)) {
-			double d3 = pTarget.getX() - entity.getX();
-			double d4 = pTarget.getZ() - entity.getZ();
-			float f = (float) (entity.level().random.nextInt(21) - 10);
-			double d5 = d2 * (double) (entity.level().random.nextFloat() * 0.5F + 0.2F);
-			Vec3 vec3 = (new Vec3(d3, 0.0D, d4)).normalize().scale(d5).yRot(f);
-			double d6 = d2 * (double) entity.level().random.nextFloat() * 0.5D;
-			pTarget.push(vec3.x, d6, vec3.z);
-			pTarget.hurtMarked = true;
+
+			Optional<BlockState> strippedState = Optional.ofNullable(state.getBlock().getToolModifiedState(state, useOnContext, ToolActions.AXE_STRIP, false));
+
+			if (strippedState.isPresent()) {
+				Drillhog.this.level().setBlock(blockPos, strippedState.get(), 3);
+				Drillhog.this.level().playSound(null, blockPos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
+			}
+		}
+
+
+		public boolean canUse() {
+			return !Drillhog.this.isSleeping() && super.canUse();
+		}
+
+
+		public void start() {
+			this.ticksWaited = 0;
+			super.start();
 		}
 	}
 }

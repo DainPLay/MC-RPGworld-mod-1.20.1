@@ -25,11 +25,6 @@ public class UseOnItemStorageBlockTargetPacket {
 		this.targetPos = buf.readBlockPos();
 	}
 
-	public void toBytes(FriendlyByteBuf buf) {
-		buf.writeInt(playerId);
-		buf.writeBlockPos(targetPos);
-	}
-
 	public static void handle(UseOnItemStorageBlockTargetPacket msg, Supplier<NetworkEvent.Context> ctx) {
 		ctx.get().enqueueWork(() -> {
 			ServerPlayer player = ctx.get().getSender();
@@ -50,5 +45,10 @@ public class UseOnItemStorageBlockTargetPacket {
 			}
 		});
 		ctx.get().setPacketHandled(true);
+	}
+
+	public void toBytes(FriendlyByteBuf buf) {
+		buf.writeInt(playerId);
+		buf.writeBlockPos(targetPos);
 	}
 }

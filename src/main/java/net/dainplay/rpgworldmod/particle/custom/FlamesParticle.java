@@ -10,8 +10,8 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 
 public class FlamesParticle extends RisingParticle {
-	private final SpriteSet sprites;
 	private static final int TOTAL_SPRITES = 14;
+	private final SpriteSet sprites;
 
 	FlamesParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet spriteSet) {
 		super(level, x, y, z, xSpeed, ySpeed, zSpeed);

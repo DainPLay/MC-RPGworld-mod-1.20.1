@@ -60,10 +60,10 @@ public class SpikyIvyFeature extends Feature<BlockStateConfiguration> {
 						|| worldgenlevel.getBlockState(blockpos.north()).is(Blocks.FARMLAND));
 
 				worldgenlevel.setBlock(blockpos, ModBlocks.SPIKY_IVY.get().defaultBlockState().setValue(BlockStateProperties.AGE_3, 3)
-								.setValue(EAST_IVY, place_east ? true : false)
-								.setValue(WEST_IVY, place_west ? true : false)
-								.setValue(SOUTH_IVY, place_south ? true : false)
-								.setValue(NORTH_IVY, place_north ? true : false),
+								.setValue(EAST_IVY, place_east)
+								.setValue(WEST_IVY, place_west)
+								.setValue(SOUTH_IVY, place_south)
+								.setValue(NORTH_IVY, place_north),
 						4);
 
 
@@ -81,10 +81,10 @@ public class SpikyIvyFeature extends Feature<BlockStateConfiguration> {
 
 				if (placechance_east == 1 && worldgenlevel.getBlockState(blockpos.east()).getBlock() == Blocks.AIR)
 					worldgenlevel.setBlock(blockpos.east(), ModBlocks.SPIKY_IVY.get().defaultBlockState().setValue(BlockStateProperties.AGE_3, 3)
-									.setValue(EAST_IVY, place_east ? true : false)
+									.setValue(EAST_IVY, place_east)
 									.setValue(WEST_IVY, true)
-									.setValue(SOUTH_IVY, place_south ? true : false)
-									.setValue(NORTH_IVY, place_north ? true : false)
+									.setValue(SOUTH_IVY, place_south)
+									.setValue(NORTH_IVY, place_north)
 									.setValue(BlockStateProperties.BOTTOM, place_bottom),
 							4);
 
@@ -103,10 +103,10 @@ public class SpikyIvyFeature extends Feature<BlockStateConfiguration> {
 
 				if (placechance_west == 1 && worldgenlevel.getBlockState(blockpos.west()).getBlock() == Blocks.AIR)
 					worldgenlevel.setBlock(blockpos.west(), ModBlocks.SPIKY_IVY.get().defaultBlockState().setValue(BlockStateProperties.AGE_3, 3)
-									.setValue(WEST_IVY, place_west ? true : false)
+									.setValue(WEST_IVY, place_west)
 									.setValue(EAST_IVY, true)
-									.setValue(SOUTH_IVY, place_south ? true : false)
-									.setValue(NORTH_IVY, place_north ? true : false)
+									.setValue(SOUTH_IVY, place_south)
+									.setValue(NORTH_IVY, place_north)
 									.setValue(BlockStateProperties.BOTTOM, place_bottom),
 							4);
 
@@ -125,10 +125,10 @@ public class SpikyIvyFeature extends Feature<BlockStateConfiguration> {
 
 				if (placechance_south == 1 && worldgenlevel.getBlockState(blockpos.south()).getBlock() == Blocks.AIR)
 					worldgenlevel.setBlock(blockpos.south(), ModBlocks.SPIKY_IVY.get().defaultBlockState().setValue(BlockStateProperties.AGE_3, 3)
-									.setValue(SOUTH_IVY, place_south ? true : false)
+									.setValue(SOUTH_IVY, place_south)
 									.setValue(NORTH_IVY, true)
-									.setValue(WEST_IVY, place_west ? true : false)
-									.setValue(EAST_IVY, place_east ? true : false)
+									.setValue(WEST_IVY, place_west)
+									.setValue(EAST_IVY, place_east)
 									.setValue(BlockStateProperties.BOTTOM, place_bottom),
 							4);
 
@@ -147,10 +147,10 @@ public class SpikyIvyFeature extends Feature<BlockStateConfiguration> {
 
 				if (placechance_north == 1 && worldgenlevel.getBlockState(blockpos.north()).getBlock() == Blocks.AIR)
 					worldgenlevel.setBlock(blockpos.north(), ModBlocks.SPIKY_IVY.get().defaultBlockState().setValue(BlockStateProperties.AGE_3, 3)
-									.setValue(NORTH_IVY, place_north ? true : false)
+									.setValue(NORTH_IVY, place_north)
 									.setValue(SOUTH_IVY, true)
-									.setValue(WEST_IVY, place_west ? true : false)
-									.setValue(EAST_IVY, place_east ? true : false)
+									.setValue(WEST_IVY, place_west)
+									.setValue(EAST_IVY, place_east)
 									.setValue(BlockStateProperties.BOTTOM, place_bottom),
 							4);
 			}

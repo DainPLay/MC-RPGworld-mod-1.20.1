@@ -49,6 +49,16 @@ public class MintalTriangleItem extends Item implements Vanishable, RPGtooltip {
 		super(pProperties);
 	}
 
+	public static int getVibes(ItemStack triangle) {
+		CompoundTag compoundtag = triangle.getTag();
+		return compoundtag != null ? compoundtag.getInt("vibration") : 0;
+	}
+
+	public static void setVibes(ItemStack triangle, int vibes) {
+		CompoundTag compoundtag = triangle.getOrCreateTag();
+		compoundtag.putInt("vibration", vibes);
+	}
+
 	public int getEnchantmentValue() {
 		return 14;
 	}
@@ -147,17 +157,6 @@ public class MintalTriangleItem extends Item implements Vanishable, RPGtooltip {
 		}
 
 		return InteractionResultHolder.fail(itemstack);
-	}
-
-
-	public static int getVibes(ItemStack triangle) {
-		CompoundTag compoundtag = triangle.getTag();
-		return compoundtag != null ? compoundtag.getInt("vibration") : 0;
-	}
-
-	public static void setVibes(ItemStack triangle, int vibes) {
-		CompoundTag compoundtag = triangle.getOrCreateTag();
-		compoundtag.putInt("vibration", vibes);
 	}
 
 	@Override

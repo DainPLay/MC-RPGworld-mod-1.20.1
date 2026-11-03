@@ -18,7 +18,8 @@ import java.util.Set;
 
 @Mixin(AdvancementsScreen.class)
 public abstract class AdvancementsScreenMixin {
-	@Shadow private Map<Advancement, AdvancementTab> tabs;
+	@Shadow
+	private Map<Advancement, AdvancementTab> tabs;
 
 	@Inject(method = "getTab", at = @At("HEAD"), cancellable = true)
 	private void mp$getTab(Advancement adv, CallbackInfoReturnable<AdvancementTab> cir) {
@@ -29,7 +30,10 @@ public abstract class AdvancementsScreenMixin {
 			Advancement a = q.poll();
 			if (!seen.add(a)) continue;
 			AdvancementTab tab = this.tabs.get(a);
-			if (tab != null) { cir.setReturnValue(tab); return; }
+			if (tab != null) {
+				cir.setReturnValue(tab);
+				return;
+			}
 			for (Advancement p : MultiParentHelper.getAllParents(a)) q.add(p);
 		}
 		cir.setReturnValue(null);

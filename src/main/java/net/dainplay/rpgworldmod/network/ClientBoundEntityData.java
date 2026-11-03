@@ -36,9 +36,9 @@ public class ClientBoundEntityData {
 	public static class BoundEntityClientData {
 		public final int entityId;
 		public final UUID boundPlayerId;
-		public Vec3 playerPos;
 		public final boolean isArrow;
 		public final long receivedTime;
+		public Vec3 playerPos;
 
 		public BoundEntityClientData(int entityId, UUID boundPlayerId, Vec3 playerPos, boolean isArrow, long receivedTime) {
 			this.entityId = entityId;

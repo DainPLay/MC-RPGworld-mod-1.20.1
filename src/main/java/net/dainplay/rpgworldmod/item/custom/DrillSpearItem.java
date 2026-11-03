@@ -43,7 +43,7 @@ public class DrillSpearItem extends Item implements Vanishable, RPGtooltip {
 		super(pProperties);
 		ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
 		builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Tool modifier", 3.0D, AttributeModifier.Operation.ADDITION));
-		builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", (double) -2.8F, AttributeModifier.Operation.ADDITION));
+		builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", -2.8F, AttributeModifier.Operation.ADDITION));
 		this.defaultModifiers = builder.build();
 	}
 
@@ -72,7 +72,7 @@ public class DrillSpearItem extends Item implements Vanishable, RPGtooltip {
 						ModAdvancements.DRILL_STRAIGHT_DOWN.trigger(serverPlayer);
 
 					pLevel.addFreshEntity(thrownDrillSpear);
-					pLevel.playSound((Player) null, thrownDrillSpear, RPGSounds.DRILL_SPEAR_THROW.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+					pLevel.playSound(null, thrownDrillSpear, RPGSounds.DRILL_SPEAR_THROW.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
 					if (!player.getAbilities().instabuild) {
 						player.getInventory().removeItem(pStack);
 					}

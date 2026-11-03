@@ -26,31 +26,19 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class BoundCampfireBlockEntity extends CampfireBlockEntity {
+	private final RecipeManager.CachedCheck<Container, SmeltingRecipe> quickCheck = RecipeManager.createCheck(RecipeType.SMELTING);
 	private boolean shouldRenderBeams = true;
 	private int beamTick = 0;
 	private boolean hasInitialBeamPlayed = false;
-
-
 	@Nullable
 	private UUID ownerUUID;
 	private int playerDistanceCheckTimer = 0;
 	private int noCookingTimer = 0;
 	private boolean hasOwner = false;
-	private final RecipeManager.CachedCheck<Container, SmeltingRecipe> quickCheck = RecipeManager.createCheck(RecipeType.SMELTING);
 
 	public BoundCampfireBlockEntity(BlockPos pPos, BlockState pBlockState) {
 		super(pPos, pBlockState);
 	}
-
-	@Override
-	public BlockEntityType<?> getType() {
-		return ModBlockEntities.BOUND_CAMPFIRE_BLOCK_ENTITY.get();
-	}
-
-	public Optional<SmeltingRecipe> getFurnaceRecipe(ItemStack stack) {
-		return this.getItems().stream().noneMatch(ItemStack::isEmpty) ? Optional.empty() : this.quickCheck.getRecipeFor(new SimpleContainer(stack), this.level);
-	}
-
 
 	public static void SmeltTick(Level pLevel, BlockPos pPos, BlockState pState, BoundCampfireBlockEntity pBlockEntity) {
 		boolean flag = false;
@@ -74,7 +62,7 @@ public class BoundCampfireBlockEntity extends CampfireBlockEntity {
 						return p_270054_.assemble(container, pLevel.registryAccess());
 					}).orElse(itemstack);
 					if (itemstack1.isItemEnabled(pLevel.enabledFeatures())) {
-						Containers.dropItemStack(pLevel, (double) pPos.getX(), (double) pPos.getY(), (double) pPos.getZ(), itemstack1);
+						Containers.dropItemStack(pLevel, pPos.getX(), pPos.getY(), pPos.getZ(), itemstack1);
 						pBlockEntity.getItems().set(i, ItemStack.EMPTY);
 						pLevel.sendBlockUpdated(pPos, pState, pState, 3);
 						pLevel.gameEvent(GameEvent.BLOCK_CHANGE, pPos, GameEvent.Context.of(pState));
@@ -87,61 +75,6 @@ public class BoundCampfireBlockEntity extends CampfireBlockEntity {
 			setChanged(pLevel, pPos, pState);
 		}
 
-	}
-
-
-	public void setOwner(Player player) {
-		this.ownerUUID = player.getUUID();
-		this.hasOwner = true;
-		setChanged();
-	}
-
-	@Nullable
-	public UUID getOwnerUUID() {
-		return ownerUUID;
-	}
-
-	@Nullable
-	public Player getOwner(Level level) {
-		if (ownerUUID == null || level.isClientSide) {
-			return null;
-		}
-		return ((ServerLevel) level).getServer().getPlayerList().getPlayer(ownerUUID);
-	}
-
-	@Override
-	public void load(CompoundTag tag) {
-		super.load(tag);
-		if (tag.contains("HasInitialBeamPlayed")) {
-			this.hasInitialBeamPlayed = tag.getBoolean("HasInitialBeamPlayed");
-		}
-		if (tag.contains("OwnerUUID")) {
-			this.ownerUUID = tag.getUUID("OwnerUUID");
-			this.hasOwner = true;
-		}
-		if (tag.contains("PlayerDistanceCheckTimer")) {
-			this.playerDistanceCheckTimer = tag.getInt("PlayerDistanceCheckTimer");
-		}
-		if (tag.contains("NoCookingTimer")) {
-			this.noCookingTimer = tag.getInt("NoCookingTimer");
-		}
-
-
-		if (this.hasInitialBeamPlayed) {
-			this.shouldRenderBeams = false;
-			this.beamTick = 0;
-		}
-	}
-
-	@Override
-	protected void saveAdditional(CompoundTag tag) {
-		super.saveAdditional(tag);
-		tag.putBoolean("HasInitialBeamPlayed", this.hasInitialBeamPlayed);
-		if (ownerUUID != null) {
-			tag.putUUID("OwnerUUID", ownerUUID);
-		}
-		tag.putInt("PlayerDistanceCheckTimer", playerDistanceCheckTimer);
-		tag.putInt("NoCookingTimer", noCookingTimer);
 	}
 
 	public static void tick(Level pLevel, BlockPos pPos, BlockState pState, BoundCampfireBlockEntity blockEntity) {
@@ -228,6 +161,69 @@ public class BoundCampfireBlockEntity extends CampfireBlockEntity {
 				pLevel.destroyBlock(pPos, false);
 			}
 		}
+	}
+
+	@Override
+	public BlockEntityType<?> getType() {
+		return ModBlockEntities.BOUND_CAMPFIRE_BLOCK_ENTITY.get();
+	}
+
+	public Optional<SmeltingRecipe> getFurnaceRecipe(ItemStack stack) {
+		return this.getItems().stream().noneMatch(ItemStack::isEmpty) ? Optional.empty() : this.quickCheck.getRecipeFor(new SimpleContainer(stack), this.level);
+	}
+
+	public void setOwner(Player player) {
+		this.ownerUUID = player.getUUID();
+		this.hasOwner = true;
+		setChanged();
+	}
+
+	@Nullable
+	public UUID getOwnerUUID() {
+		return ownerUUID;
+	}
+
+	@Nullable
+	public Player getOwner(Level level) {
+		if (ownerUUID == null || level.isClientSide) {
+			return null;
+		}
+		return ((ServerLevel) level).getServer().getPlayerList().getPlayer(ownerUUID);
+	}
+
+	@Override
+	public void load(CompoundTag tag) {
+		super.load(tag);
+		if (tag.contains("HasInitialBeamPlayed")) {
+			this.hasInitialBeamPlayed = tag.getBoolean("HasInitialBeamPlayed");
+		}
+		if (tag.contains("OwnerUUID")) {
+			this.ownerUUID = tag.getUUID("OwnerUUID");
+			this.hasOwner = true;
+		}
+		if (tag.contains("PlayerDistanceCheckTimer")) {
+			this.playerDistanceCheckTimer = tag.getInt("PlayerDistanceCheckTimer");
+		}
+		if (tag.contains("NoCookingTimer")) {
+			this.noCookingTimer = tag.getInt("NoCookingTimer");
+		}
+
+
+		if (this.hasInitialBeamPlayed) {
+			this.shouldRenderBeams = false;
+			this.beamTick = 0;
+		}
+	}
+
+	@Override
+	protected void saveAdditional(CompoundTag tag) {
+		super.saveAdditional(tag);
+		tag.putBoolean("HasInitialBeamPlayed", this.hasInitialBeamPlayed);
+		if (ownerUUID != null) {
+			tag.putUUID("OwnerUUID", ownerUUID);
+		}
+		tag.putInt("PlayerDistanceCheckTimer", playerDistanceCheckTimer);
+		tag.putInt("NoCookingTimer", noCookingTimer);
 	}
 
 	public boolean shouldRenderBeams() {

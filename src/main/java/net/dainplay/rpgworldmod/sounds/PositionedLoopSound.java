@@ -87,7 +87,6 @@ public class PositionedLoopSound extends AbstractTickableSoundInstance {
 			if (!(usingItem.getItem() instanceof NetherStarScrollItem)
 					|| usingItem.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) <= 0) {
 				this.stop();
-				return;
 			}
 		}
 	}

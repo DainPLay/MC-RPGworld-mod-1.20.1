@@ -37,6 +37,6 @@ public class Mossfront extends AbstractSchoolingFish {
 	}
 
 	public boolean canBeAffected(MobEffectInstance pPotioneffect) {
-		return pPotioneffect.getEffect() == ModEffects.MOSSIOSIS.get() ? false : super.canBeAffected(pPotioneffect);
+		return pPotioneffect.getEffect() != ModEffects.MOSSIOSIS.get() && super.canBeAffected(pPotioneffect);
 	}
 }

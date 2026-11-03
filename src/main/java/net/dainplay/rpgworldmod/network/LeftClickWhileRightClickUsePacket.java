@@ -21,10 +21,6 @@ public class LeftClickWhileRightClickUsePacket {
 		this.playerId = buf.readInt();
 	}
 
-	public void toBytes(FriendlyByteBuf buf) {
-		buf.writeInt(playerId);
-	}
-
 	public static void handle(LeftClickWhileRightClickUsePacket msg, Supplier<NetworkEvent.Context> ctx) {
 		ctx.get().enqueueWork(() -> {
 			ServerPlayer player = ctx.get().getSender();
@@ -47,5 +43,9 @@ public class LeftClickWhileRightClickUsePacket {
 			}
 		});
 		ctx.get().setPacketHandled(true);
+	}
+
+	public void toBytes(FriendlyByteBuf buf) {
+		buf.writeInt(playerId);
 	}
 }

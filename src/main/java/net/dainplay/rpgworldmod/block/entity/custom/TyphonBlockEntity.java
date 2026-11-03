@@ -49,7 +49,7 @@ public class TyphonBlockEntity extends BlockEntity {
 		Vec3 entityPos = livingEntity.position();
 		Vec3 fleePos = Vec3.atBottomCenterOf(fleeFrom);
 
-		if (!entityPos.closerThan(fleePos, (double) desiredDistance)) {
+		if (!entityPos.closerThan(fleePos, desiredDistance)) {
 			return false;
 		}
 

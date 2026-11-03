@@ -25,11 +25,6 @@ public class UseRecolorWoolSpellPacket {
 		this.colorId = buf.readInt();
 	}
 
-	public void toBytes(FriendlyByteBuf buf) {
-		buf.writeInt(playerId);
-		buf.writeInt(colorId);
-	}
-
 	public static void handle(UseRecolorWoolSpellPacket msg, Supplier<NetworkEvent.Context> ctx) {
 		ctx.get().enqueueWork(() -> {
 			ServerPlayer player = ctx.get().getSender();
@@ -53,5 +48,10 @@ public class UseRecolorWoolSpellPacket {
 			}
 		});
 		ctx.get().setPacketHandled(true);
+	}
+
+	public void toBytes(FriendlyByteBuf buf) {
+		buf.writeInt(playerId);
+		buf.writeInt(colorId);
 	}
 }

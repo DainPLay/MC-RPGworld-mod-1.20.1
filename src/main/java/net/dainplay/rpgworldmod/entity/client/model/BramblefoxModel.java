@@ -18,7 +18,9 @@ import net.minecraft.util.Mth;
 
 public class BramblefoxModel<Type extends Bramblefox> extends AgeableListModel<Type> {
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(RPGworldMod.MOD_ID, "bramblefox"), "main");
-
+	private static final int LEG_SIZE = 6;
+	private static final float HEAD_HEIGHT = 16.5F;
+	private static final float LEG_POS = 17.5F;
 	public final ModelPart head;
 	private final ModelPart body;
 	private final ModelPart rightHindLeg;
@@ -26,9 +28,6 @@ public class BramblefoxModel<Type extends Bramblefox> extends AgeableListModel<T
 	private final ModelPart rightFrontLeg;
 	private final ModelPart leftFrontLeg;
 	private final ModelPart tail;
-	private static final int LEG_SIZE = 6;
-	private static final float HEAD_HEIGHT = 16.5F;
-	private static final float LEG_POS = 17.5F;
 	private float legMotionPos;
 
 	public BramblefoxModel(ModelPart pRoot) {

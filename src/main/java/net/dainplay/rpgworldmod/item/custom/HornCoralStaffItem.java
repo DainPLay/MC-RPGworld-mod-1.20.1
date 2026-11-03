@@ -26,8 +26,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
@@ -51,34 +49,6 @@ public class HornCoralStaffItem extends StaffItem implements ChooseTargetItem {
 	public HornCoralStaffItem(Properties properties) {
 		super(properties);
 	}
-
-	public String getFirstPredicate(ItemStack item) {
-		return Minecraft.getInstance().options.keyAttack.getKey().getDisplayName().getString();
-	}
-
-	@Override
-	public boolean hasTarget(ItemStack item) {
-		return true;
-	}
-
-	@Override
-	public void onUseTick(Level pLevel, LivingEntity pLivingEntity, ItemStack pStack, int pRemainingUseDuration) {
-		super.onUseTick(pLevel, pLivingEntity, pStack, pRemainingUseDuration);
-
-		int activeRechargeLevel = pStack.getEnchantmentLevel(ModEnchantments.ACTIVE_RECHARGE.get());
-		if (activeRechargeLevel > 0 && pLivingEntity instanceof Player player && !isOffCooldown(pStack, player)) {
-			Map<Item, ItemCooldowns.CooldownInstance> cooldownsMap = player.getCooldowns().cooldowns;
-			ItemCooldowns.CooldownInstance instance = cooldownsMap.get(pStack.getItem());
-			if (instance == null) return;
-			int startTick = instance.startTime;
-			int endTick = instance.endTime;
-			int currentTick = player.getCooldowns().tickCount;
-			if (endTick - currentTick <= activeRechargeLevel) return;
-			cooldownsMap.remove(pStack.getItem());
-			cooldownsMap.put(pStack.getItem(), new ItemCooldowns.CooldownInstance(startTick, endTick - activeRechargeLevel));
-		}
-	}
-
 
 	private static void addStaffReachModifier(Player player) {
 		AttributeInstance blockReach = player.getAttribute(ForgeMod.BLOCK_REACH.get());
@@ -105,6 +75,38 @@ public class HornCoralStaffItem extends StaffItem implements ChooseTargetItem {
 		}
 		if (entityReach != null) {
 			entityReach.removeModifier(STAFF_REACH_MODIFIER_UUID);
+		}
+	}
+
+	public static boolean isStorage(BlockEntity be) {
+		if (be == null) return false;
+		return be instanceof BaseContainerBlockEntity || be instanceof EnderChestBlockEntity;
+	}
+
+	public String getFirstPredicate(ItemStack item) {
+		return Minecraft.getInstance().options.keyAttack.getKey().getDisplayName().getString();
+	}
+
+	@Override
+	public boolean hasTarget(ItemStack item) {
+		return true;
+	}
+
+	@Override
+	public void onUseTick(Level pLevel, LivingEntity pLivingEntity, ItemStack pStack, int pRemainingUseDuration) {
+		super.onUseTick(pLevel, pLivingEntity, pStack, pRemainingUseDuration);
+
+		int activeRechargeLevel = pStack.getEnchantmentLevel(ModEnchantments.ACTIVE_RECHARGE.get());
+		if (activeRechargeLevel > 0 && pLivingEntity instanceof Player player && !isOffCooldown(pStack, player)) {
+			Map<Item, ItemCooldowns.CooldownInstance> cooldownsMap = player.getCooldowns().cooldowns;
+			ItemCooldowns.CooldownInstance instance = cooldownsMap.get(pStack.getItem());
+			if (instance == null) return;
+			int startTick = instance.startTime;
+			int endTick = instance.endTime;
+			int currentTick = player.getCooldowns().tickCount;
+			if (endTick - currentTick <= activeRechargeLevel) return;
+			cooldownsMap.remove(pStack.getItem());
+			cooldownsMap.put(pStack.getItem(), new ItemCooldowns.CooldownInstance(startTick, endTick - activeRechargeLevel));
 		}
 	}
 
@@ -169,7 +171,6 @@ public class HornCoralStaffItem extends StaffItem implements ChooseTargetItem {
 		}
 		super.releaseUsing(stack, level, livingEntity, timeCharged);
 	}
-
 
 	public void cast(Player player, Entity target, ItemStack item) {
 		if (item.getEnchantmentLevel(ModEnchantments.DOUBLE_EXPOSURE.get()) > 0 &&
@@ -271,13 +272,6 @@ public class HornCoralStaffItem extends StaffItem implements ChooseTargetItem {
 
 		item.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(player.getUsedItemHand()));
 	}
-
-
-	public static boolean isStorage(BlockEntity be) {
-		if (be == null) return false;
-		return be instanceof BaseContainerBlockEntity || be instanceof EnderChestBlockEntity;
-	}
-
 
 	public void cast(Player player, BlockPos pos, ItemStack item) {
 		if (item.getEnchantmentLevel(ModEnchantments.DOUBLE_EXPOSURE.get()) > 0 &&

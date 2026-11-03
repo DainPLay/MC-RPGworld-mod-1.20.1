@@ -35,13 +35,13 @@ public class FairapierSeedItem extends ItemNameBlockItem {
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pHand) {
 		ItemStack itemstack = pPlayer.getItemInHand(pHand);
-		pLevel.playSound((Player) null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), RPGSounds.FAIRAPIER_SEED_THROW.get(), SoundSource.NEUTRAL, 0.5F, 0.4F / (pLevel.getRandom().nextFloat() * 0.4F + 0.8F));
+		pLevel.playSound(null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), RPGSounds.FAIRAPIER_SEED_THROW.get(), SoundSource.NEUTRAL, 0.5F, 0.4F / (pLevel.getRandom().nextFloat() * 0.4F + 0.8F));
 		pPlayer.getCooldowns().addCooldown(this, 20);
 		if (!pLevel.isClientSide) {
 			FairapierSeedEntity thrownseed = new FairapierSeedEntity(pLevel, pPlayer, itemstack);
 			thrownseed.shootFromRotation(pPlayer, pPlayer.getXRot(), pPlayer.getYRot(), 0.0F, 2.5F, 1.0F);
 			thrownseed.pickup = AbstractArrow.Pickup.DISALLOWED;
-			pLevel.playSound((Player) null, thrownseed, RPGSounds.FAIRAPIER_SEED_THROW.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+			pLevel.playSound(null, thrownseed, RPGSounds.FAIRAPIER_SEED_THROW.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
 			pLevel.addFreshEntity(thrownseed);
 		}
 

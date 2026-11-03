@@ -21,17 +21,6 @@ public class TurretModel extends HumanoidModel<LivingEntity> {
 		super(part, renderType);
 	}
 
-
-	@Override
-	protected Iterable<ModelPart> headParts() {
-		return ImmutableList.of();
-	}
-
-	@Override
-	protected Iterable<ModelPart> bodyParts() {
-		return ImmutableList.of(body);
-	}
-
 	public static TurretModel createTurretModel() {
 		return new TurretModel(CurioRenderers.bakeLayer(CurioLayers.TURRET), RenderType::entityTranslucent) {
 			@Override
@@ -42,7 +31,6 @@ public class TurretModel extends HumanoidModel<LivingEntity> {
 			}
 		};
 	}
-
 
 	private static MeshDefinition create(CubeListBuilder clb) {
 		MeshDefinition mesh = createMesh(CubeDeformation.NONE, 0);
@@ -76,5 +64,15 @@ public class TurretModel extends HumanoidModel<LivingEntity> {
 				.texOffs(46, 39).addBox(0.0F, -5.0F, 2.15F, 0.0F, 16.0F, 9.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 24.0F, 0.0F));
 		MeshDefinition mesh = create(turret);
 		return mesh;
+	}
+
+	@Override
+	protected Iterable<ModelPart> headParts() {
+		return ImmutableList.of();
+	}
+
+	@Override
+	protected Iterable<ModelPart> bodyParts() {
+		return ImmutableList.of(body);
 	}
 }

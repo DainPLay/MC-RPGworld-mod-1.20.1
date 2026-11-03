@@ -32,12 +32,6 @@ public class ModBoatRenderer extends EntityRenderer<ModBoat> {
 		this.boatResources = Stream.of(ModBoat.Type.values()).collect(ImmutableMap.toImmutableMap(type -> type, type -> Pair.of(new ResourceLocation(RPGworldMod.MOD_ID, getTextureLocation(type, chest)), this.createBoatModel(context, type, chest))));
 	}
 
-	private BoatModel createBoatModel(EntityRendererProvider.Context context, ModBoat.Type type, boolean chest) {
-		ModelLayerLocation modellayerlocation = chest ? createChestBoatModelName(type) : createBoatModelName(type);
-		ModelPart modelpart = context.bakeLayer(modellayerlocation);
-		return chest ? new ChestBoatModel(modelpart) : new BoatModel(modelpart);
-	}
-
 	private static ModelLayerLocation createLocation(String path) {
 		return new ModelLayerLocation(new ResourceLocation(RPGworldMod.MOD_ID, path), "main");
 	}
@@ -52,6 +46,12 @@ public class ModBoatRenderer extends EntityRenderer<ModBoat> {
 
 	private static String getTextureLocation(ModBoat.Type type, boolean chest) {
 		return chest ? "textures/entity/chest_boat/" + type.getName() + ".png" : "textures/entity/boat/" + type.getName() + ".png";
+	}
+
+	private BoatModel createBoatModel(EntityRendererProvider.Context context, ModBoat.Type type, boolean chest) {
+		ModelLayerLocation modellayerlocation = chest ? createChestBoatModelName(type) : createBoatModelName(type);
+		ModelPart modelpart = context.bakeLayer(modellayerlocation);
+		return chest ? new ChestBoatModel(modelpart) : new BoatModel(modelpart);
 	}
 
 	@Override

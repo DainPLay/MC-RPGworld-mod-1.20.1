@@ -24,10 +24,6 @@ import net.minecraftforge.fml.common.Mod;
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = RPGworldMod.MOD_ID, value = Dist.CLIENT)
 public class RecolorWoolMenuHandler {
-	private static boolean active = false;
-	private static double cursorX = 0.0;
-	private static double cursorY = 0.0;
-	private static int selectedSegment = -1;
 	private static final int MAX_RADIUS = 30;
 	private static final ResourceLocation WHEEL_TEXTURE =
 			new ResourceLocation(RPGworldMod.MOD_ID, "textures/gui/colorwheel_old.png");
@@ -46,6 +42,11 @@ public class RecolorWoolMenuHandler {
 	private static final ResourceLocation[] DYE_TEXTURES = new ResourceLocation[16];
 	private static final int DYE_SIZE = 16;
 	private static final int RADIUS = 50;
+	private static final boolean DEBUG_CURSOR = false;
+	private static boolean active = false;
+	private static double cursorX = 0.0;
+	private static double cursorY = 0.0;
+	private static int selectedSegment = -1;
 
 	static {
 		ICON_UV[0] = new int[]{73, 111, 18, 25};
@@ -90,8 +91,6 @@ public class RecolorWoolMenuHandler {
 			DYE_TEXTURES[i] = new ResourceLocation("textures/item/" + dyeNames[i] + "_dye.png");
 		}
 	}
-
-	private static final boolean DEBUG_CURSOR = false;
 
 	public static void onMouseMove(double dx, double dy) {
 		if (!active) return;

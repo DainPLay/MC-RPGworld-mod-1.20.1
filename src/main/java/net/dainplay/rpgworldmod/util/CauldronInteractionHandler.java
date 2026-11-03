@@ -38,7 +38,7 @@ public class CauldronInteractionHandler {
 					player.setItemInHand(hand, new ItemStack(Items.BUCKET));
 				}
 				level.setBlock(pos, ModBlocks.ARBOR_FUEL_CAULDRON.get().defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3), 3);
-				level.playSound((Player) null, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
+				level.playSound(null, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
 				player.awardStat(Stats.FILL_CAULDRON);
 				event.setCanceled(true);
 				event.setCancellationResult(InteractionResult.SUCCESS);
@@ -59,7 +59,7 @@ public class CauldronInteractionHandler {
 						}
 					}
 					level.setBlock(pos, Blocks.CAULDRON.defaultBlockState(), 3);
-					level.playSound((Player) null, pos, SoundEvents.BUCKET_FILL_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
+					level.playSound(null, pos, SoundEvents.BUCKET_FILL_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
 					player.awardStat(Stats.USE_CAULDRON);
 					player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
 					event.setCanceled(true);
@@ -80,7 +80,7 @@ public class CauldronInteractionHandler {
 						}
 					}
 					level.setBlock(pos, Blocks.CAULDRON.defaultBlockState(), 3);
-					level.playSound((Player) null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+					level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
 					player.awardStat(Stats.USE_CAULDRON);
 					player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
 					event.setCanceled(true);
@@ -99,7 +99,7 @@ public class CauldronInteractionHandler {
 						}
 					}
 					level.setBlock(pos, ModBlocks.ARBOR_FUEL_CAULDRON.get().defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, state.getValue(BlockStateProperties.LEVEL_CAULDRON) - 1), 3);
-					level.playSound((Player) null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+					level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
 					player.awardStat(Stats.USE_CAULDRON);
 					player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
 					event.setCanceled(true);
@@ -113,7 +113,7 @@ public class CauldronInteractionHandler {
 					player.setItemInHand(hand, new ItemStack(Items.GLASS_BOTTLE));
 				}
 				level.setBlock(pos, ModBlocks.ARBOR_FUEL_CAULDRON.get().defaultBlockState(), 3);
-				level.playSound((Player) null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+				level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
 				player.awardStat(Stats.FILL_CAULDRON);
 				event.setCanceled(true);
 				event.setCancellationResult(InteractionResult.SUCCESS);
@@ -122,7 +122,7 @@ public class CauldronInteractionHandler {
 					player.setItemInHand(hand, new ItemStack(Items.GLASS_BOTTLE));
 				}
 				level.setBlock(pos, ModBlocks.ARBOR_FUEL_CAULDRON.get().defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, state.getValue(BlockStateProperties.LEVEL_CAULDRON) + 1), 3);
-				level.playSound((Player) null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+				level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
 				player.awardStat(Stats.FILL_CAULDRON);
 				event.setCanceled(true);
 				event.setCancellationResult(InteractionResult.SUCCESS);

@@ -35,14 +35,6 @@ public class UseOnItemTargetPacket {
 		}
 	}
 
-	public void toBytes(FriendlyByteBuf buf) {
-		buf.writeInt(playerId);
-		buf.writeInt(targetIds.size());
-		for (int id : targetIds) {
-			buf.writeInt(id);
-		}
-	}
-
 	public static void handle(UseOnItemTargetPacket msg, Supplier<NetworkEvent.Context> ctx) {
 		ctx.get().enqueueWork(() -> {
 			ServerPlayer player = ctx.get().getSender();
@@ -82,5 +74,13 @@ public class UseOnItemTargetPacket {
 			}
 		});
 		ctx.get().setPacketHandled(true);
+	}
+
+	public void toBytes(FriendlyByteBuf buf) {
+		buf.writeInt(playerId);
+		buf.writeInt(targetIds.size());
+		for (int id : targetIds) {
+			buf.writeInt(id);
+		}
 	}
 }

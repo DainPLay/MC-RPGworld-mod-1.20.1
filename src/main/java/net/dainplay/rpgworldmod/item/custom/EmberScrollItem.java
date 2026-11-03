@@ -85,271 +85,6 @@ public class EmberScrollItem extends ScrollItem {
 		super(pProperties);
 	}
 
-	@Override
-	public String getTexture(ItemStack stack, Entity entity) {
-		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
-			return "textures/entity/spells/fire";
-		}
-		return "textures/entity/spells/spark";
-	}
-
-	@Override
-	public float get1YOffset(ItemStack stack, Entity entity) {
-		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
-			return 0.25F;
-		}
-		return 0F;
-	}
-
-	@Override
-	public float getZOffset(ItemStack stack, Entity entity) {
-		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
-			if (stack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
-				return 0.1F;
-			}
-			if (stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
-				return 0.2F;
-			}
-			if (stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
-				return 0.2F;
-			}
-			if (stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0) {
-				return 0.1F;
-			}
-			if (stack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0) {
-				return 0.2F;
-			}
-		}
-		return 0.05F;
-	}
-
-	@Override
-	public float getZ(ItemStack stack, Entity entity) {
-		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
-			if (stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
-				return 0F;
-			}
-			if (stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
-				return 0F;
-			}
-			if (stack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0) {
-				return 0F;
-			}
-		}
-		return -0.15F;
-	}
-
-	@Override
-	public PoseStack getUsingPose(ItemStack stack, Player player, PoseStack poseStack, float flip) {
-		if (stack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
-			poseStack.mulPose(Axis.ZP.rotationDegrees(flip * -10.0F));
-			poseStack.mulPose(Axis.YP.rotationDegrees((-(float) Math.PI / 6F)));
-			poseStack.translate(0F, 0.25F, 0F);
-			float shakeRotY = (float) (Math.cos(player.getTicksUsingItem() * 1.5) * 0.3F);
-			poseStack.mulPose(Axis.YP.rotationDegrees(shakeRotY));
-		}
-		if (stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
-			poseStack.mulPose(Axis.ZP.rotationDegrees(flip * 36.0F));
-			poseStack.mulPose(Axis.XP.rotationDegrees(-7.0F));
-			poseStack.mulPose(Axis.YP.rotationDegrees((-(float) Math.PI / 6F)));
-			poseStack.translate(0F, 0.4F, 0F);
-			float shakeRotY = (float) (Math.cos(player.getTicksUsingItem() * 1.5) * 0.3F);
-			poseStack.mulPose(Axis.YP.rotationDegrees(shakeRotY));
-		}
-		if (stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
-			poseStack.mulPose(Axis.ZP.rotationDegrees(flip * 36.0F));
-			poseStack.mulPose(Axis.XP.rotationDegrees(-7.0F));
-			poseStack.mulPose(Axis.YP.rotationDegrees((-(float) Math.PI / 6F)));
-			poseStack.translate(0F, 0.4F, 0F);
-			float shakeRotY = (float) (Math.cos(player.getTicksUsingItem() * 1.5) * 0.3F);
-			poseStack.mulPose(Axis.YP.rotationDegrees(shakeRotY));
-		}
-		if (stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0) {
-			poseStack.mulPose(Axis.ZP.rotationDegrees(flip * -10.0F));
-			poseStack.mulPose(Axis.YP.rotationDegrees((-(float) Math.PI / 6F)));
-			poseStack.translate(0F, 0.25F, 0F);
-			float shakeRotY = (float) (Math.cos(player.getTicksUsingItem() * 1.5) * 0.3F);
-			poseStack.mulPose(Axis.YP.rotationDegrees(shakeRotY));
-		}
-		if (stack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0) {
-			poseStack.mulPose(Axis.ZP.rotationDegrees(flip * 36.0F));
-			poseStack.mulPose(Axis.XP.rotationDegrees(-7.0F));
-			poseStack.mulPose(Axis.YP.rotationDegrees((-(float) Math.PI / 6F)));
-			poseStack.translate(0F, 0.4F, 0F);
-			float shakeRotY = (float) (Math.cos(player.getTicksUsingItem() * 1.5) * 0.3F);
-			poseStack.mulPose(Axis.YP.rotationDegrees(shakeRotY));
-		}
-		return poseStack;
-	}
-
-	@Override
-	public boolean highlightAnimateTarget(ItemStack stack, Player player) {
-		if (stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0)
-			return (player.isUsingItem() && player.getUseItemRemainingTicks() > 0 && player.getUseItem() == stack);
-		return false;
-	}
-
-	@Override
-	public PoseStack getEffectUsingPose(ItemStack stack, Player player, PoseStack poseStack, float flip) {
-		if (stack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
-			poseStack.translate(flip * 0.05F, 0.05F, -0.31F);
-		}
-		if (stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
-			poseStack.translate(flip * 0.35F, 0.5F, 0F);
-		}
-		if (stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
-			poseStack.translate(flip * 0.35F, 0.5F, 0F);
-		}
-		if (stack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0) {
-			poseStack.translate(flip * 0.35F, 0.5F, 0F);
-		}
-		if (stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0) {
-			poseStack.translate(flip * 0.05F, 0.05F, -0.31F);
-		}
-
-		return poseStack;
-	}
-
-	@Override
-	public int getAnimationSpeed(ItemStack stack, Entity entity) {
-		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
-			return 1;
-		}
-		return 2;
-	}
-
-	@Override
-	public int getAnimationLength(ItemStack stack, Entity entity) {
-		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
-			return 32;
-		}
-		return 6;
-	}
-
-	@Override
-	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-		consumer.accept(new IClientItemExtensions() {
-			private static final HumanoidModel.ArmPose DESTRUCTION_POSE = HumanoidModel.ArmPose.create("DESTRUCTION", false, (model, entity, arm) -> {
-				float xOffset = 0F;
-				if (model.crouching) xOffset = -0.6f;
-				if (model.swimAmount > 0.0F) xOffset = -1.185f;
-				if (arm == HumanoidArm.RIGHT) {
-					model.rightArm.xRot = (-(float) Math.PI / 2F) + model.head.xRot + xOffset;
-					model.rightArm.yRot = -0.1F + model.head.yRot;
-				} else {
-					model.leftArm.xRot = (-(float) Math.PI / 2F) + model.head.xRot + xOffset;
-					model.leftArm.yRot = 0.1F + model.head.yRot;
-				}
-			});
-
-			private static final HumanoidModel.ArmPose ACTIVE_USE_POSE = HumanoidModel.ArmPose.create("ACTIVE_USE", false, (model, entity, arm) -> {
-				if (arm == HumanoidArm.RIGHT) {
-					model.rightArm.xRot = model.rightArm.xRot * 0.5F - ((float) Math.PI * 0.8F);
-					model.rightArm.zRot = model.rightArm.zRot * 0.5F - ((float) Math.PI * 0.1F);
-					model.rightArm.yRot = 0F;
-				} else {
-					model.leftArm.xRot = model.leftArm.xRot * 0.5F - ((float) Math.PI * 0.8F);
-					model.leftArm.zRot = model.leftArm.zRot * 0.5F + ((float) Math.PI * 0.1F);
-					model.leftArm.yRot = 0F;
-				}
-			});
-
-			@Override
-			public HumanoidModel.ArmPose getArmPose(LivingEntity entityLiving, InteractionHand hand, ItemStack itemStack) {
-				if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
-					if (entityLiving.isUsingItem() && entityLiving.getUseItemRemainingTicks() > 0 && entityLiving.getUsedItemHand() == hand) {
-						return DESTRUCTION_POSE;
-					}
-				}
-				if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
-					if (entityLiving.isUsingItem() && entityLiving.getUseItemRemainingTicks() > 0 && entityLiving.getUsedItemHand() == hand) {
-						return ACTIVE_USE_POSE;
-					}
-				}
-				if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
-					if (entityLiving.isUsingItem() && entityLiving.getUseItemRemainingTicks() > 0 && entityLiving.getUsedItemHand() == hand) {
-						return ACTIVE_USE_POSE;
-					}
-				}
-				if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0) {
-					if (entityLiving.isUsingItem() && entityLiving.getUseItemRemainingTicks() > 0 && entityLiving.getUsedItemHand() == hand) {
-						return DESTRUCTION_POSE;
-					}
-				}
-				if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0) {
-					if (entityLiving.isUsingItem() && entityLiving.getUseItemRemainingTicks() > 0 && entityLiving.getUsedItemHand() == hand) {
-						return ACTIVE_USE_POSE;
-					}
-				}
-				return HumanoidModel.ArmPose.ITEM;
-			}
-		});
-	}
-
-	@Override
-	public int getColor(ItemStack stack, Entity entity) {
-		return -65536;
-	}
-
-	@Override
-	public String getDisplayManaCost(ItemStack item, Player player) {
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), item) > 0) {
-			return "4";
-		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), item) > 0) {
-			return "20";
-		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), item) > 0) {
-			return "10";
-		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), item) > 0) {
-			return "2-20";
-		}
-		return "5";
-	}
-
-	@Override
-	public int getManaCost(ItemStack item, Player player) {
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), item) > 0) {
-			return 1;
-		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), item) > 0) {
-			if (player.isUsingItem() && player.getUseItemRemainingTicks() > 0 && player.getItemInHand(player.getUsedItemHand()) == item)
-				return 1;
-			else return 5;
-		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), item) > 0) {
-			return 1;
-		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), item) > 0) {
-			return 20;
-		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), item) > 0) {
-			return 10;
-		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), item) > 0) {
-			if (player.isShiftKeyDown()) return 0;
-			else return 2;
-		}
-		return 5;
-	}
-
-	public Component getManaCostAdditionalLine(ItemStack item) {
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), item) > 0) {
-			return Component.translatable("tooltip.rpgworldmod.cost_per_second").withStyle(ChatFormatting.BLUE);
-		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), item) > 0) {
-			return Component.translatable("tooltip.rpgworldmod.plus_cost_per_second", 3).withStyle(ChatFormatting.BLUE);
-		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), item) > 0) {
-			return Component.translatable("tooltip.rpgworldmod.cost_per_second").withStyle(ChatFormatting.BLUE);
-		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), item) > 0) {
-			return Component.translatable("tooltip.rpgworldmod.plus_cost_per_second", "0-1.2").withStyle(ChatFormatting.BLUE);
-		}
-		return Component.literal("");
-	}
-
 	public static ItemStack createForEnchantment(EnchantmentInstance pInstance) {
 		ItemStack itemstack = new ItemStack(ModItems.EMBER_SCROLL.get());
 		itemstack.enchant(pInstance.enchantment, pInstance.level);
@@ -367,410 +102,6 @@ public class EmberScrollItem extends ScrollItem {
 		return compoundtag != null ? compoundtag.getInt("UseTime") : 0;
 	}
 
-	@Override
-	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-		ItemStack itemstack = player.getItemInHand(hand);
-
-
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), itemstack) <= 0
-				&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), itemstack) <= 0
-				&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), itemstack) <= 0
-				&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), itemstack) <= 0
-				&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), itemstack) <= 0
-				&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), itemstack) <= 0) {
-			return InteractionResultHolder.fail(itemstack);
-		}
-
-		if (!level.isClientSide) {
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), itemstack) > 0) {
-				return InteractionResultHolder.pass(itemstack);
-			}
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), itemstack) > 0 && player.isShiftKeyDown()) {
-				if (player.hasEffect(ModEffects.BURNOUT.get())) {
-					player.removeEffect(ModEffects.BURNOUT.get());
-					player.extinguishFire();
-					player.level().playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.PLAYERS, 0.7F, 1.6F + (player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 0.4F);
-				}
-				player.getCooldowns().addCooldown(this, 15);
-				return InteractionResultHolder.success(itemstack);
-			}
-
-
-			UUID playerId = player.getUUID();
-
-			AtomicBoolean cir = new AtomicBoolean(false);
-
-			if (!player.getAbilities().instabuild) {
-				if (usesHealthInsteadOfMana(itemstack)) {
-					if (Mth.ceil(player.getHealth()) < getManaCost(itemstack, player)) {
-						cir.set(true);
-					}
-				} else {
-					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-						if (mana.getMana() < getManaCost(itemstack, player)) {
-							cir.set(true);
-							return;
-						}
-						if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), itemstack) <= 0)
-							mana.reduceMana((ServerPlayer) player, getManaCost(itemstack, player));
-					});
-
-				}
-			}
-
-			if (cir.get()) {
-				getPlayerUseData(level).remove(playerId);
-				return InteractionResultHolder.fail(itemstack);
-			}
-
-			getPlayerUseData(level).put(playerId, new PlayerUseData(playerId, level.getGameTime()));
-
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), itemstack) > 0) {
-				level.playSound(null,
-						player.getX(), player.getY(), player.getZ(),
-						RPGSounds.SPELL_DESTRUCTION_EMBER_START.get(),
-						SoundSource.PLAYERS, 1.0F, 1.0F
-				);
-				player.gameEvent(GameEvent.ENTITY_INTERACT, player);
-
-			}
-
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), itemstack) > 0) {
-				level.playSound(null,
-						player.getX(), player.getY(), player.getZ(),
-						RPGSounds.SPELL_RESTORATION_START.get(),
-						SoundSource.PLAYERS, 1.0F, 1.0F
-				);
-				player.gameEvent(GameEvent.ENTITY_INTERACT, player);
-
-
-			}
-
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), itemstack) > 0) {
-				level.playSound(null,
-						player.getX(), player.getY(), player.getZ(),
-						RPGSounds.SPELL_ALTERATION_START.get(),
-						SoundSource.PLAYERS, 1.0F, 1.0F
-				);
-				player.gameEvent(GameEvent.ENTITY_INTERACT, player);
-
-
-			}
-
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), itemstack) > 0) {
-				level.playSound(null,
-						player.getX(), player.getY(), player.getZ(),
-						RPGSounds.SPELL_ILLUSION_START.get(),
-						SoundSource.PLAYERS, 1.0F, 1.0F
-				);
-
-			}
-
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), itemstack) > 0) {
-				level.playSound(null,
-						player.getX(), player.getY(), player.getZ(),
-						RPGSounds.SPELL_NECROMANCY_START.get(),
-						SoundSource.PLAYERS, 1.0F, 1.0F
-				);
-				player.gameEvent(GameEvent.ENTITY_DAMAGE, player);
-
-
-			}
-
-			player.startUsingItem(hand);
-		} else {
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), itemstack) > 0) {
-				return InteractionResultHolder.pass(itemstack);
-			}
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), itemstack) > 0 && player.isShiftKeyDown()) {
-				return InteractionResultHolder.success(itemstack);
-			}
-
-
-			if (usesHealthInsteadOfMana(itemstack)) {
-				if (!player.getAbilities().instabuild && Mth.ceil(player.getHealth()) < getManaCost(itemstack, player))
-					return InteractionResultHolder.fail(itemstack);
-			} else {
-				if (!player.getAbilities().instabuild && ClientManaData.get() < getManaCost(itemstack, player))
-					return InteractionResultHolder.fail(itemstack);
-			}
-			player.startUsingItem(hand);
-		}
-
-		return InteractionResultHolder.consume(itemstack);
-	}
-
-	@Override
-	public InteractionResult useOn(UseOnContext context) {
-		Level level = context.getLevel();
-		Player player = context.getPlayer();
-		ItemStack itemstack = context.getItemInHand();
-
-
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), itemstack) > 0) {
-			if (level.isClientSide) {
-				if (player != null && !player.getAbilities().instabuild &&
-						ClientManaData.get() < getManaCost(itemstack, player)) {
-					return InteractionResult.FAIL;
-				}
-			}
-
-
-			InteractionResult interactionresult = this.placeCampfire(new BlockPlaceContext(context));
-
-
-			if (!level.isClientSide && interactionresult.consumesAction() && player != null) {
-				player.getCooldowns().addCooldown(this, 15);
-
-
-				level.playSound(null, context.getClickedPos(),
-						RPGSounds.SPELL_CONJURATION_START.get(),
-						SoundSource.BLOCKS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F
-				);
-				player.gameEvent(GameEvent.ENTITY_INTERACT, player);
-			}
-
-			return interactionresult;
-		}
-
-		return InteractionResult.PASS;
-	}
-
-	private InteractionResult placeCampfire(BlockPlaceContext context) {
-		if (context == null) {
-			return InteractionResult.FAIL;
-		} else {
-			BlockPlaceContext blockplacecontext = this.updatePlacementContext(context);
-			if (blockplacecontext == null) {
-				return InteractionResult.FAIL;
-			} else {
-				BlockState blockstate = this.getPlacementState(blockplacecontext);
-				if (blockstate == null) {
-					return InteractionResult.FAIL;
-				} else if (!this.placeBlock(blockplacecontext, blockstate)) {
-					return InteractionResult.FAIL;
-				} else {
-					BlockPos blockpos = blockplacecontext.getClickedPos();
-					Level level = blockplacecontext.getLevel();
-					Player player = blockplacecontext.getPlayer();
-					ItemStack itemstack = blockplacecontext.getItemInHand();
-					BlockState blockstate1 = level.getBlockState(blockpos);
-
-
-					if (blockstate1.is(ModBlocks.BOUND_CAMPFIRE.get())) {
-						blockstate1 = this.updateBlockStateFromTag(blockpos, level, itemstack, blockstate1);
-
-
-						blockstate1.getBlock().setPlacedBy(level, blockpos, blockstate1, player, itemstack);
-						BlockEntity blockEntity = level.getBlockEntity(blockpos);
-						if (blockEntity instanceof BoundCampfireBlockEntity boundCampfire) {
-							if (player != null) {
-								boundCampfire.setOwner(player);
-								if (player instanceof ServerPlayer serverPlayer)
-									ModAdvancements.SPELL_CONJURATION_EMBER_TRIGGER.trigger(serverPlayer);
-							}
-						}
-					}
-
-					SoundType soundtype = blockstate1.getSoundType(level, blockpos, context.getPlayer());
-					level.playSound(player, blockpos, this.getPlaceSound(blockstate1, level, blockpos, context.getPlayer()),
-							SoundSource.BLOCKS, (soundtype.getVolume() + 1.0F) / 2.0F, soundtype.getPitch() * 0.8F);
-					level.gameEvent(GameEvent.BLOCK_PLACE, blockpos, GameEvent.Context.of(player, blockstate1));
-
-					return InteractionResult.sidedSuccess(level.isClientSide);
-				}
-			}
-		}
-	}
-
-
-	protected net.minecraft.sounds.SoundEvent getPlaceSound(BlockState state, Level world, BlockPos pos, Player entity) {
-		return state.getSoundType(world, pos, entity).getPlaceSound();
-	}
-
-	@Nullable
-	public BlockPlaceContext updatePlacementContext(BlockPlaceContext context) {
-		return context;
-	}
-
-	@Nullable
-	protected BlockState getPlacementState(BlockPlaceContext context) {
-		BlockState blockstate = ModBlocks.BOUND_CAMPFIRE.get().getStateForPlacement(context);
-		return blockstate != null && this.canPlace(context, blockstate) ? blockstate : null;
-	}
-
-	private BlockState updateBlockStateFromTag(BlockPos pos, Level level, ItemStack stack, BlockState state) {
-		return state;
-	}
-
-	protected boolean canPlace(BlockPlaceContext context, BlockState state) {
-		Player player = context.getPlayer();
-		CollisionContext collisioncontext = player == null ? CollisionContext.empty() : CollisionContext.of(player);
-
-		return (state.canSurvive(context.getLevel(), context.getClickedPos())) &&
-				context.getLevel().isUnobstructed(state, context.getClickedPos(), collisioncontext);
-	}
-
-	protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
-		Level level = context.getLevel();
-		BlockPos blockpos = context.getClickedPos();
-		Player player = context.getPlayer();
-
-
-		if (!level.isClientSide && player != null && !player.getAbilities().instabuild) {
-			AtomicBoolean hasEnoughMana = new AtomicBoolean(true);
-			player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-				if (mana.getMana() < getManaCost(context.getItemInHand(), player)) {
-					hasEnoughMana.set(false);
-				} else {
-					mana.reduceMana((ServerPlayer) player, getManaCost(context.getItemInHand(), player));
-				}
-			});
-
-			if (!hasEnoughMana.get()) {
-				return false;
-			}
-		}
-
-		return level.setBlock(blockpos, state, 11);
-	}
-
-	public void igniteSelf(Player player, int healthToIgnite, ItemStack item) {
-		player.getCooldowns().addCooldown(item.getItem(), 15);
-		player.swing(player.getUsedItemHand());
-		player.setSecondsOnFire(72000);
-		MobEffectInstance burnout = new MobEffectInstance(ModEffects.BURNOUT.get(), -1, healthToIgnite - 1);
-		burnout.setCurativeItems(new ArrayList<>());
-		player.addEffect(burnout);
-		if (player instanceof ServerPlayer serverPlayer)
-			ModAdvancements.SPELL_NECROMANCY_EMBER_TRIGGER.trigger(serverPlayer);
-		player.level().playSound(null,
-				player.getX(), player.getY(), player.getZ(),
-				RPGSounds.EMBER_GEM_IGNITE_ENTITY.get(),
-				SoundSource.PLAYERS, 1.0F, 1.0F
-		);
-	}
-
-	public void cast(Player player, LivingEntity target, ItemStack item) {
-		AtomicBoolean hasEnoughMana = new AtomicBoolean(true);
-		if (!player.getAbilities().instabuild) {
-			player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-				if (mana.getMana() < getManaCost(item, player)) {
-					hasEnoughMana.set(false);
-				} else {
-					mana.reduceMana((ServerPlayer) player, getManaCost(item, player));
-				}
-			});
-		}
-		player.getCooldowns().addCooldown(item.getItem(), 15);
-		player.swing(player.getUsedItemHand());
-		if (hasEnoughMana.get()) {
-			MobEffectInstance illusion = new MobEffectInstance(ModEffects.BURN_ILLUSION.get(), 1200, 0);
-			illusion.setCurativeItems(new ArrayList<>());
-			target.addEffect(illusion);
-			if (player instanceof ServerPlayer serverPlayer)
-				ModAdvancements.SPELL_ILLUSION_EMBER_TRIGGER.trigger(serverPlayer);
-			player.level().playSound(null,
-					player.getX(), player.getY(), player.getZ(),
-					RPGSounds.SPELL_ILLUSION_CAST.get(),
-					SoundSource.PLAYERS, 1.0F, 1.0F
-			);
-		}
-	}
-
-	@Override
-	public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
-		if (livingEntity instanceof Player player) {
-			UUID playerId = player.getUUID();
-
-			if (!level.isClientSide) {
-				getPlayerUseData(level).remove(playerId);
-
-				if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), stack) > 0) {
-					level.playSound(null,
-							player.getX(), player.getY(), player.getZ(),
-							RPGSounds.SPELL_DESTRUCTION_EMBER_STOP.get(),
-							SoundSource.PLAYERS, 1.0F, 1.0F
-					);
-
-
-				}
-
-				if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), stack) > 0) {
-					level.playSound(null,
-							player.getX(), player.getY(), player.getZ(),
-							RPGSounds.SPELL_ALTERATION_STOP.get(),
-							SoundSource.PLAYERS, 1.0F, 1.0F
-					);
-
-				}
-
-				if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), stack) > 0) {
-					level.playSound(null,
-							player.getX(), player.getY(), player.getZ(),
-							RPGSounds.SPELL_RESTORATION_STOP.get(),
-							SoundSource.PLAYERS, 1.0F, 1.0F
-					);
-
-
-					player.extinguishFire();
-				}
-
-				if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), stack) > 0) {
-					level.playSound(null,
-							player.getX(), player.getY(), player.getZ(),
-							RPGSounds.SPELL_ILLUSION_STOP.get(),
-							SoundSource.PLAYERS, 1.0F, 1.0F
-					);
-
-
-				}
-
-				if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), stack) > 0) {
-					level.playSound(null,
-							player.getX(), player.getY(), player.getZ(),
-							RPGSounds.SPELL_NECROMANCY_STOP.get(),
-							SoundSource.PLAYERS, 1.0F, 1.0F
-					);
-
-				}
-			} else {
-				ModMessages.sendToServer(new UpdateItemTagMessage(player.getId(), stack));
-			}
-		}
-		super.releaseUsing(stack, level, livingEntity, timeCharged);
-	}
-
-	@Override
-	public int getUseDuration(ItemStack stack) {
-		if (stack.getEnchantmentLevel(ModEnchantments.CONJURATION.get()) > 0) return 0;
-		return 72000;
-	}
-
-	@Override
-	public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-		super.inventoryTick(stack, level, entity, i, held);
-
-
-		if (level.isClientSide) {
-			boolean using = entity instanceof LivingEntity living && living.getUseItem().equals(stack);
-			int useTime = getUseTime(stack);
-			CompoundTag tag = stack.getOrCreateTag();
-
-			if (tag.getInt("PrevUseTime") != tag.getInt("UseTime")) {
-				tag.putInt("PrevUseTime", getUseTime(stack));
-			}
-
-			if (using && useTime < 5.0F) {
-				setUseTime(stack, useTime + 1);
-			}
-			if (!using && useTime > 0.0F) {
-				setUseTime(stack, useTime - 1);
-			}
-		}
-	}
-
-
 	public static Map<UUID, PlayerUseData> getPlayerUseData(Level level) {
 		return playerUseData.computeIfAbsent(level, k -> new HashMap<>());
 	}
@@ -778,70 +109,6 @@ public class EmberScrollItem extends ScrollItem {
 	private static Map<UUID, EmberProjectileData> getActiveProjectiles(Level level) {
 		return activeProjectiles.computeIfAbsent(level, k -> new HashMap<>());
 	}
-
-
-	private static class PlayerUseData {
-		private final UUID playerId;
-		private long startTime;
-		private int useTicks;
-		private int lastManaTick;
-		private int lastProjectileTick;
-		private int lastAlterationTick;
-		private int lastAlterationRemovalTick;
-
-		public PlayerUseData(UUID playerId, long startTime) {
-			this.playerId = playerId;
-			this.startTime = startTime;
-			this.useTicks = 0;
-			this.lastManaTick = 0;
-			this.lastProjectileTick = -3;
-			this.lastAlterationTick = -1;
-			this.lastAlterationRemovalTick = -1;
-		}
-
-		public void tick() {
-			useTicks++;
-		}
-
-		public boolean shouldConsumeMana(ItemStack item) {
-			int tick = 4;
-			if (item.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) tick = 7;
-			if (item.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) tick = 5;
-			if (item.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0 || item.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0)
-				return false;
-			if (useTicks - lastManaTick >= tick) {
-				lastManaTick = useTicks;
-				return true;
-			}
-			return false;
-		}
-
-		public boolean shouldProcessAlteration(ItemStack item) {
-			if (item.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
-				if (useTicks - lastAlterationTick >= 7) {
-					lastAlterationTick = useTicks;
-					return true;
-				}
-			}
-			return false;
-		}
-	}
-
-
-	private static class EmberProjectileData {
-		private final UUID ownerId;
-		private Vec3 position;
-		private Vec3 velocity;
-		private final long spawnTime;
-
-		public EmberProjectileData(UUID ownerId, Vec3 position, Vec3 velocity, long spawnTime) {
-			this.ownerId = ownerId;
-			this.position = position;
-			this.velocity = velocity;
-			this.spawnTime = spawnTime;
-		}
-	}
-
 
 	private static void stopPlayerUse(ServerLevel level, Player player, ItemStack usingItem) {
 		if (player == null) return;
@@ -1202,7 +469,6 @@ public class EmberScrollItem extends ScrollItem {
 		}
 	}
 
-
 	private static boolean checkWaterContact(Level level, Vec3 position) {
 		BlockPos pos = new BlockPos(
 				(int) Math.floor(position.x),
@@ -1236,7 +502,6 @@ public class EmberScrollItem extends ScrollItem {
 
 		return false;
 	}
-
 
 	private static boolean checkCollisions(Level level, EmberProjectileData projectile, UUID projectileId) {
 		Vec3 startPos = projectile.position.subtract(projectile.velocity);
@@ -1397,6 +662,673 @@ public class EmberScrollItem extends ScrollItem {
 		return false;
 	}
 
+	@Override
+	public String getTexture(ItemStack stack, Entity entity) {
+		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
+			return "textures/entity/spells/fire";
+		}
+		return "textures/entity/spells/spark";
+	}
+
+	@Override
+	public float get1YOffset(ItemStack stack, Entity entity) {
+		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
+			return 0.25F;
+		}
+		return 0F;
+	}
+
+	@Override
+	public float getZOffset(ItemStack stack, Entity entity) {
+		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
+			if (stack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
+				return 0.1F;
+			}
+			if (stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
+				return 0.2F;
+			}
+			if (stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
+				return 0.2F;
+			}
+			if (stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0) {
+				return 0.1F;
+			}
+			if (stack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0) {
+				return 0.2F;
+			}
+		}
+		return 0.05F;
+	}
+
+	@Override
+	public float getZ(ItemStack stack, Entity entity) {
+		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
+			if (stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
+				return 0F;
+			}
+			if (stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
+				return 0F;
+			}
+			if (stack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0) {
+				return 0F;
+			}
+		}
+		return -0.15F;
+	}
+
+	@Override
+	public PoseStack getUsingPose(ItemStack stack, Player player, PoseStack poseStack, float flip) {
+		if (stack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
+			poseStack.mulPose(Axis.ZP.rotationDegrees(flip * -10.0F));
+			poseStack.mulPose(Axis.YP.rotationDegrees((-(float) Math.PI / 6F)));
+			poseStack.translate(0F, 0.25F, 0F);
+			float shakeRotY = (float) (Math.cos(player.getTicksUsingItem() * 1.5) * 0.3F);
+			poseStack.mulPose(Axis.YP.rotationDegrees(shakeRotY));
+		}
+		if (stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
+			poseStack.mulPose(Axis.ZP.rotationDegrees(flip * 36.0F));
+			poseStack.mulPose(Axis.XP.rotationDegrees(-7.0F));
+			poseStack.mulPose(Axis.YP.rotationDegrees((-(float) Math.PI / 6F)));
+			poseStack.translate(0F, 0.4F, 0F);
+			float shakeRotY = (float) (Math.cos(player.getTicksUsingItem() * 1.5) * 0.3F);
+			poseStack.mulPose(Axis.YP.rotationDegrees(shakeRotY));
+		}
+		if (stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
+			poseStack.mulPose(Axis.ZP.rotationDegrees(flip * 36.0F));
+			poseStack.mulPose(Axis.XP.rotationDegrees(-7.0F));
+			poseStack.mulPose(Axis.YP.rotationDegrees((-(float) Math.PI / 6F)));
+			poseStack.translate(0F, 0.4F, 0F);
+			float shakeRotY = (float) (Math.cos(player.getTicksUsingItem() * 1.5) * 0.3F);
+			poseStack.mulPose(Axis.YP.rotationDegrees(shakeRotY));
+		}
+		if (stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0) {
+			poseStack.mulPose(Axis.ZP.rotationDegrees(flip * -10.0F));
+			poseStack.mulPose(Axis.YP.rotationDegrees((-(float) Math.PI / 6F)));
+			poseStack.translate(0F, 0.25F, 0F);
+			float shakeRotY = (float) (Math.cos(player.getTicksUsingItem() * 1.5) * 0.3F);
+			poseStack.mulPose(Axis.YP.rotationDegrees(shakeRotY));
+		}
+		if (stack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0) {
+			poseStack.mulPose(Axis.ZP.rotationDegrees(flip * 36.0F));
+			poseStack.mulPose(Axis.XP.rotationDegrees(-7.0F));
+			poseStack.mulPose(Axis.YP.rotationDegrees((-(float) Math.PI / 6F)));
+			poseStack.translate(0F, 0.4F, 0F);
+			float shakeRotY = (float) (Math.cos(player.getTicksUsingItem() * 1.5) * 0.3F);
+			poseStack.mulPose(Axis.YP.rotationDegrees(shakeRotY));
+		}
+		return poseStack;
+	}
+
+	@Override
+	public boolean highlightAnimateTarget(ItemStack stack, Player player) {
+		if (stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0)
+			return (player.isUsingItem() && player.getUseItemRemainingTicks() > 0 && player.getUseItem() == stack);
+		return false;
+	}
+
+	@Override
+	public PoseStack getEffectUsingPose(ItemStack stack, Player player, PoseStack poseStack, float flip) {
+		if (stack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
+			poseStack.translate(flip * 0.05F, 0.05F, -0.31F);
+		}
+		if (stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
+			poseStack.translate(flip * 0.35F, 0.5F, 0F);
+		}
+		if (stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
+			poseStack.translate(flip * 0.35F, 0.5F, 0F);
+		}
+		if (stack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0) {
+			poseStack.translate(flip * 0.35F, 0.5F, 0F);
+		}
+		if (stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0) {
+			poseStack.translate(flip * 0.05F, 0.05F, -0.31F);
+		}
+
+		return poseStack;
+	}
+
+	@Override
+	public int getAnimationSpeed(ItemStack stack, Entity entity) {
+		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
+			return 1;
+		}
+		return 2;
+	}
+
+	@Override
+	public int getAnimationLength(ItemStack stack, Entity entity) {
+		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
+			return 32;
+		}
+		return 6;
+	}
+
+	@Override
+	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+		consumer.accept(new IClientItemExtensions() {
+			private static final HumanoidModel.ArmPose DESTRUCTION_POSE = HumanoidModel.ArmPose.create("DESTRUCTION", false, (model, entity, arm) -> {
+				float xOffset = 0F;
+				if (model.crouching) xOffset = -0.6f;
+				if (model.swimAmount > 0.0F) xOffset = -1.185f;
+				if (arm == HumanoidArm.RIGHT) {
+					model.rightArm.xRot = (-(float) Math.PI / 2F) + model.head.xRot + xOffset;
+					model.rightArm.yRot = -0.1F + model.head.yRot;
+				} else {
+					model.leftArm.xRot = (-(float) Math.PI / 2F) + model.head.xRot + xOffset;
+					model.leftArm.yRot = 0.1F + model.head.yRot;
+				}
+			});
+
+			private static final HumanoidModel.ArmPose ACTIVE_USE_POSE = HumanoidModel.ArmPose.create("ACTIVE_USE", false, (model, entity, arm) -> {
+				if (arm == HumanoidArm.RIGHT) {
+					model.rightArm.xRot = model.rightArm.xRot * 0.5F - ((float) Math.PI * 0.8F);
+					model.rightArm.zRot = model.rightArm.zRot * 0.5F - ((float) Math.PI * 0.1F);
+					model.rightArm.yRot = 0F;
+				} else {
+					model.leftArm.xRot = model.leftArm.xRot * 0.5F - ((float) Math.PI * 0.8F);
+					model.leftArm.zRot = model.leftArm.zRot * 0.5F + ((float) Math.PI * 0.1F);
+					model.leftArm.yRot = 0F;
+				}
+			});
+
+			@Override
+			public HumanoidModel.ArmPose getArmPose(LivingEntity entityLiving, InteractionHand hand, ItemStack itemStack) {
+				if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
+					if (entityLiving.isUsingItem() && entityLiving.getUseItemRemainingTicks() > 0 && entityLiving.getUsedItemHand() == hand) {
+						return DESTRUCTION_POSE;
+					}
+				}
+				if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
+					if (entityLiving.isUsingItem() && entityLiving.getUseItemRemainingTicks() > 0 && entityLiving.getUsedItemHand() == hand) {
+						return ACTIVE_USE_POSE;
+					}
+				}
+				if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
+					if (entityLiving.isUsingItem() && entityLiving.getUseItemRemainingTicks() > 0 && entityLiving.getUsedItemHand() == hand) {
+						return ACTIVE_USE_POSE;
+					}
+				}
+				if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0) {
+					if (entityLiving.isUsingItem() && entityLiving.getUseItemRemainingTicks() > 0 && entityLiving.getUsedItemHand() == hand) {
+						return DESTRUCTION_POSE;
+					}
+				}
+				if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0) {
+					if (entityLiving.isUsingItem() && entityLiving.getUseItemRemainingTicks() > 0 && entityLiving.getUsedItemHand() == hand) {
+						return ACTIVE_USE_POSE;
+					}
+				}
+				return HumanoidModel.ArmPose.ITEM;
+			}
+		});
+	}
+
+	@Override
+	public int getColor(ItemStack stack, Entity entity) {
+		return -65536;
+	}
+
+	@Override
+	public String getDisplayManaCost(ItemStack item, Player player) {
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), item) > 0) {
+			return "4";
+		}
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), item) > 0) {
+			return "20";
+		}
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), item) > 0) {
+			return "10";
+		}
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), item) > 0) {
+			return "2-20";
+		}
+		return "5";
+	}
+
+	@Override
+	public int getManaCost(ItemStack item, Player player) {
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), item) > 0) {
+			return 1;
+		}
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), item) > 0) {
+			if (player.isUsingItem() && player.getUseItemRemainingTicks() > 0 && player.getItemInHand(player.getUsedItemHand()) == item)
+				return 1;
+			else return 5;
+		}
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), item) > 0) {
+			return 1;
+		}
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), item) > 0) {
+			return 20;
+		}
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), item) > 0) {
+			return 10;
+		}
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), item) > 0) {
+			if (player.isShiftKeyDown()) return 0;
+			else return 2;
+		}
+		return 5;
+	}
+
+	public Component getManaCostAdditionalLine(ItemStack item) {
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), item) > 0) {
+			return Component.translatable("tooltip.rpgworldmod.cost_per_second").withStyle(ChatFormatting.BLUE);
+		}
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), item) > 0) {
+			return Component.translatable("tooltip.rpgworldmod.plus_cost_per_second", 3).withStyle(ChatFormatting.BLUE);
+		}
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), item) > 0) {
+			return Component.translatable("tooltip.rpgworldmod.cost_per_second").withStyle(ChatFormatting.BLUE);
+		}
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), item) > 0) {
+			return Component.translatable("tooltip.rpgworldmod.plus_cost_per_second", "0-1.2").withStyle(ChatFormatting.BLUE);
+		}
+		return Component.literal("");
+	}
+
+	@Override
+	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+		ItemStack itemstack = player.getItemInHand(hand);
+
+
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), itemstack) <= 0
+				&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), itemstack) <= 0
+				&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), itemstack) <= 0
+				&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), itemstack) <= 0
+				&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), itemstack) <= 0
+				&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), itemstack) <= 0) {
+			return InteractionResultHolder.fail(itemstack);
+		}
+
+		if (!level.isClientSide) {
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), itemstack) > 0) {
+				return InteractionResultHolder.pass(itemstack);
+			}
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), itemstack) > 0 && player.isShiftKeyDown()) {
+				if (player.hasEffect(ModEffects.BURNOUT.get())) {
+					player.removeEffect(ModEffects.BURNOUT.get());
+					player.extinguishFire();
+					player.level().playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.PLAYERS, 0.7F, 1.6F + (player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 0.4F);
+				}
+				player.getCooldowns().addCooldown(this, 15);
+				return InteractionResultHolder.success(itemstack);
+			}
+
+
+			UUID playerId = player.getUUID();
+
+			AtomicBoolean cir = new AtomicBoolean(false);
+
+			if (!player.getAbilities().instabuild) {
+				if (usesHealthInsteadOfMana(itemstack)) {
+					if (Mth.ceil(player.getHealth()) < getManaCost(itemstack, player)) {
+						cir.set(true);
+					}
+				} else {
+					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+						if (mana.getMana() < getManaCost(itemstack, player)) {
+							cir.set(true);
+							return;
+						}
+						if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), itemstack) <= 0)
+							mana.reduceMana((ServerPlayer) player, getManaCost(itemstack, player));
+					});
+
+				}
+			}
+
+			if (cir.get()) {
+				getPlayerUseData(level).remove(playerId);
+				return InteractionResultHolder.fail(itemstack);
+			}
+
+			getPlayerUseData(level).put(playerId, new PlayerUseData(playerId, level.getGameTime()));
+
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), itemstack) > 0) {
+				level.playSound(null,
+						player.getX(), player.getY(), player.getZ(),
+						RPGSounds.SPELL_DESTRUCTION_EMBER_START.get(),
+						SoundSource.PLAYERS, 1.0F, 1.0F
+				);
+				player.gameEvent(GameEvent.ENTITY_INTERACT, player);
+
+			}
+
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), itemstack) > 0) {
+				level.playSound(null,
+						player.getX(), player.getY(), player.getZ(),
+						RPGSounds.SPELL_RESTORATION_START.get(),
+						SoundSource.PLAYERS, 1.0F, 1.0F
+				);
+				player.gameEvent(GameEvent.ENTITY_INTERACT, player);
+
+
+			}
+
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), itemstack) > 0) {
+				level.playSound(null,
+						player.getX(), player.getY(), player.getZ(),
+						RPGSounds.SPELL_ALTERATION_START.get(),
+						SoundSource.PLAYERS, 1.0F, 1.0F
+				);
+				player.gameEvent(GameEvent.ENTITY_INTERACT, player);
+
+
+			}
+
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), itemstack) > 0) {
+				level.playSound(null,
+						player.getX(), player.getY(), player.getZ(),
+						RPGSounds.SPELL_ILLUSION_START.get(),
+						SoundSource.PLAYERS, 1.0F, 1.0F
+				);
+
+			}
+
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), itemstack) > 0) {
+				level.playSound(null,
+						player.getX(), player.getY(), player.getZ(),
+						RPGSounds.SPELL_NECROMANCY_START.get(),
+						SoundSource.PLAYERS, 1.0F, 1.0F
+				);
+				player.gameEvent(GameEvent.ENTITY_DAMAGE, player);
+
+
+			}
+
+			player.startUsingItem(hand);
+		} else {
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), itemstack) > 0) {
+				return InteractionResultHolder.pass(itemstack);
+			}
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), itemstack) > 0 && player.isShiftKeyDown()) {
+				return InteractionResultHolder.success(itemstack);
+			}
+
+
+			if (usesHealthInsteadOfMana(itemstack)) {
+				if (!player.getAbilities().instabuild && Mth.ceil(player.getHealth()) < getManaCost(itemstack, player))
+					return InteractionResultHolder.fail(itemstack);
+			} else {
+				if (!player.getAbilities().instabuild && ClientManaData.get() < getManaCost(itemstack, player))
+					return InteractionResultHolder.fail(itemstack);
+			}
+			player.startUsingItem(hand);
+		}
+
+		return InteractionResultHolder.consume(itemstack);
+	}
+
+	@Override
+	public InteractionResult useOn(UseOnContext context) {
+		Level level = context.getLevel();
+		Player player = context.getPlayer();
+		ItemStack itemstack = context.getItemInHand();
+
+
+		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), itemstack) > 0) {
+			if (level.isClientSide) {
+				if (player != null && !player.getAbilities().instabuild &&
+						ClientManaData.get() < getManaCost(itemstack, player)) {
+					return InteractionResult.FAIL;
+				}
+			}
+
+
+			InteractionResult interactionresult = this.placeCampfire(new BlockPlaceContext(context));
+
+
+			if (!level.isClientSide && interactionresult.consumesAction() && player != null) {
+				player.getCooldowns().addCooldown(this, 15);
+
+
+				level.playSound(null, context.getClickedPos(),
+						RPGSounds.SPELL_CONJURATION_START.get(),
+						SoundSource.BLOCKS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F
+				);
+				player.gameEvent(GameEvent.ENTITY_INTERACT, player);
+			}
+
+			return interactionresult;
+		}
+
+		return InteractionResult.PASS;
+	}
+
+	private InteractionResult placeCampfire(BlockPlaceContext context) {
+		if (context == null) {
+			return InteractionResult.FAIL;
+		} else {
+			BlockPlaceContext blockplacecontext = this.updatePlacementContext(context);
+			if (blockplacecontext == null) {
+				return InteractionResult.FAIL;
+			} else {
+				BlockState blockstate = this.getPlacementState(blockplacecontext);
+				if (blockstate == null) {
+					return InteractionResult.FAIL;
+				} else if (!this.placeBlock(blockplacecontext, blockstate)) {
+					return InteractionResult.FAIL;
+				} else {
+					BlockPos blockpos = blockplacecontext.getClickedPos();
+					Level level = blockplacecontext.getLevel();
+					Player player = blockplacecontext.getPlayer();
+					ItemStack itemstack = blockplacecontext.getItemInHand();
+					BlockState blockstate1 = level.getBlockState(blockpos);
+
+
+					if (blockstate1.is(ModBlocks.BOUND_CAMPFIRE.get())) {
+						blockstate1 = this.updateBlockStateFromTag(blockpos, level, itemstack, blockstate1);
+
+
+						blockstate1.getBlock().setPlacedBy(level, blockpos, blockstate1, player, itemstack);
+						BlockEntity blockEntity = level.getBlockEntity(blockpos);
+						if (blockEntity instanceof BoundCampfireBlockEntity boundCampfire) {
+							if (player != null) {
+								boundCampfire.setOwner(player);
+								if (player instanceof ServerPlayer serverPlayer)
+									ModAdvancements.SPELL_CONJURATION_EMBER_TRIGGER.trigger(serverPlayer);
+							}
+						}
+					}
+
+					SoundType soundtype = blockstate1.getSoundType(level, blockpos, context.getPlayer());
+					level.playSound(player, blockpos, this.getPlaceSound(blockstate1, level, blockpos, context.getPlayer()),
+							SoundSource.BLOCKS, (soundtype.getVolume() + 1.0F) / 2.0F, soundtype.getPitch() * 0.8F);
+					level.gameEvent(GameEvent.BLOCK_PLACE, blockpos, GameEvent.Context.of(player, blockstate1));
+
+					return InteractionResult.sidedSuccess(level.isClientSide);
+				}
+			}
+		}
+	}
+
+	protected net.minecraft.sounds.SoundEvent getPlaceSound(BlockState state, Level world, BlockPos pos, Player entity) {
+		return state.getSoundType(world, pos, entity).getPlaceSound();
+	}
+
+	@Nullable
+	public BlockPlaceContext updatePlacementContext(BlockPlaceContext context) {
+		return context;
+	}
+
+	@Nullable
+	protected BlockState getPlacementState(BlockPlaceContext context) {
+		BlockState blockstate = ModBlocks.BOUND_CAMPFIRE.get().getStateForPlacement(context);
+		return blockstate != null && this.canPlace(context, blockstate) ? blockstate : null;
+	}
+
+	private BlockState updateBlockStateFromTag(BlockPos pos, Level level, ItemStack stack, BlockState state) {
+		return state;
+	}
+
+	protected boolean canPlace(BlockPlaceContext context, BlockState state) {
+		Player player = context.getPlayer();
+		CollisionContext collisioncontext = player == null ? CollisionContext.empty() : CollisionContext.of(player);
+
+		return (state.canSurvive(context.getLevel(), context.getClickedPos())) &&
+				context.getLevel().isUnobstructed(state, context.getClickedPos(), collisioncontext);
+	}
+
+	protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
+		Level level = context.getLevel();
+		BlockPos blockpos = context.getClickedPos();
+		Player player = context.getPlayer();
+
+
+		if (!level.isClientSide && player != null && !player.getAbilities().instabuild) {
+			AtomicBoolean hasEnoughMana = new AtomicBoolean(true);
+			player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+				if (mana.getMana() < getManaCost(context.getItemInHand(), player)) {
+					hasEnoughMana.set(false);
+				} else {
+					mana.reduceMana((ServerPlayer) player, getManaCost(context.getItemInHand(), player));
+				}
+			});
+
+			if (!hasEnoughMana.get()) {
+				return false;
+			}
+		}
+
+		return level.setBlock(blockpos, state, 11);
+	}
+
+	public void igniteSelf(Player player, int healthToIgnite, ItemStack item) {
+		player.getCooldowns().addCooldown(item.getItem(), 15);
+		player.swing(player.getUsedItemHand());
+		player.setSecondsOnFire(72000);
+		MobEffectInstance burnout = new MobEffectInstance(ModEffects.BURNOUT.get(), -1, healthToIgnite - 1);
+		burnout.setCurativeItems(new ArrayList<>());
+		player.addEffect(burnout);
+		if (player instanceof ServerPlayer serverPlayer)
+			ModAdvancements.SPELL_NECROMANCY_EMBER_TRIGGER.trigger(serverPlayer);
+		player.level().playSound(null,
+				player.getX(), player.getY(), player.getZ(),
+				RPGSounds.EMBER_GEM_IGNITE_ENTITY.get(),
+				SoundSource.PLAYERS, 1.0F, 1.0F
+		);
+	}
+
+	public void cast(Player player, LivingEntity target, ItemStack item) {
+		AtomicBoolean hasEnoughMana = new AtomicBoolean(true);
+		if (!player.getAbilities().instabuild) {
+			player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+				if (mana.getMana() < getManaCost(item, player)) {
+					hasEnoughMana.set(false);
+				} else {
+					mana.reduceMana((ServerPlayer) player, getManaCost(item, player));
+				}
+			});
+		}
+		player.getCooldowns().addCooldown(item.getItem(), 15);
+		player.swing(player.getUsedItemHand());
+		if (hasEnoughMana.get()) {
+			MobEffectInstance illusion = new MobEffectInstance(ModEffects.BURN_ILLUSION.get(), 1200, 0);
+			illusion.setCurativeItems(new ArrayList<>());
+			target.addEffect(illusion);
+			if (player instanceof ServerPlayer serverPlayer)
+				ModAdvancements.SPELL_ILLUSION_EMBER_TRIGGER.trigger(serverPlayer);
+			player.level().playSound(null,
+					player.getX(), player.getY(), player.getZ(),
+					RPGSounds.SPELL_ILLUSION_CAST.get(),
+					SoundSource.PLAYERS, 1.0F, 1.0F
+			);
+		}
+	}
+
+	@Override
+	public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
+		if (livingEntity instanceof Player player) {
+			UUID playerId = player.getUUID();
+
+			if (!level.isClientSide) {
+				getPlayerUseData(level).remove(playerId);
+
+				if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), stack) > 0) {
+					level.playSound(null,
+							player.getX(), player.getY(), player.getZ(),
+							RPGSounds.SPELL_DESTRUCTION_EMBER_STOP.get(),
+							SoundSource.PLAYERS, 1.0F, 1.0F
+					);
+
+
+				}
+
+				if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), stack) > 0) {
+					level.playSound(null,
+							player.getX(), player.getY(), player.getZ(),
+							RPGSounds.SPELL_ALTERATION_STOP.get(),
+							SoundSource.PLAYERS, 1.0F, 1.0F
+					);
+
+				}
+
+				if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), stack) > 0) {
+					level.playSound(null,
+							player.getX(), player.getY(), player.getZ(),
+							RPGSounds.SPELL_RESTORATION_STOP.get(),
+							SoundSource.PLAYERS, 1.0F, 1.0F
+					);
+
+
+					player.extinguishFire();
+				}
+
+				if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), stack) > 0) {
+					level.playSound(null,
+							player.getX(), player.getY(), player.getZ(),
+							RPGSounds.SPELL_ILLUSION_STOP.get(),
+							SoundSource.PLAYERS, 1.0F, 1.0F
+					);
+
+
+				}
+
+				if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), stack) > 0) {
+					level.playSound(null,
+							player.getX(), player.getY(), player.getZ(),
+							RPGSounds.SPELL_NECROMANCY_STOP.get(),
+							SoundSource.PLAYERS, 1.0F, 1.0F
+					);
+
+				}
+			} else {
+				ModMessages.sendToServer(new UpdateItemTagMessage(player.getId(), stack));
+			}
+		}
+		super.releaseUsing(stack, level, livingEntity, timeCharged);
+	}
+
+	@Override
+	public int getUseDuration(ItemStack stack) {
+		if (stack.getEnchantmentLevel(ModEnchantments.CONJURATION.get()) > 0) return 0;
+		return 72000;
+	}
+
+	@Override
+	public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
+		super.inventoryTick(stack, level, entity, i, held);
+
+
+		if (level.isClientSide) {
+			boolean using = entity instanceof LivingEntity living && living.getUseItem().equals(stack);
+			int useTime = getUseTime(stack);
+			CompoundTag tag = stack.getOrCreateTag();
+
+			if (tag.getInt("PrevUseTime") != tag.getInt("UseTime")) {
+				tag.putInt("PrevUseTime", getUseTime(stack));
+			}
+
+			if (using && useTime < 5.0F) {
+				setUseTime(stack, useTime + 1);
+			}
+			if (!using && useTime > 0.0F) {
+				setUseTime(stack, useTime - 1);
+			}
+		}
+	}
+
 	public String getFirstPredicate(ItemStack item) {
 		return Minecraft.getInstance().options.keyShift.getKey().getDisplayName().getString();
 	}
@@ -1408,5 +1340,66 @@ public class EmberScrollItem extends ScrollItem {
 	public boolean hasControls(ItemStack item) {
 		return item.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0
 				|| item.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0;
+	}
+
+	private static class PlayerUseData {
+		private final UUID playerId;
+		private final long startTime;
+		private int useTicks;
+		private int lastManaTick;
+		private final int lastProjectileTick;
+		private int lastAlterationTick;
+		private final int lastAlterationRemovalTick;
+
+		public PlayerUseData(UUID playerId, long startTime) {
+			this.playerId = playerId;
+			this.startTime = startTime;
+			this.useTicks = 0;
+			this.lastManaTick = 0;
+			this.lastProjectileTick = -3;
+			this.lastAlterationTick = -1;
+			this.lastAlterationRemovalTick = -1;
+		}
+
+		public void tick() {
+			useTicks++;
+		}
+
+		public boolean shouldConsumeMana(ItemStack item) {
+			int tick = 4;
+			if (item.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) tick = 7;
+			if (item.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) tick = 5;
+			if (item.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0 || item.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0)
+				return false;
+			if (useTicks - lastManaTick >= tick) {
+				lastManaTick = useTicks;
+				return true;
+			}
+			return false;
+		}
+
+		public boolean shouldProcessAlteration(ItemStack item) {
+			if (item.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
+				if (useTicks - lastAlterationTick >= 7) {
+					lastAlterationTick = useTicks;
+					return true;
+				}
+			}
+			return false;
+		}
+	}
+
+	private static class EmberProjectileData {
+		private final UUID ownerId;
+		private final long spawnTime;
+		private Vec3 position;
+		private final Vec3 velocity;
+
+		public EmberProjectileData(UUID ownerId, Vec3 position, Vec3 velocity, long spawnTime) {
+			this.ownerId = ownerId;
+			this.position = position;
+			this.velocity = velocity;
+			this.spawnTime = spawnTime;
+		}
 	}
 }

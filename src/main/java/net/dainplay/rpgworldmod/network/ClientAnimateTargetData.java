@@ -6,8 +6,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ClientAnimateTargetData {
-	private static LivingEntity currentTarget;
 	private static final Map<Integer, Boolean> validationCache = new HashMap<>();
+	private static LivingEntity currentTarget;
 
 	public static void set(LivingEntity target) {
 		currentTarget = target;

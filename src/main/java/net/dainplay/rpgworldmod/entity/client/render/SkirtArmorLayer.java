@@ -39,6 +39,34 @@ public class SkirtArmorLayer<T extends LivingEntity, M extends EntityModel<T>> e
 		this.skirtItemGetter = skirtItemGetter;
 	}
 
+	public static void registerOnAll(EntityRenderDispatcher renderManager, SkirtModel skirtModel) {
+		for (EntityRenderer<? extends Player> renderer : renderManager.getSkinMap().values())
+			registerOn(renderer, skirtModel);
+		for (EntityRenderer<?> renderer : renderManager.renderers.values())
+			registerOn(renderer, skirtModel);
+	}
+
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	public static void registerOn(EntityRenderer<?> entityRenderer, SkirtModel skirtModel) {
+		if (!(entityRenderer instanceof LivingEntityRenderer<?, ?> livingRenderer))
+			return;
+		if (!(livingRenderer.getModel() instanceof HumanoidModel))
+			return;
+		SkirtArmorLayer<?, ?> layer = new SkirtArmorLayer<>(livingRenderer, skirtModel);
+		livingRenderer.addLayer((SkirtArmorLayer) layer);
+	}
+
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	public static void registerOn(EntityRenderer<?> entityRenderer, SkirtModel skirtModel,
+								  Function<LivingEntity, ItemStack> skirtItemGetter) {
+		if (!(entityRenderer instanceof LivingEntityRenderer<?, ?> livingRenderer))
+			return;
+		if (!(livingRenderer.getModel() instanceof HumanoidModel))
+			return;
+		SkirtArmorLayer<?, ?> layer = new SkirtArmorLayer<>(livingRenderer, skirtModel, skirtItemGetter);
+		livingRenderer.addLayer((SkirtArmorLayer) layer);
+	}
+
 	@Override
 	public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight,
 					   LivingEntity entity, float limbSwing, float limbSwingAmount,
@@ -96,37 +124,7 @@ public class SkirtArmorLayer<T extends LivingEntity, M extends EntityModel<T>> e
 		poseStack.popPose();
 	}
 
-
 	private ItemStack getSkirtItemStack(LivingEntity entity) {
 		return entity.getItemBySlot(EquipmentSlot.LEGS);
-	}
-
-
-	public static void registerOnAll(EntityRenderDispatcher renderManager, SkirtModel skirtModel) {
-		for (EntityRenderer<? extends Player> renderer : renderManager.getSkinMap().values())
-			registerOn(renderer, skirtModel);
-		for (EntityRenderer<?> renderer : renderManager.renderers.values())
-			registerOn(renderer, skirtModel);
-	}
-
-	@SuppressWarnings({"rawtypes", "unchecked"})
-	public static void registerOn(EntityRenderer<?> entityRenderer, SkirtModel skirtModel) {
-		if (!(entityRenderer instanceof LivingEntityRenderer<?, ?> livingRenderer))
-			return;
-		if (!(livingRenderer.getModel() instanceof HumanoidModel))
-			return;
-		SkirtArmorLayer<?, ?> layer = new SkirtArmorLayer<>(livingRenderer, skirtModel);
-		livingRenderer.addLayer((SkirtArmorLayer) layer);
-	}
-
-	@SuppressWarnings({"rawtypes", "unchecked"})
-	public static void registerOn(EntityRenderer<?> entityRenderer, SkirtModel skirtModel,
-								  Function<LivingEntity, ItemStack> skirtItemGetter) {
-		if (!(entityRenderer instanceof LivingEntityRenderer<?, ?> livingRenderer))
-			return;
-		if (!(livingRenderer.getModel() instanceof HumanoidModel))
-			return;
-		SkirtArmorLayer<?, ?> layer = new SkirtArmorLayer<>(livingRenderer, skirtModel, skirtItemGetter);
-		livingRenderer.addLayer((SkirtArmorLayer) layer);
 	}
 }

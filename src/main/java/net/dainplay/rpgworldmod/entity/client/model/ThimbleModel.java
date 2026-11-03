@@ -21,17 +21,6 @@ public class ThimbleModel extends HumanoidModel<LivingEntity> {
 		super(part, renderType);
 	}
 
-
-	@Override
-	protected Iterable<ModelPart> headParts() {
-		return ImmutableList.of();
-	}
-
-	@Override
-	protected Iterable<ModelPart> bodyParts() {
-		return ImmutableList.of(rightArm);
-	}
-
 	public static ThimbleModel createThimbleModel() {
 		return new ThimbleModel(CurioRenderers.bakeLayer(CurioLayers.THIMBLE), RenderType::entityTranslucent) {
 			@Override
@@ -42,7 +31,6 @@ public class ThimbleModel extends HumanoidModel<LivingEntity> {
 			}
 		};
 	}
-
 
 	private static MeshDefinition create(CubeListBuilder clb) {
 		MeshDefinition mesh = createMesh(CubeDeformation.NONE, 0);
@@ -64,5 +52,15 @@ public class ThimbleModel extends HumanoidModel<LivingEntity> {
 		PartDefinition bb_main = partdefinition.addOrReplaceChild("bb_main", thimble.texOffs(0, 0).addBox(-5.0F, -13.0F, 1.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.25F)), PartPose.offset(0.0F, 24.0F, 0.0F));
 		MeshDefinition mesh = create(thimble);
 		return mesh;
+	}
+
+	@Override
+	protected Iterable<ModelPart> headParts() {
+		return ImmutableList.of();
+	}
+
+	@Override
+	protected Iterable<ModelPart> bodyParts() {
+		return ImmutableList.of(rightArm);
 	}
 }

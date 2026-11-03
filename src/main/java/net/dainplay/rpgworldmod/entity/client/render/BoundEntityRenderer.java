@@ -80,9 +80,9 @@ public class BoundEntityRenderer {
 
 		double d1 = Math.cos(d0) * entityOffset.z + Math.sin(d0) * entityOffset.x;
 		double d2 = Math.sin(d0) * entityOffset.z - Math.cos(d0) * entityOffset.x;
-		double d3 = Mth.lerp((double) partialTicks, entity.xo, entity.getX()) + d1;
-		double d4 = Mth.lerp((double) partialTicks, entity.yo, entity.getY()) + entityOffset.y;
-		double d5 = Mth.lerp((double) partialTicks, entity.zo, entity.getZ()) + d2;
+		double d3 = Mth.lerp(partialTicks, entity.xo, entity.getX()) + d1;
+		double d4 = Mth.lerp(partialTicks, entity.yo, entity.getY()) + entityOffset.y;
+		double d5 = Mth.lerp(partialTicks, entity.zo, entity.getZ()) + d2;
 
 
 		float f = (float) (holderPos.x() - d3);
@@ -92,9 +92,9 @@ public class BoundEntityRenderer {
 
 		poseStack.translate(d1, entityOffset.y, d2);
 		poseStack.translate(
-				Mth.lerp((double) partialTicks, entity.xo, entity.getX()) - cameraPos.x(),
-				Mth.lerp((double) partialTicks, entity.yo, entity.getY()) - cameraPos.y(),
-				Mth.lerp((double) partialTicks, entity.zo, entity.getZ()) - cameraPos.z()
+				Mth.lerp(partialTicks, entity.xo, entity.getX()) - cameraPos.x(),
+				Mth.lerp(partialTicks, entity.yo, entity.getY()) - cameraPos.y(),
+				Mth.lerp(partialTicks, entity.zo, entity.getZ()) - cameraPos.z()
 		);
 
 

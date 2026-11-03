@@ -1,4 +1,3 @@
-
 package net.dainplay.rpgworldmod.item.custom;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -31,30 +30,28 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 public class StaffItem extends Item implements RPGtooltip, Vanishable {
-	public enum GemType {
-		EMBER_GEM("ember_gem"),
-		HEART_OF_THE_SEA("heart_of_the_sea"),
-		ENDER_EYE("ender_eye"),
-		NETHER_STAR("nether_star");
+	public StaffItem(Properties properties) {
+		super(properties);
+	}
 
-		private final String name;
-
-		GemType(String name) {
-			this.name = name;
-		}
-
-		public String getName() {
-			return name;
-		}
-
-		public static GemType fromName(String name) {
-			for (GemType type : values()) {
-				if (type.name.equals(name)) {
-					return type;
-				}
+	public static GemType getGemType(ItemStack stack) {
+		if (stack.hasTag()) {
+			CompoundTag tag = stack.getTag();
+			if (tag.contains("Gem")) {
+				return GemType.fromName(tag.getString("Gem"));
 			}
-			return EMBER_GEM;
 		}
+		return GemType.EMBER_GEM;
+	}
+
+	public static void setGemType(ItemStack stack, GemType gemType) {
+		CompoundTag tag = stack.getOrCreateTag();
+		tag.putString("Gem", gemType.getName());
+	}
+
+	public static ItemStack createForGemType(ItemStack itemStack, GemType gemType) {
+		setGemType(itemStack, gemType);
+		return itemStack;
 	}
 
 	@Override
@@ -106,35 +103,11 @@ public class StaffItem extends Item implements RPGtooltip, Vanishable {
 		});
 	}
 
-	public StaffItem(Properties properties) {
-		super(properties);
-	}
-
-	public static GemType getGemType(ItemStack stack) {
-		if (stack.hasTag()) {
-			CompoundTag tag = stack.getTag();
-			if (tag.contains("Gem")) {
-				return GemType.fromName(tag.getString("Gem"));
-			}
-		}
-		return GemType.EMBER_GEM;
-	}
-
-	public static void setGemType(ItemStack stack, GemType gemType) {
-		CompoundTag tag = stack.getOrCreateTag();
-		tag.putString("Gem", gemType.getName());
-	}
-
 	@Override
 	public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
 		DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
 				ClientRPGtooltipHandler.appendHoverText(pStack, pLevel, pTooltip, pFlag, this)
 		);
-	}
-
-	public static ItemStack createForGemType(ItemStack itemStack, GemType gemType) {
-		setGemType(itemStack, gemType);
-		return itemStack;
 	}
 
 	@Override
@@ -158,7 +131,7 @@ public class StaffItem extends Item implements RPGtooltip, Vanishable {
 	}
 
 	public MutableComponent getDisplayCooldown(ItemStack item) {
-		return Component.translatable(((Item) this).getDescriptionId(item) + ".cooldown");
+		return Component.translatable(this.getDescriptionId(item) + ".cooldown");
 	}
 
 	public boolean hasCooldown(ItemStack item) {
@@ -281,7 +254,6 @@ public class StaffItem extends Item implements RPGtooltip, Vanishable {
 		} else return !(player.getCooldowns().getCooldownPercent(item.getItem(), 0.0F) > 0.0F);
 	}
 
-
 	@Override
 	public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
 		super.inventoryTick(stack, level, entity, slotId, isSelected);
@@ -299,6 +271,33 @@ public class StaffItem extends Item implements RPGtooltip, Vanishable {
 					}
 				}
 			}
+		}
+	}
+
+
+	public enum GemType {
+		EMBER_GEM("ember_gem"),
+		HEART_OF_THE_SEA("heart_of_the_sea"),
+		ENDER_EYE("ender_eye"),
+		NETHER_STAR("nether_star");
+
+		private final String name;
+
+		GemType(String name) {
+			this.name = name;
+		}
+
+		public static GemType fromName(String name) {
+			for (GemType type : values()) {
+				if (type.name.equals(name)) {
+					return type;
+				}
+			}
+			return EMBER_GEM;
+		}
+
+		public String getName() {
+			return name;
 		}
 	}
 

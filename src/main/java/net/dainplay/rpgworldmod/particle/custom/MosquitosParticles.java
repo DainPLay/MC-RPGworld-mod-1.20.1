@@ -57,10 +57,10 @@ public class MosquitosParticles extends TextureSheetParticle {
 				mosquitosparticle.setColor(100F / 255F, 140F / 255F, 140F / 255F);
 			}
 
-			mosquitosparticle.yd *= (double) 0.2F;
+			mosquitosparticle.yd *= 0.2F;
 			if (pXSpeed == 0.0D && pZSpeed == 0.0D) {
-				mosquitosparticle.xd *= (double) 0.1F;
-				mosquitosparticle.zd *= (double) 0.1F;
+				mosquitosparticle.xd *= 0.1F;
+				mosquitosparticle.zd *= 0.1F;
 			}
 
 			mosquitosparticle.setLifetime((int) (8.0D / (pLevel.random.nextDouble() * 0.8D + 0.2D)));

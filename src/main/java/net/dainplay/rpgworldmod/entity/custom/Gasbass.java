@@ -23,6 +23,33 @@ public class Gasbass extends AbstractSchoolingFish {
 		super(pEntityType, pLevel);
 	}
 
+	private static void emitSmokeParticles(LivingEntity entity) {
+		double x = entity.getX();
+		double y = entity.getY() + entity.getEyeHeight() / 2.0;
+		double z = entity.getZ();
+
+
+		for (int i = 0; i < 10; i++) {
+			double offsetX = (entity.getRandom().nextDouble() - 0.5) * 0.8;
+			double offsetY = (entity.getRandom().nextDouble() - 0.5) * 0.4;
+			double offsetZ = (entity.getRandom().nextDouble() - 0.5) * 0.8;
+
+			entity.level().addParticle(
+					ParticleTypes.SMOKE,
+					x + offsetX,
+					y + offsetY,
+					z + offsetZ,
+					0.0, 0.02, 0.0
+			);
+		}
+	}
+
+	public static boolean checkGasbassSpawnRules(EntityType<Gasbass> gasbass, LevelAccessor level, MobSpawnType type, BlockPos pPos, RandomSource random) {
+		int i = level.getSeaLevel();
+		int j = i - 13;
+		return pPos.getY() >= j && pPos.getY() <= i && level.getFluidState(pPos.below()).is(FluidTags.WATER) && level.getBlockState(pPos.above()).is(Blocks.WATER) && (level.getLevelData().isRaining() || level.getLevelData().isThundering());
+	}
+
 	public ItemStack getBucketItemStack() {
 		return new ItemStack(ModItems.GASBASS_BUCKET.get());
 	}
@@ -58,27 +85,6 @@ public class Gasbass extends AbstractSchoolingFish {
 
 	}
 
-	private static void emitSmokeParticles(LivingEntity entity) {
-		double x = entity.getX();
-		double y = entity.getY() + entity.getEyeHeight() / 2.0;
-		double z = entity.getZ();
-
-
-		for (int i = 0; i < 10; i++) {
-			double offsetX = (entity.getRandom().nextDouble() - 0.5) * 0.8;
-			double offsetY = (entity.getRandom().nextDouble() - 0.5) * 0.4;
-			double offsetZ = (entity.getRandom().nextDouble() - 0.5) * 0.8;
-
-			entity.level().addParticle(
-					ParticleTypes.SMOKE,
-					x + offsetX,
-					y + offsetY,
-					z + offsetZ,
-					0.0, 0.02, 0.0
-			);
-		}
-	}
-
 	@Override
 	public void tick() {
 		super.tick();
@@ -86,12 +92,6 @@ public class Gasbass extends AbstractSchoolingFish {
 			emitSmokeParticles(this);
 		}
 
-	}
-
-	public static boolean checkGasbassSpawnRules(EntityType<Gasbass> gasbass, LevelAccessor level, MobSpawnType type, BlockPos pPos, RandomSource random) {
-		int i = level.getSeaLevel();
-		int j = i - 13;
-		return pPos.getY() >= j && pPos.getY() <= i && level.getFluidState(pPos.below()).is(FluidTags.WATER) && level.getBlockState(pPos.above()).is(Blocks.WATER) && (level.getLevelData().isRaining() || level.getLevelData().isThundering());
 	}
 
 }

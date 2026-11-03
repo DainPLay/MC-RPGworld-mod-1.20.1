@@ -16,13 +16,12 @@ import net.minecraft.client.resources.model.ModelBakery;
 public class BreakingEntFaceRenderer implements BlockEntityRenderer<EntFaceBlockEntity> {
 	static Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
 
-	public static void setCamera(Camera value) {
-		camera = value;
-	}
-
 	public BreakingEntFaceRenderer(BlockEntityRendererProvider.Context pContext) {
 	}
 
+	public static void setCamera(Camera value) {
+		camera = value;
+	}
 
 	@Override
 	public void render(EntFaceBlockEntity pBlockEntity, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight, int pPackedOverlay) {

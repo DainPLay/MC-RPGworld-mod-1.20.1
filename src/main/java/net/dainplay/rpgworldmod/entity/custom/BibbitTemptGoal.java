@@ -14,19 +14,19 @@ import java.util.EnumSet;
 
 public class BibbitTemptGoal extends Goal {
 	private static final TargetingConditions TEMP_TARGETING = TargetingConditions.forNonCombat().range(10.0D).ignoreLineOfSight();
-	private final TargetingConditions targetingConditions;
 	protected final PathfinderMob mob;
+	private final TargetingConditions targetingConditions;
 	private final double speedModifier;
+	private final boolean canScare;
+	@Nullable
+	protected LivingEntity player;
 	private double px;
 	private double py;
 	private double pz;
 	private double pRotX;
 	private double pRotY;
-	@Nullable
-	protected LivingEntity player;
 	private int calmDown;
 	private boolean isRunning;
-	private final boolean canScare;
 
 	public BibbitTemptGoal(PathfinderMob pMob, double pSpeedModifier, boolean pCanScare) {
 		this.mob = pMob;
@@ -67,8 +67,8 @@ public class BibbitTemptGoal extends Goal {
 				this.pz = this.player.getZ();
 			}
 
-			this.pRotX = (double) this.player.getXRot();
-			this.pRotY = (double) this.player.getYRot();
+			this.pRotX = this.player.getXRot();
+			this.pRotY = this.player.getYRot();
 		}
 
 		return this.canUse();

@@ -58,14 +58,14 @@ public class FriendlyVex extends Vex {
 		this.entityData.define(DATA_OWNER_TIMER, 0);
 	}
 
-	public void setOwnerUUID(@Nullable UUID uuid) {
-		this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(uuid));
-		resetOwnerTimer();
-	}
-
 	@Nullable
 	public UUID getOwnerUUID() {
 		return this.entityData.get(DATA_OWNERUUID_ID).orElse(null);
+	}
+
+	public void setOwnerUUID(@Nullable UUID uuid) {
+		this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(uuid));
+		resetOwnerTimer();
 	}
 
 	@Nullable
@@ -134,11 +134,7 @@ public class FriendlyVex extends Vex {
 
 	private void checkOwnerTimer() {
 		LivingEntity owner = getLivingOwner();
-		boolean shouldTickTimer = false;
-
-		if (isFollowingOwner()) {
-			shouldTickTimer = true;
-		}
+		boolean shouldTickTimer = isFollowingOwner();
 
 		if (owner != null && !this.level().dimension().equals(owner.level().dimension())) {
 			shouldTickTimer = true;
@@ -290,6 +286,14 @@ public class FriendlyVex extends Vex {
 		this.targetSelector.addGoal(3, new AttackOwnerEnemiesGoal(this));
 	}
 
+	@Override
+	@javax.annotation.Nullable
+	public ItemStack getPickResult() {
+		ItemStack scroll = ModItems.PILLAGER_SCROLL.get().getDefaultInstance();
+		scroll.enchant(ModEnchantments.CONJURATION.get(), 1);
+		return scroll;
+	}
+
 	private static class OwnerHurtTargetGoal extends TargetGoal {
 		private final FriendlyVex vex;
 		private LivingEntity ownerLastHurt;
@@ -347,14 +351,6 @@ public class FriendlyVex extends Vex {
 			if (owner != null) timestamp = owner.getLastHurtByMobTimestamp();
 			super.start();
 		}
-	}
-
-	@Override
-	@javax.annotation.Nullable
-	public ItemStack getPickResult() {
-		ItemStack scroll = ModItems.PILLAGER_SCROLL.get().getDefaultInstance();
-		scroll.enchant(ModEnchantments.CONJURATION.get(), 1);
-		return scroll;
 	}
 
 	private static class AttackOwnerEnemiesGoal extends TargetGoal {

@@ -19,12 +19,6 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public class AddEnchantedScrollModifier extends LootModifier {
-	private final Item item;
-	private final int minCount;
-	private final int maxCount;
-	private final float enchantChance;
-	private final List<ResourceLocation> enchantments;
-
 	public static final Supplier<Codec<AddEnchantedScrollModifier>> CODEC = Suppliers.memoize(() ->
 			RecordCodecBuilder.create(inst -> codecStart(inst)
 					.and(ForgeRegistries.ITEMS.getCodec().fieldOf("item").forGetter(m -> m.item))
@@ -34,6 +28,11 @@ public class AddEnchantedScrollModifier extends LootModifier {
 					.and(ResourceLocation.CODEC.listOf().fieldOf("enchantments").forGetter(m -> m.enchantments))
 					.apply(inst, AddEnchantedScrollModifier::new)
 			));
+	private final Item item;
+	private final int minCount;
+	private final int maxCount;
+	private final float enchantChance;
+	private final List<ResourceLocation> enchantments;
 
 	public AddEnchantedScrollModifier(LootItemCondition[] conditions,
 									  Item item,

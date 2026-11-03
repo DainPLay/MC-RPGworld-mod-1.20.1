@@ -14,6 +14,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
 	LIVING_WOOD("living_wood", 15, new int[]{2, 5, 4, 1}, 25,
 			RPGSounds.ARMOR_EQUIP_LIVING_WOOD.get(), 0F, 0F, () -> Ingredient.of(ModTags.Items.LIVING_WOOD_LOGS));
 
+	private static final int[] BASE_DURABILITY = new int[]{11, 16, 16, 13};
 	private final String name;
 	private final int durabilityMultiplier;
 	private final int[] protectionAmounts;
@@ -22,8 +23,6 @@ public enum ModArmorMaterials implements ArmorMaterial {
 	private final float toughness;
 	private final float knockbackResistance;
 	private final Supplier<Ingredient> repairIngredient;
-
-	private static final int[] BASE_DURABILITY = new int[]{11, 16, 16, 13};
 
 	ModArmorMaterials(String name, int durabilityMultiplier, int[] protectionAmounts, int enhantmentValue, SoundEvent equipSound, float toughness, float knockbackResistance, Supplier<Ingredient> repairIngredient) {
 		this.name = name;

@@ -20,15 +20,20 @@ import static java.lang.Math.max;
 
 public class HealthOverlayEventHandler implements IGuiOverlay {
 	public static final ResourceLocation ICONS = new ResourceLocation(RPGworldMod.MOD_ID, "textures/gui/icons.png");
-
+	private final static int UNKNOWN_VALUE = -1;
+	private static final Minecraft mc = Minecraft.getInstance();
 	static int renderHeartY = 0;
 	static int regen = -1;
 	static int[] randomOffsets = new int[1024];
-
-
-	private static long lastHighlightTime = 0;
+	private static final long lastHighlightTime = 0;
 	private static float highlightAlpha = 1.0f;
-	private static boolean highlightIncreasing = false;
+	private static final boolean highlightIncreasing = false;
+	private static int previousMossValue = UNKNOWN_VALUE;
+	private static int previousMosquitoValue = UNKNOWN_VALUE;
+	private static final int previousBurnoutValue = UNKNOWN_VALUE;
+	private static HeartIcon[] heartIcons = new HeartIcon[0];
+	private static HeartIcon[] mosquitoIcons = new HeartIcon[0];
+	private static final HeartIcon[] burnoutIcons = new HeartIcon[0];
 
 	public static void drawMossHeart(GuiGraphics stack, int x, int y, int textureX, int textureY, int width, int height) {
 		stack.blit(ICONS, x, y, textureX, textureY, width, height);
@@ -52,67 +57,6 @@ public class HealthOverlayEventHandler implements IGuiOverlay {
 
 	public static void setRandomOffset(int index, int value) {
 		randomOffsets[index] = value;
-	}
-
-	private final static int UNKNOWN_VALUE = -1;
-	private static int previousMossValue = UNKNOWN_VALUE;
-	private static int previousMosquitoValue = UNKNOWN_VALUE;
-	private static int previousBurnoutValue = UNKNOWN_VALUE;
-
-	private static final Minecraft mc = Minecraft.getInstance();
-	private static HeartIcon[] heartIcons = new HeartIcon[0];
-	private static HeartIcon[] mosquitoIcons = new HeartIcon[0];
-	private static HeartIcon[] burnoutIcons = new HeartIcon[0];
-
-	public void render(ForgeGui gui, GuiGraphics guiGraphics, float partialTick, int screenWidth, int screenHeight) {
-		if (!mc.options.hideGui && gui.shouldDrawSurvivalElements()) {
-			gui.setupOverlayRenderState(true, false);
-
-
-			boolean hasMossiosis = mc.player != null && mc.player.hasEffect(ModEffects.MOSSIOSIS.get());
-			boolean hasMosquitoing = mc.player != null && mc.player.hasEffect(ModEffects.MOSQUITOING.get());
-			boolean hasBurnout = mc.player != null && mc.player.hasEffect(ModEffects.BURNOUT.get());
-
-			boolean hasHealthCostItem = false;
-			int healthCost = 0;
-			if (mc.player != null) {
-				ItemStack mainHandItem = mc.player.getMainHandItem();
-				ItemStack offHandItem = mc.player.getOffhandItem();
-				if (mainHandItem.getItem() instanceof ManaCostItem manaCostItem) {
-					if (mainHandItem.getItem() instanceof OrbitingItem orbitingItem) {
-						hasHealthCostItem = orbitingItem.shouldOrbit(mainHandItem, mc.player) && manaCostItem.usesHealthInsteadOfMana(mainHandItem);
-						healthCost = manaCostItem.getManaCost(mainHandItem, mc.player);
-					} else {
-						hasHealthCostItem = manaCostItem.usesHealthInsteadOfMana(mainHandItem);
-						healthCost = manaCostItem.getManaCost(mainHandItem, mc.player);
-					}
-				} else if (offHandItem.getItem() instanceof ManaCostItem manaCostItem) {
-					if (offHandItem.getItem() instanceof OrbitingItem orbitingItem) {
-						hasHealthCostItem = orbitingItem.shouldOrbit(offHandItem, mc.player) && manaCostItem.usesHealthInsteadOfMana(offHandItem);
-						healthCost = manaCostItem.getManaCost(offHandItem, mc.player);
-					} else {
-						hasHealthCostItem = manaCostItem.usesHealthInsteadOfMana(offHandItem);
-						healthCost = manaCostItem.getManaCost(offHandItem, mc.player);
-					}
-				}
-			}
-
-
-			if (hasMossiosis) {
-				renderMossBar(gui, guiGraphics, screenWidth, screenHeight);
-			}
-			if (hasMosquitoing) {
-				renderMosquitoBar(gui, guiGraphics, screenWidth, screenHeight);
-			}
-			if (hasBurnout) {
-				renderBurnoutBar(gui, guiGraphics, screenWidth, screenHeight);
-			}
-
-
-			if (hasHealthCostItem) {
-				renderHealthCostHearts(gui, guiGraphics, screenWidth, screenHeight, healthCost);
-			}
-		}
 	}
 
 	private static int calculateMossValue() {
@@ -400,7 +344,6 @@ public class HealthOverlayEventHandler implements IGuiOverlay {
 		color4f(1, 1, 1, 1);
 	}
 
-
 	private static void updateHealthCostHighlight() {
 		if (mc.player == null) return;
 
@@ -570,5 +513,56 @@ public class HealthOverlayEventHandler implements IGuiOverlay {
 
 	private static void color4f(float r, float g, float b, float a) {
 		RenderSystem.setShaderColor(r, g, b, a);
+	}
+
+	public void render(ForgeGui gui, GuiGraphics guiGraphics, float partialTick, int screenWidth, int screenHeight) {
+		if (!mc.options.hideGui && gui.shouldDrawSurvivalElements()) {
+			gui.setupOverlayRenderState(true, false);
+
+
+			boolean hasMossiosis = mc.player != null && mc.player.hasEffect(ModEffects.MOSSIOSIS.get());
+			boolean hasMosquitoing = mc.player != null && mc.player.hasEffect(ModEffects.MOSQUITOING.get());
+			boolean hasBurnout = mc.player != null && mc.player.hasEffect(ModEffects.BURNOUT.get());
+
+			boolean hasHealthCostItem = false;
+			int healthCost = 0;
+			if (mc.player != null) {
+				ItemStack mainHandItem = mc.player.getMainHandItem();
+				ItemStack offHandItem = mc.player.getOffhandItem();
+				if (mainHandItem.getItem() instanceof ManaCostItem manaCostItem) {
+					if (mainHandItem.getItem() instanceof OrbitingItem orbitingItem) {
+						hasHealthCostItem = orbitingItem.shouldOrbit(mainHandItem, mc.player) && manaCostItem.usesHealthInsteadOfMana(mainHandItem);
+						healthCost = manaCostItem.getManaCost(mainHandItem, mc.player);
+					} else {
+						hasHealthCostItem = manaCostItem.usesHealthInsteadOfMana(mainHandItem);
+						healthCost = manaCostItem.getManaCost(mainHandItem, mc.player);
+					}
+				} else if (offHandItem.getItem() instanceof ManaCostItem manaCostItem) {
+					if (offHandItem.getItem() instanceof OrbitingItem orbitingItem) {
+						hasHealthCostItem = orbitingItem.shouldOrbit(offHandItem, mc.player) && manaCostItem.usesHealthInsteadOfMana(offHandItem);
+						healthCost = manaCostItem.getManaCost(offHandItem, mc.player);
+					} else {
+						hasHealthCostItem = manaCostItem.usesHealthInsteadOfMana(offHandItem);
+						healthCost = manaCostItem.getManaCost(offHandItem, mc.player);
+					}
+				}
+			}
+
+
+			if (hasMossiosis) {
+				renderMossBar(gui, guiGraphics, screenWidth, screenHeight);
+			}
+			if (hasMosquitoing) {
+				renderMosquitoBar(gui, guiGraphics, screenWidth, screenHeight);
+			}
+			if (hasBurnout) {
+				renderBurnoutBar(gui, guiGraphics, screenWidth, screenHeight);
+			}
+
+
+			if (hasHealthCostItem) {
+				renderHealthCostHearts(gui, guiGraphics, screenWidth, screenHeight, healthCost);
+			}
+		}
 	}
 }

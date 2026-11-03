@@ -40,9 +40,11 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = RPGworldMod.MOD_ID, value = Dist.CLIENT)
 public class ClientHandler {
+	private static final int PACKET_INTERVAL = 2;
+	private static final ResourceLocation INVERT_SHADER = new ResourceLocation("shaders/post/invert.json");
 	private static BlockPos lastAttackedBlock = null;
 	private static int attackTicks = 0;
-	private static final int PACKET_INTERVAL = 2;
+	private static boolean isInvertLoadedByUs = false;
 
 	@SubscribeEvent
 	public static void onClientTick(TickEvent.ClientTickEvent event) {
@@ -215,9 +217,6 @@ public class ClientHandler {
 			event.setCanceled(true);
 		}
 	}
-
-	private static boolean isInvertLoadedByUs = false;
-	private static final ResourceLocation INVERT_SHADER = new ResourceLocation("shaders/post/invert.json");
 
 	@SubscribeEvent
 	public static void onCameraSetup(ViewportEvent.ComputeCameraAngles event) {

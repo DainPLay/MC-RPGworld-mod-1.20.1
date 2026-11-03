@@ -11,18 +11,18 @@ public class EmptyScrollItem extends Item {
 		super(pProperties);
 	}
 
+	public static ItemStack createForEnchantment(EnchantmentInstance pInstance) {
+		ItemStack itemstack = new ItemStack(ModItems.EMPTY_SCROLL.get());
+		itemstack.enchant(pInstance.enchantment, pInstance.level);
+		return itemstack;
+	}
+
 	public boolean isEnchantable(ItemStack pStack) {
 		return pStack.getCount() == 1;
 	}
 
 	public int getEnchantmentValue() {
 		return 1;
-	}
-
-	public static ItemStack createForEnchantment(EnchantmentInstance pInstance) {
-		ItemStack itemstack = new ItemStack(ModItems.EMPTY_SCROLL.get());
-		itemstack.enchant(pInstance.enchantment, pInstance.level);
-		return itemstack;
 	}
 
 	@Override

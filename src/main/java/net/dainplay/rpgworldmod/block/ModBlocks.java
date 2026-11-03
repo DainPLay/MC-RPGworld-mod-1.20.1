@@ -201,7 +201,7 @@ public class ModBlocks {
 			() -> new FlowerPotBlock(ModBlocks.SHIVERALIS.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
 	public static final RegistryObject<Block> RPGIROLLE = registerBlockWithoutBlockItem("rpgirolle",
 			() -> new BushBlock(BlockBehaviour.Properties.copy(Blocks.DANDELION).mapColor(MapColor.GOLD).noCollission().instabreak().sound(SoundType.FUNGUS)) {
-				protected static final VoxelShape SHAPE = Block.box(3.0D, 0.0D, 3.0D, 13.0D, 8.0D, 13.0D);
+				private static final VoxelShape SHAPE = Block.box(3.0D, 0.0D, 3.0D, 13.0D, 8.0D, 13.0D);
 
 				@Override
 				public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
@@ -209,9 +209,11 @@ public class ModBlocks {
 					return SHAPE.move(vec3.x, vec3.y, vec3.z);
 				}
 			});
+	public static final RegistryObject<Block> POTTED_RPGIROLLE = registerBlockWithoutBlockItem("potted_rpgirolle",
+			() -> new FlowerPotBlock(ModBlocks.RPGIROLLE.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
 	public static final RegistryObject<Block> WILD_FAIRAPIER = registerBlock("wild_fairapier",
 			() -> new FlowerBlock(MobEffects.DAMAGE_BOOST, 8, BlockBehaviour.Properties.copy(Blocks.DANDELION).noOcclusion()) {
-				protected static final VoxelShape SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 10.0D, 15.0D);
+				private static final VoxelShape SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 10.0D, 15.0D);
 
 				@Override
 				public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
@@ -219,11 +221,13 @@ public class ModBlocks {
 					return SHAPE.move(vec3.x, vec3.y, vec3.z);
 				}
 			});
+	public static final RegistryObject<Block> POTTED_WILD_FAIRAPIER = registerBlockWithoutBlockItem("potted_wild_fairapier",
+			() -> new FlowerPotBlock(ModBlocks.WILD_FAIRAPIER.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
 	public static final RegistryObject<Block> COILCARROTS = registerBlockWithoutBlockItem("coilcarrots",
 			() -> new CoilcarrotBlock(BlockBehaviour.Properties.copy(Blocks.CARROTS).noOcclusion()));
 	public static final RegistryObject<Block> MIMOSSA = registerBlock("mimossa",
 			() -> new FlowerBlock(ModEffects.MOSSIOSIS, 16, BlockBehaviour.Properties.copy(Blocks.DANDELION).noOcclusion()) {
-				protected static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 15.0D, 14.0D);
+				private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 15.0D, 14.0D);
 
 				@Override
 				public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
@@ -231,30 +235,29 @@ public class ModBlocks {
 					return SHAPE.move(vec3.x, vec3.y, vec3.z);
 				}
 			});
-	public static final RegistryObject<Block> STAREBLOSSOM = registerBlock("stareblossom",
-			() -> new StareblossomBlock(ModEffects.PARANOIA, 16, BlockBehaviour.Properties.copy(Blocks.DANDELION).noOcclusion().offsetType(BlockBehaviour.OffsetType.NONE)));
-	public static final RegistryObject<Block> TYPHON = registerBlock("typhon",
-			() -> new TyphonBlock(MobEffects.DARKNESS, 5, BlockBehaviour.Properties.copy(Blocks.DANDELION).noOcclusion()) {
-				protected static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 14.0D, 12.0D);
-
-				@Override
-				public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-					Vec3 vec3 = pState.getOffset(pLevel, pPos);
-					return SHAPE.move(vec3.x, vec3.y, vec3.z);
-				}
-			});
-
-	public static final RegistryObject<Block> PARALILY = registerBlockWithoutBlockItem("paralily",
-			() -> new ParalilyBlock(ModEffects.PARALYSIS, 12, BlockBehaviour.Properties.copy(Blocks.LILY_PAD).instabreak().sound(SoundType.LILY_PAD).mapColor(MapColor.COLOR_ORANGE).noOcclusion()));
 	public static final RegistryObject<Block> POTTED_MIMOSSA = registerBlockWithoutBlockItem("potted_mimossa",
 			() -> new FlowerPotBlock(ModBlocks.MIMOSSA.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
+	public static final RegistryObject<Block> STAREBLOSSOM = registerBlock("stareblossom",
+			() -> new StareblossomBlock(ModEffects.PARANOIA, 16, BlockBehaviour.Properties.copy(Blocks.DANDELION).noOcclusion().offsetType(BlockBehaviour.OffsetType.NONE)));
 	public static final RegistryObject<Block> POTTED_STAREBLOSSOM = registerBlockWithoutBlockItem("potted_stareblossom",
 			() -> new StareblossomPotBlock(ModBlocks.STAREBLOSSOM.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
+	public static final RegistryObject<Block> TYPHON = registerBlock("typhon",
+			() -> new TyphonBlock(MobEffects.DARKNESS, 5, BlockBehaviour.Properties.copy(Blocks.DANDELION).noOcclusion()) {
+				private static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 14.0D, 12.0D);
+
+				@Override
+				public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
+					Vec3 vec3 = pState.getOffset(pLevel, pPos);
+					return SHAPE.move(vec3.x, vec3.y, vec3.z);
+				}
+			});
 	public static final RegistryObject<Block> POTTED_TYPHON = registerBlockWithoutBlockItem("potted_typhon",
 			() -> new FlowerPotBlock(ModBlocks.TYPHON.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
+	public static final RegistryObject<Block> PARALILY = registerBlockWithoutBlockItem("paralily",
+			() -> new ParalilyBlock(ModEffects.PARALYSIS, 12, BlockBehaviour.Properties.copy(Blocks.LILY_PAD).instabreak().sound(SoundType.LILY_PAD).mapColor(MapColor.COLOR_ORANGE).noOcclusion()));
 	public static final RegistryObject<Block> MOSSHROOM = registerBlock("mosshroom",
 			() -> new BushBlock(BlockBehaviour.Properties.copy(Blocks.DANDELION).mapColor(MapColor.COLOR_GREEN).noCollission().instabreak().sound(SoundType.MOSS)) {
-				protected static final VoxelShape SHAPE = Block.box(3.0D, 0.0D, 3.0D, 13.0D, 11.0D, 13.0D);
+				private static final VoxelShape SHAPE = Block.box(3.0D, 0.0D, 3.0D, 13.0D, 11.0D, 13.0D);
 
 				@Override
 				public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
@@ -266,7 +269,7 @@ public class ModBlocks {
 			() -> new FlowerPotBlock(ModBlocks.MOSSHROOM.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
 	public static final RegistryObject<Block> CHEESE_CAP = registerBlockWithoutBlockItem("cheese_cap",
 			() -> new BushBlock(BlockBehaviour.Properties.copy(Blocks.DANDELION).mapColor(MapColor.COLOR_ORANGE).noCollission().instabreak().sound(SoundType.FUNGUS)) {
-				protected static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 13.0D, 12.0D);
+				private static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 13.0D, 12.0D);
 
 				@Override
 				public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
@@ -280,13 +283,9 @@ public class ModBlocks {
 			() -> new FairapierPlantBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT).noOcclusion()));
 	public static final RegistryObject<Block> FAIRAPIER_WILTED_PLANT = registerBlockWithoutBlockItem("fairapier_wilted_plant",
 			() -> new FairapierWiltedPlantBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT).noOcclusion()));
-	public static final RegistryObject<Block> POTTED_RPGIROLLE = registerBlockWithoutBlockItem("potted_rpgirolle",
-			() -> new FlowerPotBlock(ModBlocks.RPGIROLLE.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
-	public static final RegistryObject<Block> POTTED_WILD_FAIRAPIER = registerBlockWithoutBlockItem("potted_wild_fairapier",
-			() -> new FlowerPotBlock(ModBlocks.WILD_FAIRAPIER.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
 	public static final RegistryObject<Block> PROJECTRUFFLE = registerBlock("projectruffle",
 			() -> new BushBlock(BlockBehaviour.Properties.copy(Blocks.DANDELION).mapColor(MapColor.COLOR_BLACK).noOcclusion()) {
-				protected static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 13.0D, 14.0D);
+				private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 13.0D, 14.0D);
 
 				@Override
 				public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
@@ -294,9 +293,11 @@ public class ModBlocks {
 					return SHAPE.move(vec3.x, vec3.y, vec3.z);
 				}
 			});
+	public static final RegistryObject<Block> POTTED_PROJECTRUFFLE = registerBlockWithoutBlockItem("potted_projectruffle",
+			() -> new FlowerPotBlock(ModBlocks.PROJECTRUFFLE.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
 	public static final RegistryObject<Block> SILICINA = registerBlock("silicina",
 			() -> new FlowerBlock(MobEffects.INVISIBILITY, 9, BlockBehaviour.Properties.copy(Blocks.DANDELION).mapColor(MapColor.NONE).noOcclusion()) {
-				protected static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 13.0D, 14.0D);
+				private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 13.0D, 14.0D);
 
 				@Override
 				public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
@@ -304,6 +305,8 @@ public class ModBlocks {
 					return SHAPE.move(vec3.x, vec3.y, vec3.z);
 				}
 			});
+	public static final RegistryObject<Block> POTTED_SILICINA = registerBlockWithoutBlockItem("potted_silicina",
+			() -> new FlowerPotBlock(ModBlocks.SILICINA.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
 	public static final RegistryObject<Block> RAZORLEAF_BUD = registerBlock("razorleaf_bud",
 			() -> new RazorleafBudBlock(MobEffects.FIRE_RESISTANCE, 9, BlockBehaviour.Properties.of().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY).mapColor(MapColor.CRIMSON_NYLIUM).noOcclusion()));
 	public static final RegistryObject<Block> YOUNG_RAZORLEAF = registerBlock("young_razorleaf",
@@ -311,33 +314,38 @@ public class ModBlocks {
 	public static final RegistryObject<Block> TRIPLOVER = registerBlock("triplover", () -> new PinkPetalsBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY)));
 	public static final RegistryObject<Block> HOLTS_REFLECTION = registerBlock("holts_reflection",
 			() -> new HoltsReflectionBlock(ModEffects.MIRRORING, 6, BlockBehaviour.Properties.copy(Blocks.DANDELION).noOcclusion()));
-
-	private static ToIntFunction<BlockState> glowingBlockEmission(int pLightValue) {
-		return (p_50763_) -> p_50763_.getValue(GLOWING) ? pLightValue : 0;
-	}
-
+	public static final RegistryObject<Block> POTTED_HOLTS_REFLECTION = registerBlockWithoutBlockItem("potted_holts_reflection",
+			() -> new FlowerPotBlock(ModBlocks.HOLTS_REFLECTION.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
 	public static final RegistryObject<Block> GLOSSOM = registerBlock("glossom",
 			() -> new GlossomBlock(MobEffects.GLOWING, 8, BlockBehaviour.Properties.copy(Blocks.DANDELION).lightLevel(glowingBlockEmission(5)).emissiveRendering((blockstate, p_187413_, p_187414_) -> {
 				return blockstate.getValue(GLOWING);
 			}).noOcclusion()));
-	public static final RegistryObject<Block> POTTED_SILICINA = registerBlockWithoutBlockItem("potted_silicina",
-			() -> new FlowerPotBlock(ModBlocks.SILICINA.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
 	public static final RegistryObject<Block> POTTED_GLOSSOM = registerBlockWithoutBlockItem("potted_glossom",
 			() -> new FlowerPotBlock(ModBlocks.GLOSSOM.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
-	public static final RegistryObject<Block> POTTED_HOLTS_REFLECTION = registerBlockWithoutBlockItem("potted_holts_reflection",
-			() -> new FlowerPotBlock(ModBlocks.HOLTS_REFLECTION.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
 	public static final RegistryObject<Block> WIDOWEED = registerBlock("widoweed",
 			() -> new WidoweedBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().strength(0.2F).sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ)));
 	public static final RegistryObject<Block> SPIKY_IVY = registerBlock("spiky_ivy",
 			() -> new SpikyIvyBlock(BlockBehaviour.Properties.of().randomTicks().strength(0.4F).sound(SoundType.WART_BLOCK)));
 	public static final RegistryObject<Block> POTTED_SPIKY_IVY = registerBlockWithoutBlockItem("potted_spiky_ivy",
 			() -> new FlowerPotBlock(ModBlocks.SPIKY_IVY.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
-	public static final RegistryObject<Block> POTTED_PROJECTRUFFLE = registerBlockWithoutBlockItem("potted_projectruffle",
-			() -> new FlowerPotBlock(ModBlocks.PROJECTRUFFLE.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION).noOcclusion()));
-
-
 	public static final RegistryObject<Block> LIVING_WOOD_LOG = registerBlock("living_wood_log",
 			() -> new LivingWoodLogBlock(BlockBehaviour.Properties.copy(Blocks.WARPED_STEM).mapColor(MapColor.GLOW_LICHEN)));
+	public static final RegistryObject<Block> STRIPPED_LIVING_WOOD_LOG = registerBlock("stripped_living_wood_log",
+			() -> new RotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.STRIPPED_WARPED_STEM).mapColor(MapColor.GLOW_LICHEN)) {
+
+				@Override
+				public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+					return 1.0F;
+				}
+			});
+	public static final RegistryObject<Block> STRIPPED_LIVING_WOOD_WOOD = registerBlock("stripped_living_wood_wood",
+			() -> new RotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.STRIPPED_WARPED_HYPHAE).mapColor(MapColor.GLOW_LICHEN)) {
+
+				@Override
+				public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+					return 1.0F;
+				}
+			});
 	public static final RegistryObject<Block> LIVING_WOOD_WOOD = registerBlock("living_wood_wood",
 			() -> new RotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.WARPED_HYPHAE).mapColor(MapColor.TERRACOTTA_GRAY)) {
 				@Nullable
@@ -355,23 +363,6 @@ public class ModBlocks {
 					return 1.0F;
 				}
 			});
-	public static final RegistryObject<Block> STRIPPED_LIVING_WOOD_LOG = registerBlock("stripped_living_wood_log",
-			() -> new RotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.STRIPPED_WARPED_STEM).mapColor(MapColor.GLOW_LICHEN)) {
-
-				@Override
-				public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
-					return 1.0F;
-				}
-			});
-	public static final RegistryObject<Block> STRIPPED_LIVING_WOOD_WOOD = registerBlock("stripped_living_wood_wood",
-			() -> new RotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.STRIPPED_WARPED_HYPHAE).mapColor(MapColor.GLOW_LICHEN)) {
-
-				@Override
-				public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
-					return 1.0F;
-				}
-			});
-
 	public static final RegistryObject<Block> RIE_LOG = registerBlock("rie_log",
 			() -> new ModFlammableRotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.OAK_LOG).mapColor(MapColor.GLOW_LICHEN)));
 	public static final RegistryObject<Block> RIE_WOOD = registerBlock("rie_wood",
@@ -386,8 +377,6 @@ public class ModBlocks {
 			() -> new EntFaceBlock(BlockBehaviour.Properties.copy(Blocks.WARPED_STEM).mapColor(MapColor.GLOW_LICHEN)));
 	public static final RegistryObject<Block> TIRE = registerBlockWithTooltip("tire",
 			() -> new TireBlock(BlockBehaviour.Properties.of().strength(0.4F).sound(new SoundType(1.0F, 1.0F, RPGSounds.TIRE_PLACE.get(), RPGSounds.TIRE_STEP.get(), RPGSounds.TIRE_PLACE.get(), RPGSounds.TIRE_HIT.get(), RPGSounds.TIRE_FALL.get()))));
-
-
 	public static final RegistryObject<Block> RIE_PLANKS = registerBlock("rie_planks",
 			() -> new Block(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).mapColor(MapColor.GLOW_LICHEN)) {
 				@Override
@@ -423,6 +412,8 @@ public class ModBlocks {
 					return 5;
 				}
 			});
+	public static final RegistryObject<CeilingHangingSignBlock> RIE_HANGING_SIGN = BLOCKS.register("rie_hanging_sign", () -> new ModCeilingHangingSignBlock(BlockBehaviour.Properties.copy(RIE_PLANKS.get()).noCollission().strength(1.0F), ModWoodTypes.RIE_WOOD_TYPE));
+	public static final RegistryObject<WallHangingSignBlock> RIE_WALL_HANGING_SIGN = BLOCKS.register("rie_wall_hanging_sign", () -> new ModWallHangingSignBlock(BlockBehaviour.Properties.copy(RIE_PLANKS.get()).noCollission().strength(1.0F), ModWoodTypes.RIE_WOOD_TYPE));
 	public static final RegistryObject<Block> RIE_SLAB = registerBlock("rie_slab",
 			() -> new SlabBlock(BlockBehaviour.Properties.copy(Blocks.OAK_SLAB).mapColor(MapColor.GLOW_LICHEN)) {
 				@Override
@@ -474,7 +465,6 @@ public class ModBlocks {
 					return 5;
 				}
 			}, 300);
-
 	public static final RegistryObject<Block> RIE_BUTTON = registerBlock("rie_button",
 			() -> new ButtonBlock(BlockBehaviour.Properties.copy(Blocks.OAK_BUTTON), ModWoodTypes.RIE, 30, true));
 	public static final RegistryObject<Block> RIE_PRESSURE_PLATE = registerBlock("rie_pressure_plate",
@@ -483,8 +473,6 @@ public class ModBlocks {
 			() -> new DoorBlock(BlockBehaviour.Properties.copy(Blocks.OAK_DOOR).mapColor(MapColor.GLOW_LICHEN), ModWoodTypes.RIE));
 	public static final RegistryObject<Block> RIE_TRAPDOOR = registerBlock("rie_trapdoor",
 			() -> new TrapDoorBlock(BlockBehaviour.Properties.copy(Blocks.OAK_TRAPDOOR).mapColor(MapColor.GLOW_LICHEN), ModWoodTypes.RIE));
-
-
 	public static final RegistryObject<Block> RIE_LEAVES = registerBlock("rie_leaves",
 			() -> new RieLeavesBlock(BlockBehaviour.Properties.copy(Blocks.OAK_LEAVES)));
 	public static final RegistryObject<Block> RIE_SAPLING = registerBlock("rie_sapling",
@@ -495,9 +483,6 @@ public class ModBlocks {
 			() -> new ModWallSignBlock(BlockBehaviour.Properties.copy(Blocks.OAK_WALL_SIGN), ModWoodTypes.RIE_WOOD_TYPE));
 	public static final RegistryObject<Block> RIE_SIGN = registerBlockWithoutBlockItem("rie_sign",
 			() -> new ModStandingSignBlock(BlockBehaviour.Properties.copy(Blocks.OAK_SIGN).mapColor(MapColor.GLOW_LICHEN), ModWoodTypes.RIE_WOOD_TYPE));
-	public static final RegistryObject<CeilingHangingSignBlock> RIE_HANGING_SIGN = BLOCKS.register("rie_hanging_sign", () -> new ModCeilingHangingSignBlock(BlockBehaviour.Properties.copy(RIE_PLANKS.get()).noCollission().strength(1.0F), ModWoodTypes.RIE_WOOD_TYPE));
-	public static final RegistryObject<WallHangingSignBlock> RIE_WALL_HANGING_SIGN = BLOCKS.register("rie_wall_hanging_sign", () -> new ModWallHangingSignBlock(BlockBehaviour.Properties.copy(RIE_PLANKS.get()).noCollission().strength(1.0F), ModWoodTypes.RIE_WOOD_TYPE));
-
 	public static final RegistryObject<LiquidBlock> ARBOR_FUEL_BLOCK = BLOCKS.register("arbor_fuel_block", () -> new FuelLiquidBlock(ModFluids.SOURCE_ARBOR_FUEL, BlockBehaviour.Properties.copy(Blocks.WATER).strength(100.0F).noLootTable().replaceable().liquid().pushReaction(PushReaction.DESTROY).noOcclusion()) {
 		@Override
 		public boolean isFlammable(BlockState state, BlockGetter world, BlockPos pos, Direction face) {
@@ -514,7 +499,6 @@ public class ModBlocks {
 			return 500;
 		}
 	});
-
 	public static final RegistryObject<Block> MINTAL_BLOCK = registerBlock("mintal_block",
 			() -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).mapColor(MapColor.WARPED_STEM).requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.METAL)));
 	public static final RegistryObject<Block> WINGOLD_BLOCK = registerBlock("wingold_block",
@@ -530,8 +514,11 @@ public class ModBlocks {
 				}
 			});
 	public static final RegistryObject<Block> ARBOR_FUEL_CAULDRON = registerBlockWithoutBlockItem("arbor_fuel_cauldron", () -> new ArborFuelCauldron(BlockBehaviour.Properties.copy(Blocks.CAULDRON), ModCauldronInteraction.ARBOR_FUEL));
-
 	public static final RegistryObject<Block> MOSQUITOS = registerBlockWithoutBlockItem("mosquitos", () -> new MosquitosBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE).replaceable().noCollission().strength(0.2F).sound(SoundType.FROGSPAWN).pushReaction(PushReaction.DESTROY)));
+
+	private static ToIntFunction<BlockState> glowingBlockEmission(int pLightValue) {
+		return (p_50763_) -> p_50763_.getValue(GLOWING) ? pLightValue : 0;
+	}
 
 	public static <T extends Block> RegistryObject<T> registerBlockWithoutBlockItem(String name, Supplier<T> block) {
 		return BLOCKS.register(name, block);
@@ -584,7 +571,7 @@ public class ModBlocks {
 	}
 
 	private static Boolean never(BlockState p_50779_, BlockGetter p_50780_, BlockPos p_50781_, EntityType<?> p_50782_) {
-		return (boolean) false;
+		return false;
 	}
 
 	private static boolean never(BlockState p_50806_, BlockGetter p_50807_, BlockPos p_50808_) {

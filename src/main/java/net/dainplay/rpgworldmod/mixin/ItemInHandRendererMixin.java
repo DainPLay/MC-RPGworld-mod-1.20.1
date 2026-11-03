@@ -36,6 +36,24 @@ public abstract class ItemInHandRendererMixin {
 	@Shadow
 	private float offHandHeight;
 
+	@Inject(
+			method = "evaluateWhichHandsToRender",
+			at = @At("HEAD"),
+			cancellable = true
+	)
+	private static void handleLivingWoodBow(LocalPlayer player,
+											CallbackInfoReturnable<ItemInHandRenderer.HandRenderSelection> cir) {
+		ItemStack useItem = player.getUseItem();
+		if (useItem.getItem() instanceof LivingWoodBowItem || useItem.getItem() instanceof StaffItem) {
+			InteractionHand hand = player.getUsedItemHand();
+
+			cir.setReturnValue(
+					hand == InteractionHand.MAIN_HAND
+							? ItemInHandRenderer.HandRenderSelection.RENDER_MAIN_HAND_ONLY
+							: ItemInHandRenderer.HandRenderSelection.RENDER_OFF_HAND_ONLY
+			);
+		}
+	}
 
 	@Redirect(
 			method = "tick",
@@ -71,30 +89,10 @@ public abstract class ItemInHandRendererMixin {
 		return Mth.clamp(value, min, max);
 	}
 
-	@Inject(
-			method = "evaluateWhichHandsToRender",
-			at = @At("HEAD"),
-			cancellable = true
-	)
-	private static void handleLivingWoodBow(LocalPlayer player,
-											CallbackInfoReturnable<ItemInHandRenderer.HandRenderSelection> cir) {
-		ItemStack useItem = player.getUseItem();
-		if (useItem.getItem() instanceof LivingWoodBowItem || useItem.getItem() instanceof StaffItem) {
-			InteractionHand hand = player.getUsedItemHand();
-
-			cir.setReturnValue(
-					hand == InteractionHand.MAIN_HAND
-							? ItemInHandRenderer.HandRenderSelection.RENDER_MAIN_HAND_ONLY
-							: ItemInHandRenderer.HandRenderSelection.RENDER_OFF_HAND_ONLY
-			);
-		}
-	}
-
-
 	@Inject(method = "renderOneHandedMap", at = @At(value = "HEAD"), cancellable = true)
 	private void renderOneHandedMapMossiosisAndInvisCheck(PoseStack pMatrixStack, MultiBufferSource pBuffer, int pCombinedLight, float pEquippedProgress, HumanoidArm pHand, float pSwingProgress, ItemStack pStack, CallbackInfo ci) {
 		float f = pHand == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-		pMatrixStack.translate((double) (f * 0.125F), -0.125D, 0.0D);
+		pMatrixStack.translate(f * 0.125F, -0.125D, 0.0D);
 		if (!handRenderer.minecraft.player.isInvisible()) {
 			pMatrixStack.pushPose();
 			pMatrixStack.mulPose(Axis.ZP.rotationDegrees(f * 10.0F));
@@ -108,13 +106,13 @@ public abstract class ItemInHandRendererMixin {
 		}
 
 		pMatrixStack.pushPose();
-		pMatrixStack.translate((double) (f * 0.51F), (double) (-0.08F + pEquippedProgress * -1.2F), -0.75D);
+		pMatrixStack.translate(f * 0.51F, -0.08F + pEquippedProgress * -1.2F, -0.75D);
 		float f1 = Mth.sqrt(pSwingProgress);
 		float f2 = Mth.sin(f1 * (float) Math.PI);
 		float f3 = -0.5F * f2;
 		float f4 = 0.4F * Mth.sin(f1 * ((float) Math.PI * 2F));
 		float f5 = -0.3F * Mth.sin(pSwingProgress * (float) Math.PI);
-		pMatrixStack.translate((double) (f * f3), (double) (f4 - 0.3F * f2), (double) f5);
+		pMatrixStack.translate(f * f3, f4 - 0.3F * f2, (double) f5);
 		pMatrixStack.mulPose(Axis.XP.rotationDegrees(f2 * -45.0F));
 		pMatrixStack.mulPose(Axis.YP.rotationDegrees(f * f2 * -30.0F));
 		handRenderer.renderMap(pMatrixStack, pBuffer, pCombinedLight, pStack);
@@ -127,9 +125,9 @@ public abstract class ItemInHandRendererMixin {
 		float f = Mth.sqrt(pSwingProgress);
 		float f1 = -0.2F * Mth.sin(pSwingProgress * (float) Math.PI);
 		float f2 = -0.4F * Mth.sin(f * (float) Math.PI);
-		pMatrixStack.translate(0.0D, (double) (-f1 / 2.0F), (double) f2);
+		pMatrixStack.translate(0.0D, -f1 / 2.0F, f2);
 		float f3 = handRenderer.calculateMapTilt(pPitch);
-		pMatrixStack.translate(0.0D, (double) (0.04F + pEquippedProgress * -1.2F + f3 * -0.5F), (double) -0.72F);
+		pMatrixStack.translate(0.0D, 0.04F + pEquippedProgress * -1.2F + f3 * -0.5F, -0.72F);
 		pMatrixStack.mulPose(Axis.XP.rotationDegrees(f3 * -85.0F));
 		if (!handRenderer.minecraft.player.isInvisible()) {
 			pMatrixStack.pushPose();

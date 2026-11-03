@@ -19,6 +19,6 @@ public class StereoEnchantment extends Enchantment {
 	}
 
 	public boolean checkCompatibility(Enchantment pEnch) {
-		return pEnch instanceof MendingEnchantment ? false : super.checkCompatibility(pEnch);
+		return !(pEnch instanceof MendingEnchantment) && super.checkCompatibility(pEnch);
 	}
 }

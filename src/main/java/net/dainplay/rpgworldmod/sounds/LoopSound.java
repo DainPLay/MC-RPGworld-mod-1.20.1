@@ -46,7 +46,7 @@ public class LoopSound extends AbstractTickableSoundInstance {
 			if (distance > 64 * 64) {
 				this.volume = 0.0F;
 			} else {
-				this.volume = (float) Math.max(0.0F, 1.0F - (float) Math.sqrt(distance) / 64.0F);
+				this.volume = Math.max(0.0F, 1.0F - (float) Math.sqrt(distance) / 64.0F);
 			}
 		}
 	}

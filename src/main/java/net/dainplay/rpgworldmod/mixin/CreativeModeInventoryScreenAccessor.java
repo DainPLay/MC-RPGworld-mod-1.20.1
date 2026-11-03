@@ -7,6 +7,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(CreativeModeInventoryScreen.class)
 public interface CreativeModeInventoryScreenAccessor {
-    @Accessor("selectedTab")
-    CreativeModeTab getSelectedTab();
+	@Accessor("selectedTab")
+	CreativeModeTab getSelectedTab();
 }

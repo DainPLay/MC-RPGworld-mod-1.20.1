@@ -19,98 +19,98 @@ import java.util.function.Predicate;
 @Mixin(AdvancementVisibilityEvaluator.class)
 public abstract class AdvancementVisibilityEvaluatorMixin {
 
-    
-    @Inject(
-            method = "evaluateVisibility(" +
-                    "Lnet/minecraft/advancements/Advancement;" +
-                    "Ljava/util/function/Predicate;" +
-                    "Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator$Output;" +
-                    ")V",
-            at = @At("HEAD"),
-            cancellable = true
-    )
-    private static void multiparents$evaluateVisibility(
-            Advancement advancement,
-            Predicate<Advancement> isDone,
-            AdvancementVisibilityEvaluator.Output output,
-            CallbackInfo ci) {
 
-        Advancement root = advancement.getRoot();
-        if (root == null) {
-            ci.cancel();
-            return;
-        }
+	@Inject(
+			method = "evaluateVisibility(" +
+					"Lnet/minecraft/advancements/Advancement;" +
+					"Ljava/util/function/Predicate;" +
+					"Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator$Output;" +
+					")V",
+			at = @At("HEAD"),
+			cancellable = true
+	)
+	private static void multiparents$evaluateVisibility(
+			Advancement advancement,
+			Predicate<Advancement> isDone,
+			AdvancementVisibilityEvaluator.Output output,
+			CallbackInfo ci) {
 
-        Set<Advancement> visited = new HashSet<>();
-        Deque<Advancement> queue = new ArrayDeque<>();
-        queue.add(root);
+		Advancement root = advancement.getRoot();
+		if (root == null) {
+			ci.cancel();
+			return;
+		}
 
-        while (!queue.isEmpty()) {
-            Advancement a = queue.poll();
-            if (!visited.add(a)) continue;
-            output.accept(a, true);
-            for (Advancement child : a.getChildren()) {
-                queue.add(child);
-            }
-        }
+		Set<Advancement> visited = new HashSet<>();
+		Deque<Advancement> queue = new ArrayDeque<>();
+		queue.add(root);
 
-        ci.cancel();
-    }
+		while (!queue.isEmpty()) {
+			Advancement a = queue.poll();
+			if (!visited.add(a)) continue;
+			output.accept(a, true);
+			for (Advancement child : a.getChildren()) {
+				queue.add(child);
+			}
+		}
 
-    @Inject(
-            method = "isVisible(Lnet/minecraft/advancements/Advancement;Ljava/util/function/Predicate;)Z",
-            at = @At("HEAD"),
-            cancellable = true,
-            remap = false
-    )
-    private static void multiparents$isVisible(
-            Advancement advancement,
-            Predicate<Advancement> isDone,
-            CallbackInfoReturnable<Boolean> cir) {
+		ci.cancel();
+	}
 
-        if (advancement.getParent() == null) {
-            cir.setReturnValue(true);
-            return;
-        }
+	@Inject(
+			method = "isVisible(Lnet/minecraft/advancements/Advancement;Ljava/util/function/Predicate;)Z",
+			at = @At("HEAD"),
+			cancellable = true,
+			remap = false
+	)
+	private static void multiparents$isVisible(
+			Advancement advancement,
+			Predicate<Advancement> isDone,
+			CallbackInfoReturnable<Boolean> cir) {
 
-        if (isDone.test(advancement)) {
-            cir.setReturnValue(true);
-            return;
-        }
+		if (advancement.getParent() == null) {
+			cir.setReturnValue(true);
+			return;
+		}
 
-        if (advancement.getDisplay() != null && advancement.getDisplay().isHidden()) {
-            cir.setReturnValue(false);
-            return;
-        }
+		if (isDone.test(advancement)) {
+			cir.setReturnValue(true);
+			return;
+		}
 
-        int depth = MultiParentHelper.getEffectiveShowDepth(advancement);
-        boolean visible = multiparents$anyAncestorDoneWithin(advancement, isDone, depth);
-        cir.setReturnValue(visible);
-    }
+		if (advancement.getDisplay() != null && advancement.getDisplay().isHidden()) {
+			cir.setReturnValue(false);
+			return;
+		}
 
-    @Unique
-    private static boolean multiparents$anyAncestorDoneWithin(
-            Advancement a, Predicate<Advancement> isDone, int maxLevels) {
-        if (maxLevels <= 0) return false;
+		int depth = MultiParentHelper.getEffectiveShowDepth(advancement);
+		boolean visible = multiparents$anyAncestorDoneWithin(advancement, isDone, depth);
+		cir.setReturnValue(visible);
+	}
 
-        Set<Advancement> visited = new HashSet<>();
-        visited.add(a);
+	@Unique
+	private static boolean multiparents$anyAncestorDoneWithin(
+			Advancement a, Predicate<Advancement> isDone, int maxLevels) {
+		if (maxLevels <= 0) return false;
 
-        Set<Advancement> currentLevel = new HashSet<>();
-        currentLevel.add(a);
+		Set<Advancement> visited = new HashSet<>();
+		visited.add(a);
 
-        for (int level = 0; level < maxLevels; level++) {
-            Set<Advancement> nextLevel = new HashSet<>();
-            for (Advancement node : currentLevel) {
-                for (Advancement parent : MultiParentHelper.getAllParents(node)) {
-                    if (!visited.add(parent)) continue;
-                    if (isDone.test(parent)) return true;
-                    nextLevel.add(parent);
-                }
-            }
-            if (nextLevel.isEmpty()) return false;
-            currentLevel = nextLevel;
-        }
-        return false;
-    }
+		Set<Advancement> currentLevel = new HashSet<>();
+		currentLevel.add(a);
+
+		for (int level = 0; level < maxLevels; level++) {
+			Set<Advancement> nextLevel = new HashSet<>();
+			for (Advancement node : currentLevel) {
+				for (Advancement parent : MultiParentHelper.getAllParents(node)) {
+					if (!visited.add(parent)) continue;
+					if (isDone.test(parent)) return true;
+					nextLevel.add(parent);
+				}
+			}
+			if (nextLevel.isEmpty()) return false;
+			currentLevel = nextLevel;
+		}
+		return false;
+	}
 }

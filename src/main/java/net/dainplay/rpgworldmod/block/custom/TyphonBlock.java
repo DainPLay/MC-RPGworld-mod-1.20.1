@@ -28,11 +28,10 @@ import javax.annotation.Nullable;
 
 public class TyphonBlock extends BaseEntityBlock implements net.minecraftforge.common.IPlantable, SuspiciousEffectHolder {
 	protected static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 15.0D, 14.0D);
+	protected static final float AABB_OFFSET = 3.0F;
 	private final MobEffect suspiciousStewEffect;
 	private final int effectDuration;
-
 	private final java.util.function.Supplier<MobEffect> suspiciousStewEffectSupplier;
-	protected static final float AABB_OFFSET = 3.0F;
 
 	public TyphonBlock(java.util.function.Supplier<MobEffect> effectSupplier, int pEffectDuration, Properties properties) {
 		super(properties);
@@ -68,10 +67,7 @@ public class TyphonBlock extends BaseEntityBlock implements net.minecraftforge.c
 
 	@Override
 	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, net.minecraftforge.common.IPlantable plantable) {
-		if (plantable instanceof TyphonBlock && ((TyphonBlock) plantable).mayPlaceOn(state, world, pos))
-			return true;
-
-		return false;
+		return plantable instanceof TyphonBlock && ((TyphonBlock) plantable).mayPlaceOn(state, world, pos);
 	}
 
 	@Nullable
@@ -89,7 +85,7 @@ public class TyphonBlock extends BaseEntityBlock implements net.minecraftforge.c
 
 	@Override
 	public boolean isPathfindable(BlockState pState, BlockGetter pLevel, BlockPos pPos, PathComputationType pType) {
-		return pType == PathComputationType.AIR && !this.hasCollision ? true : super.isPathfindable(pState, pLevel, pPos, pType);
+		return pType == PathComputationType.AIR && !this.hasCollision || super.isPathfindable(pState, pLevel, pPos, pType);
 	}
 
 	@Override

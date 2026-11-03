@@ -20,16 +20,16 @@ public class ItemModelGenerator extends ItemModelProvider {
 		super(output, RPGworldMod.MOD_ID, existingFileHelper);
 	}
 
+	public static ResourceLocation prefix(String name) {
+		return new ResourceLocation(RPGworldMod.MOD_ID, name.toLowerCase(Locale.ROOT));
+	}
+
 	@Override
 	protected void registerModels() {
 		trimmedArmor(ModItems.LIVING_WOOD_HELMET);
 		trimmedArmor(ModItems.LIVING_WOOD_CHESTPLATE);
 		trimmedArmor(ModItems.LIVING_WOOD_LEGGINGS);
 		trimmedArmor(ModItems.LIVING_WOOD_BOOTS);
-	}
-
-	public static ResourceLocation prefix(String name) {
-		return new ResourceLocation(RPGworldMod.MOD_ID, name.toLowerCase(Locale.ROOT));
 	}
 
 	private ItemModelBuilder buildItem(String name, String parent, int emissivity, ResourceLocation... layers) {

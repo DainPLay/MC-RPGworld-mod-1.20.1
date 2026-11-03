@@ -41,17 +41,19 @@ public class WealdBladeItem extends SwordItem implements RPGtooltip {
 	private static final float BLOW_WIDTH = 1f;
 	private static final float BLOW_HEIGHT = 2.0f;
 	private static final double PARTICLE_OFFSET = 0.8;
-	private int useTicks = 0;
-
-	public enum ParticleMode {
-		DESTROY_ON_COLLISION,
-		SLOW_DOWN_NEAR_BLOCKS
-	}
-
 	private static ParticleMode PARTICLE_MODE = ParticleMode.SLOW_DOWN_NEAR_BLOCKS;
+	private int useTicks = 0;
 
 	public WealdBladeItem(Tier pTier, int pAttackDamageModifier, float pAttackSpeedModifier, Properties pProperties) {
 		super(pTier, pAttackDamageModifier, pAttackSpeedModifier, pProperties);
+	}
+
+	public static ParticleMode getParticleMode() {
+		return PARTICLE_MODE;
+	}
+
+	public static void setParticleMode(ParticleMode mode) {
+		PARTICLE_MODE = mode;
 	}
 
 	public int getUseDuration(ItemStack pStack) {
@@ -353,16 +355,13 @@ public class WealdBladeItem extends SwordItem implements RPGtooltip {
 		}
 	}
 
-	public static void setParticleMode(ParticleMode mode) {
-		PARTICLE_MODE = mode;
-	}
-
-	public static ParticleMode getParticleMode() {
-		return PARTICLE_MODE;
-	}
-
 	@Override
 	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
 		return !ItemStack.isSameItem(oldStack, newStack);
+	}
+
+	public enum ParticleMode {
+		DESTROY_ON_COLLISION,
+		SLOW_DOWN_NEAR_BLOCKS
 	}
 }

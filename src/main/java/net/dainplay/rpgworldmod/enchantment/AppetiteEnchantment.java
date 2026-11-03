@@ -1,7 +1,6 @@
 package net.dainplay.rpgworldmod.enchantment;
 
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.enchantment.DiggingEnchantment;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 
@@ -24,6 +23,6 @@ public class AppetiteEnchantment extends Enchantment {
 	}
 
 	public boolean checkCompatibility(Enchantment pEnch) {
-		return pEnch instanceof CollectionEnchantment ? false : super.checkCompatibility(pEnch);
+		return !(pEnch instanceof CollectionEnchantment) && super.checkCompatibility(pEnch);
 	}
 }

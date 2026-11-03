@@ -31,11 +31,6 @@ public class UseOnAnimateTargetPacket {
 		this.targetId = buf.readInt();
 	}
 
-	public void toBytes(FriendlyByteBuf buf) {
-		buf.writeInt(playerId);
-		buf.writeInt(targetId);
-	}
-
 	public static void handle(UseOnAnimateTargetPacket msg, Supplier<NetworkEvent.Context> ctx) {
 		ctx.get().enqueueWork(() -> {
 			ServerPlayer player = ctx.get().getSender();
@@ -174,5 +169,10 @@ public class UseOnAnimateTargetPacket {
 			}
 		});
 		ctx.get().setPacketHandled(true);
+	}
+
+	public void toBytes(FriendlyByteBuf buf) {
+		buf.writeInt(playerId);
+		buf.writeInt(targetId);
 	}
 }

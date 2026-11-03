@@ -9,36 +9,9 @@ import java.util.List;
 import java.util.Map;
 
 public class ClientRainyChunkData {
-	private static class ChunkRainData {
-		long expiryTime;
-		float weight;
-		long fadeStartTime;
-
-		ChunkRainData(long expiryTime) {
-			this.expiryTime = expiryTime;
-			this.weight = 1.0f;
-			this.fadeStartTime = -1;
-		}
-
-		void startFade(long gameTime) {
-			if (fadeStartTime == -1) {
-				fadeStartTime = gameTime;
-			}
-		}
-
-		void tick(long gameTime) {
-			if (fadeStartTime != -1) {
-				float progress = (gameTime - fadeStartTime) / (float) FADE_DURATION;
-				weight = Math.max(0, 1.0f - progress);
-			} else if (gameTime > expiryTime) {
-				startFade(gameTime);
-			}
-		}
-	}
-
 	private static final Map<Long, ChunkRainData> RAINY_CHUNKS = new HashMap<>();
-	private static float rainLevel = 0.0F;
 	private static final int FADE_DURATION = 40;
+	private static float rainLevel = 0.0F;
 
 	public static boolean isRainyChunk(int chunkX, int chunkZ, long gameTime) {
 		long key = getChunkKey(chunkX, chunkZ);
@@ -131,5 +104,32 @@ public class ClientRainyChunkData {
 	public static void clear() {
 		RAINY_CHUNKS.clear();
 		rainLevel = 0;
+	}
+
+	private static class ChunkRainData {
+		long expiryTime;
+		float weight;
+		long fadeStartTime;
+
+		ChunkRainData(long expiryTime) {
+			this.expiryTime = expiryTime;
+			this.weight = 1.0f;
+			this.fadeStartTime = -1;
+		}
+
+		void startFade(long gameTime) {
+			if (fadeStartTime == -1) {
+				fadeStartTime = gameTime;
+			}
+		}
+
+		void tick(long gameTime) {
+			if (fadeStartTime != -1) {
+				float progress = (gameTime - fadeStartTime) / (float) FADE_DURATION;
+				weight = Math.max(0, 1.0f - progress);
+			} else if (gameTime > expiryTime) {
+				startFade(gameTime);
+			}
+		}
 	}
 }

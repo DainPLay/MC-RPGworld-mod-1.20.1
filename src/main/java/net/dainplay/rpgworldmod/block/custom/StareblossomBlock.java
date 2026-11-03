@@ -26,10 +26,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 public class StareblossomBlock extends BaseEntityBlock implements net.minecraftforge.common.IPlantable, SuspiciousEffectHolder {
+	public static final IntegerProperty SIGNAL = IntegerProperty.create("signal", 0, 15);
 	private final MobEffect suspiciousStewEffect;
 	private final int effectDuration;
-	public static final IntegerProperty SIGNAL = IntegerProperty.create("signal", 0, 15);
-
 	private final java.util.function.Supplier<MobEffect> suspiciousStewEffectSupplier;
 
 	public StareblossomBlock(java.util.function.Supplier<MobEffect> effectSupplier, int pEffectDuration, Properties properties) {
@@ -62,10 +61,7 @@ public class StareblossomBlock extends BaseEntityBlock implements net.minecraftf
 
 	@Override
 	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, net.minecraftforge.common.IPlantable plantable) {
-		if (plantable instanceof StareblossomBlock && ((StareblossomBlock) plantable).mayPlaceOn(state, world, pos))
-			return true;
-
-		return false;
+		return plantable instanceof StareblossomBlock && ((StareblossomBlock) plantable).mayPlaceOn(state, world, pos);
 	}
 
 	@Nullable
@@ -97,7 +93,7 @@ public class StareblossomBlock extends BaseEntityBlock implements net.minecraftf
 
 	@Override
 	public boolean isPathfindable(BlockState pState, BlockGetter pLevel, BlockPos pPos, PathComputationType pType) {
-		return pType == PathComputationType.AIR && !this.hasCollision ? true : super.isPathfindable(pState, pLevel, pPos, pType);
+		return pType == PathComputationType.AIR && !this.hasCollision || super.isPathfindable(pState, pLevel, pPos, pType);
 	}
 
 	@Override

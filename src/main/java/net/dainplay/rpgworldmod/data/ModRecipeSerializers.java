@@ -1,4 +1,3 @@
-
 package net.dainplay.rpgworldmod.data;
 
 import com.google.gson.JsonObject;

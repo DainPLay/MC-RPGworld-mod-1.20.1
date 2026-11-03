@@ -77,6 +77,202 @@ public class PillagerScrollItem extends ScrollItem {
 		super(pProperties);
 	}
 
+	public static ItemStack createForEnchantment(EnchantmentInstance pInstance) {
+		ItemStack itemstack = new ItemStack(ModItems.PILLAGER_SCROLL.get());
+		itemstack.enchant(pInstance.enchantment, pInstance.level);
+		return itemstack;
+	}
+
+	public static void setUseTime(ItemStack stack, int useTime) {
+		CompoundTag tag = stack.getOrCreateTag();
+		tag.putInt("PrevUseTime", getUseTime(stack));
+		tag.putInt("UseTime", useTime);
+	}
+
+	public static int getUseTime(ItemStack stack) {
+		CompoundTag tag = stack.getTag();
+		return tag != null ? tag.getInt("UseTime") : 0;
+	}
+
+	public static Map<UUID, PlayerUseData> getPlayerUseData(Level level) {
+		return playerUseData.computeIfAbsent(level, k -> new HashMap<>());
+	}
+
+	public static void stopPlayerUse(ServerLevel level, Player player, ItemStack usingItem, boolean damageDealt) {
+		if (player == null) return;
+		player.stopUsingItem();
+		getPlayerUseData(level).remove(player.getUUID());
+
+		if (usingItem.getItem() instanceof PillagerScrollItem scroll) {
+			scroll.stopEnchantmentSounds(level, player, usingItem);
+		}
+
+		ModMessages.sendToNearbyPlayers(
+				new S2CGuardianAttackData(player.getId(), 0, 0, false, damageDealt),
+				level, player.blockPosition(), 64.0
+		);
+
+		player.getCooldowns().addCooldown(usingItem.getItem(), 15);
+	}
+
+	public static void processPlayerUsageStatic(ServerLevel level) {
+		Map<UUID, PlayerUseData> levelPlayerUseData = getPlayerUseData(level);
+		Map<UUID, PlayerUseData> copy = new HashMap<>(levelPlayerUseData);
+
+		for (Map.Entry<UUID, PlayerUseData> entry : copy.entrySet()) {
+			UUID playerId = entry.getKey();
+			PlayerUseData useData = entry.getValue();
+
+			Player player = level.getPlayerByUUID(playerId);
+			if (player == null) {
+				levelPlayerUseData.remove(playerId);
+				continue;
+			}
+
+			if (!player.isUsingItem()) {
+				levelPlayerUseData.remove(playerId);
+				continue;
+			}
+
+			ItemStack usingItem = player.getUseItem();
+			if (!(usingItem.getItem() instanceof PillagerScrollItem)) {
+				levelPlayerUseData.remove(playerId);
+				player.stopUsingItem();
+				continue;
+			}
+
+			if (!hasAnyEnchantForContinuation(usingItem, player)) {
+				levelPlayerUseData.remove(playerId);
+				stopPlayerUse(level, player, usingItem, false);
+				continue;
+			}
+
+			useData.tick();
+
+
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), usingItem) > 0 && useData.useTicks > 40) {
+				if (usingItem.getItem() instanceof PillagerScrollItem pillagerScrollItem) {
+					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+						int cost = pillagerScrollItem.getManaCost(usingItem, player);
+						if (mana.getMana() >= cost || player.getAbilities().instabuild) {
+							if (!player.getAbilities().instabuild) mana.reduceMana((ServerPlayer) player, cost);
+							useData.active = false;
+							stopPlayerUse(level, player, usingItem, false);
+							player.getCooldowns().addCooldown(ModItems.PILLAGER_SCROLL.get(), 15);
+							level.playSound(null, player.getX(), player.getY(), player.getZ(),
+									RPGSounds.SPELL_CONJURATION_PILLAGER.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+							for (int i = 0; i < 3; i++) {
+								FriendlyVex vex = ModEntities.FRIENDLY_VEX.get().create(level);
+								if (vex != null) {
+									BlockPos spawnPos = player.blockPosition().offset(
+											-1 + level.random.nextInt(3),
+											1,
+											-1 + level.random.nextInt(3)
+									);
+									vex.moveTo(spawnPos, 0.0F, 0.0F);
+									vex.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos),
+											MobSpawnType.MOB_SUMMONED, null, null);
+									vex.setOwnerUUID(player.getUUID());
+									vex.setLimitedLife(20 * 60);
+									level.addFreshEntityWithPassengers(vex);
+								}
+							}
+							player.gameEvent(GameEvent.ENTITY_PLACE, player);
+
+							if (player instanceof ServerPlayer serverPlayer) {
+								ModAdvancements.SPELL_CONJURATION_PILLAGER_TRIGGER.trigger(serverPlayer);
+							}
+						}
+					});
+				}
+			}
+
+
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), usingItem) > 0 && useData.useTicks > 40) {
+				if (usingItem.getItem() instanceof PillagerScrollItem pillagerScrollItem) {
+					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+						int cost = pillagerScrollItem.getManaCost(usingItem, player);
+						if (mana.getMana() >= cost || player.getAbilities().instabuild) {
+							if (!player.getAbilities().instabuild) mana.reduceMana((ServerPlayer) player, cost);
+							useData.active = false;
+							stopPlayerUse(level, player, usingItem, false);
+							player.getCooldowns().addCooldown(ModItems.PILLAGER_SCROLL.get(), 15);
+							level.playSound(null, player.getX(), player.getY(), player.getZ(),
+									RPGSounds.SPELL_ILLUSION_PILLAGER.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+							player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 1200, 0));
+							player.addEffect(new MobEffectInstance(ModEffects.MIRRORING.get(), 1200, 3));
+							double radius = 15.0;
+							AABB aabb = player.getBoundingBox().inflate(radius);
+							List<LivingEntity> nearbyEntities = level.getEntitiesOfClass(LivingEntity.class, aabb,
+									p -> p != player && p.isAlive() && !p.isSpectator());
+
+							for (LivingEntity target : nearbyEntities) {
+								if (canSeePlayer(target, player)) {
+									Vec3 eyePos = player.getEyePosition();
+									Vec3 playerEyePos = target.getEyePosition();
+									double distance = Math.max(0, 15D - eyePos.distanceTo(playerEyePos));
+									target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, (int) (400D * (distance / 15D)), 0));
+								}
+							}
+							player.gameEvent(GameEvent.ENTITY_INTERACT, player);
+							if (player instanceof ServerPlayer serverPlayer)
+								ModAdvancements.SPELL_ILLUSION_PILLAGER_TRIGGER.trigger(serverPlayer);
+						}
+					});
+				}
+			}
+		}
+	}
+
+	private static boolean canSeePlayer(LivingEntity entity, Player owner) {
+		if (entity instanceof Player player && player.isCreative()) return false;
+		if (entity.isSpectator()) return false;
+		Vec3 eyePos = owner.getEyePosition();
+
+		Vec3 playerEyePos = entity.getEyePosition();
+
+		double distance = eyePos.distanceTo(playerEyePos);
+		if (distance > 40D) {
+			return false;
+		}
+
+		ClipContext context = new ClipContext(eyePos, playerEyePos,
+				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null);
+
+		BlockHitResult hitResult = entity.level().clip(context);
+
+		if (hitResult.getType() != HitResult.Type.MISS) {
+			double distanceToHit = hitResult.getLocation().distanceTo(eyePos);
+			double distanceToPlayer = playerEyePos.distanceTo(eyePos);
+
+			return !(distanceToHit < distanceToPlayer - 0.1);
+		}
+
+		return true;
+	}
+
+	private static boolean hasAnyEnchantForContinuation(ItemStack stack, Player player) {
+		return EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), stack) > 0 ||
+				(EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), stack) > 0) ||
+				(EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), stack) > 0) ||
+				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), stack) > 0;
+	}
+
+	public static Color getSelectedColor(ItemStack stack) {
+		if (stack.hasTag()) {
+			CompoundTag tag = stack.getTag();
+			if (tag.contains("SelectedColor")) {
+				return Color.fromName(tag.getString("SelectedColor"));
+			}
+		}
+		return Color.RED;
+	}
+
+	public static void setSelectedColor(ItemStack stack, Color color) {
+		CompoundTag tag = stack.getOrCreateTag();
+		tag.putString("SelectedColor", color.getName());
+	}
+
 	@Override
 	public String getTexture(ItemStack stack, Entity entity) {
 		return "textures/entity/spells/green_spark";
@@ -310,30 +506,11 @@ public class PillagerScrollItem extends ScrollItem {
 				&& player.isUsingItem()
 				&& player.getUseItemRemainingTicks() > 0
 				&& player.getUseItem() == stack) {
-			if (stack.getTag() != null
-					&& stack.getTag().contains("isSelectingColor", Tag.TAG_BYTE)
-					&& stack.getTag().getBoolean("isSelectingColor")) {
-				return false;
-			} else return true;
+			return stack.getTag() == null
+					|| !stack.getTag().contains("isSelectingColor", Tag.TAG_BYTE)
+					|| !stack.getTag().getBoolean("isSelectingColor");
 		}
 		return false;
-	}
-
-	public static ItemStack createForEnchantment(EnchantmentInstance pInstance) {
-		ItemStack itemstack = new ItemStack(ModItems.PILLAGER_SCROLL.get());
-		itemstack.enchant(pInstance.enchantment, pInstance.level);
-		return itemstack;
-	}
-
-	public static void setUseTime(ItemStack stack, int useTime) {
-		CompoundTag tag = stack.getOrCreateTag();
-		tag.putInt("PrevUseTime", getUseTime(stack));
-		tag.putInt("UseTime", useTime);
-	}
-
-	public static int getUseTime(ItemStack stack) {
-		CompoundTag tag = stack.getTag();
-		return tag != null ? tag.getInt("UseTime") : 0;
 	}
 
 	@Override
@@ -879,195 +1056,11 @@ public class PillagerScrollItem extends ScrollItem {
 		}
 	}
 
-	public static Map<UUID, PlayerUseData> getPlayerUseData(Level level) {
-		return playerUseData.computeIfAbsent(level, k -> new HashMap<>());
-	}
-
-	public static void stopPlayerUse(ServerLevel level, Player player, ItemStack usingItem, boolean damageDealt) {
-		if (player == null) return;
-		player.stopUsingItem();
-		getPlayerUseData(level).remove(player.getUUID());
-
-		if (usingItem.getItem() instanceof PillagerScrollItem scroll) {
-			scroll.stopEnchantmentSounds(level, player, usingItem);
-		}
-
-		ModMessages.sendToNearbyPlayers(
-				new S2CGuardianAttackData(player.getId(), 0, 0, false, damageDealt),
-				level, player.blockPosition(), 64.0
-		);
-
-		player.getCooldowns().addCooldown(usingItem.getItem(), 15);
-	}
-
 	@Override
 	public void onUseTick(Level pLevel, LivingEntity pLivingEntity, ItemStack pStack, int pRemainingUseDuration) {
 		super.onUseTick(pLevel, pLivingEntity, pStack, pRemainingUseDuration);
 		if (pLevel instanceof ServerLevel serverLevel) {
 			processPlayerUsageStatic(serverLevel);
-		}
-	}
-
-	public static void processPlayerUsageStatic(ServerLevel level) {
-		Map<UUID, PlayerUseData> levelPlayerUseData = getPlayerUseData(level);
-		Map<UUID, PlayerUseData> copy = new HashMap<>(levelPlayerUseData);
-
-		for (Map.Entry<UUID, PlayerUseData> entry : copy.entrySet()) {
-			UUID playerId = entry.getKey();
-			PlayerUseData useData = entry.getValue();
-
-			Player player = level.getPlayerByUUID(playerId);
-			if (player == null) {
-				levelPlayerUseData.remove(playerId);
-				continue;
-			}
-
-			if (!player.isUsingItem()) {
-				levelPlayerUseData.remove(playerId);
-				continue;
-			}
-
-			ItemStack usingItem = player.getUseItem();
-			if (!(usingItem.getItem() instanceof PillagerScrollItem)) {
-				levelPlayerUseData.remove(playerId);
-				player.stopUsingItem();
-				continue;
-			}
-
-			if (!hasAnyEnchantForContinuation(usingItem, player)) {
-				levelPlayerUseData.remove(playerId);
-				stopPlayerUse(level, player, usingItem, false);
-				continue;
-			}
-
-			useData.tick();
-
-
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), usingItem) > 0 && useData.useTicks > 40) {
-				if (usingItem.getItem() instanceof PillagerScrollItem pillagerScrollItem) {
-					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-						int cost = pillagerScrollItem.getManaCost(usingItem, player);
-						if (mana.getMana() >= cost || player.getAbilities().instabuild) {
-							if (!player.getAbilities().instabuild) mana.reduceMana((ServerPlayer) player, cost);
-							useData.active = false;
-							stopPlayerUse(level, player, usingItem, false);
-							player.getCooldowns().addCooldown(ModItems.PILLAGER_SCROLL.get(), 15);
-							level.playSound(null, player.getX(), player.getY(), player.getZ(),
-									RPGSounds.SPELL_CONJURATION_PILLAGER.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-							for (int i = 0; i < 3; i++) {
-								FriendlyVex vex = ModEntities.FRIENDLY_VEX.get().create(level);
-								if (vex != null) {
-									BlockPos spawnPos = player.blockPosition().offset(
-											-1 + level.random.nextInt(3),
-											1,
-											-1 + level.random.nextInt(3)
-									);
-									vex.moveTo(spawnPos, 0.0F, 0.0F);
-									vex.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos),
-											MobSpawnType.MOB_SUMMONED, null, null);
-									vex.setOwnerUUID(player.getUUID());
-									vex.setLimitedLife(20 * 60);
-									level.addFreshEntityWithPassengers(vex);
-								}
-							}
-							player.gameEvent(GameEvent.ENTITY_PLACE, player);
-
-							if (player instanceof ServerPlayer serverPlayer) {
-								ModAdvancements.SPELL_CONJURATION_PILLAGER_TRIGGER.trigger(serverPlayer);
-							}
-						}
-					});
-				}
-			}
-
-
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), usingItem) > 0 && useData.useTicks > 40) {
-				if (usingItem.getItem() instanceof PillagerScrollItem pillagerScrollItem) {
-					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-						int cost = pillagerScrollItem.getManaCost(usingItem, player);
-						if (mana.getMana() >= cost || player.getAbilities().instabuild) {
-							if (!player.getAbilities().instabuild) mana.reduceMana((ServerPlayer) player, cost);
-							useData.active = false;
-							stopPlayerUse(level, player, usingItem, false);
-							player.getCooldowns().addCooldown(ModItems.PILLAGER_SCROLL.get(), 15);
-							level.playSound(null, player.getX(), player.getY(), player.getZ(),
-									RPGSounds.SPELL_ILLUSION_PILLAGER.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-							player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 1200, 0));
-							player.addEffect(new MobEffectInstance(ModEffects.MIRRORING.get(), 1200, 3));
-							double radius = 15.0;
-							AABB aabb = player.getBoundingBox().inflate(radius);
-							List<LivingEntity> nearbyEntities = level.getEntitiesOfClass(LivingEntity.class, aabb,
-									p -> p != player && p.isAlive() && !p.isSpectator());
-
-							for (LivingEntity target : nearbyEntities) {
-								if (canSeePlayer(target, player)) {
-									Vec3 eyePos = player.getEyePosition();
-									Vec3 playerEyePos = target.getEyePosition();
-									double distance = Math.max(0, 15D - eyePos.distanceTo(playerEyePos));
-									target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, (int) (400D * (distance / 15D)), 0));
-								}
-							}
-							player.gameEvent(GameEvent.ENTITY_INTERACT, player);
-							if (player instanceof ServerPlayer serverPlayer)
-								ModAdvancements.SPELL_ILLUSION_PILLAGER_TRIGGER.trigger(serverPlayer);
-						}
-					});
-				}
-			}
-		}
-	}
-
-	private static boolean canSeePlayer(LivingEntity entity, Player owner) {
-		if (entity instanceof Player player && player.isCreative()) return false;
-		if (entity.isSpectator()) return false;
-		Vec3 eyePos = owner.getEyePosition();
-
-		Vec3 playerEyePos = entity.getEyePosition();
-
-		double distance = eyePos.distanceTo(playerEyePos);
-		if (distance > 40D) {
-			return false;
-		}
-
-		ClipContext context = new ClipContext(eyePos, playerEyePos,
-				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null);
-
-		BlockHitResult hitResult = entity.level().clip(context);
-
-		if (hitResult.getType() != HitResult.Type.MISS) {
-			double distanceToHit = hitResult.getLocation().distanceTo(eyePos);
-			double distanceToPlayer = playerEyePos.distanceTo(eyePos);
-
-			if (distanceToHit < distanceToPlayer - 0.1) {
-				return false;
-			}
-		}
-
-		return true;
-	}
-
-	private static boolean hasAnyEnchantForContinuation(ItemStack stack, Player player) {
-		return EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), stack) > 0 ||
-				(EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), stack) > 0) ||
-				(EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), stack) > 0) ||
-				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), stack) > 0;
-	}
-
-	public static class PlayerUseData {
-		private int useTicks;
-		private int lastManaTick;
-		public boolean active;
-		public UUID currentTargetUUID = null;
-		public int attackTime = 0;
-
-		public PlayerUseData(UUID playerId, long startTime) {
-			this.useTicks = 0;
-			this.lastManaTick = 0;
-			this.active = true;
-		}
-
-		public void tick() {
-			useTicks++;
 		}
 	}
 
@@ -1086,6 +1079,22 @@ public class PillagerScrollItem extends ScrollItem {
 	public int textLength(ItemStack item) {
 		if (item.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) return 35;
 		else return super.textLength(item);
+	}
+
+	@Override
+	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+		if (ItemStack.isSameItem(oldStack, newStack)) {
+			boolean enchantmentsEqual = EnchantmentHelper.getEnchantments(oldStack).equals(EnchantmentHelper.getEnchantments(newStack));
+			boolean colorsEqual = getSelectedColor(oldStack) == getSelectedColor(newStack);
+			return !(enchantmentsEqual && colorsEqual);
+		} else {
+			return true;
+		}
+	}
+
+	@Override
+	public boolean hasSelectedColor(ItemStack item) {
+		return item.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0;
 	}
 
 	public enum Color {
@@ -1110,6 +1119,15 @@ public class PillagerScrollItem extends ScrollItem {
 
 		Color(String name) {
 			this.name = name;
+		}
+
+		public static Color fromName(String name) {
+			for (Color type : values()) {
+				if (type.name.equals(name)) {
+					return type;
+				}
+			}
+			return RED;
 		}
 
 		public String getName() {
@@ -1178,45 +1196,23 @@ public class PillagerScrollItem extends ScrollItem {
 				case PINK -> 15;
 			};
 		}
+	}
 
-		public static Color fromName(String name) {
-			for (Color type : values()) {
-				if (type.name.equals(name)) {
-					return type;
-				}
-			}
-			return RED;
+	public static class PlayerUseData {
+		public boolean active;
+		public UUID currentTargetUUID = null;
+		public int attackTime = 0;
+		private int useTicks;
+		private final int lastManaTick;
+
+		public PlayerUseData(UUID playerId, long startTime) {
+			this.useTicks = 0;
+			this.lastManaTick = 0;
+			this.active = true;
 		}
-	}
 
-	public static Color getSelectedColor(ItemStack stack) {
-		if (stack.hasTag()) {
-			CompoundTag tag = stack.getTag();
-			if (tag.contains("SelectedColor")) {
-				return Color.fromName(tag.getString("SelectedColor"));
-			}
+		public void tick() {
+			useTicks++;
 		}
-		return Color.RED;
-	}
-
-	public static void setSelectedColor(ItemStack stack, Color color) {
-		CompoundTag tag = stack.getOrCreateTag();
-		tag.putString("SelectedColor", color.getName());
-	}
-
-	@Override
-	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
-		if (ItemStack.isSameItem(oldStack, newStack)) {
-			boolean enchantmentsEqual = EnchantmentHelper.getEnchantments(oldStack).equals(EnchantmentHelper.getEnchantments(newStack));
-			boolean colorsEqual = getSelectedColor(oldStack) == getSelectedColor(newStack);
-			return !(enchantmentsEqual && colorsEqual);
-		} else {
-			return true;
-		}
-	}
-
-	@Override
-	public boolean hasSelectedColor(ItemStack item) {
-		return item.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0;
 	}
 }

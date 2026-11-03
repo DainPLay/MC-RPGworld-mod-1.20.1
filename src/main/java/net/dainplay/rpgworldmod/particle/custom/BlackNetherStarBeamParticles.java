@@ -68,10 +68,10 @@ public class BlackNetherStarBeamParticles extends TextureSheetParticle {
 			float[] chosen = colors[pLevel.random.nextInt(colors.length)];
 			netherStarBeamParticle.setColor(chosen[0], chosen[1], chosen[2]);
 
-			netherStarBeamParticle.yd *= (double) 0.2F;
+			netherStarBeamParticle.yd *= 0.2F;
 			if (pXSpeed == 0.0D && pZSpeed == 0.0D) {
-				netherStarBeamParticle.xd *= (double) 0.1F;
-				netherStarBeamParticle.zd *= (double) 0.1F;
+				netherStarBeamParticle.xd *= 0.1F;
+				netherStarBeamParticle.zd *= 0.1F;
 			}
 
 			netherStarBeamParticle.setLifetime((int) (8.0D / (pLevel.random.nextDouble() * 0.8D + 0.2D)));

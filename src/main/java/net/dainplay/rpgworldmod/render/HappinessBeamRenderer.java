@@ -135,7 +135,7 @@ public class HappinessBeamRenderer {
 	}
 
 	private static void vertex4(VertexConsumer pConsumer, Matrix4f pMatrix, float p_253649_, float p_253694_) {
-		pConsumer.vertex(pMatrix, 0.0F, p_253649_, 1.0F * p_253694_)
+		pConsumer.vertex(pMatrix, 0.0F, p_253649_, p_253694_)
 				.color(0, 0, 0, 0).endVertex();
 	}
 }

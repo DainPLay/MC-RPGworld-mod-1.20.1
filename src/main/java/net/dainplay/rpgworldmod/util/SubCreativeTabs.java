@@ -70,12 +70,12 @@ public class SubCreativeTabs {
 		if (this.tab != null) this.tab.setY(y);
 	}
 
-	public void setIndex(int index) {
-		if (this.tab != null) this.index = index;
-	}
-
 	public int getIndex() {
 		return this.index;
+	}
+
+	public void setIndex(int index) {
+		if (this.tab != null) this.index = index;
 	}
 
 	public void populate(@Nullable HolderLookup.Provider provider) {
@@ -92,6 +92,12 @@ public class SubCreativeTabs {
 			}
 		});
 		this.populated = true;
+	}
+
+	public interface Output {
+		void accept(ItemLike item);
+
+		void accept(ItemStack stack);
 	}
 
 	public static class Builder {
@@ -112,11 +118,5 @@ public class SubCreativeTabs {
 			if (this.title == null) this.title = Component.empty();
 			return new SubCreativeTabs(this.title, new ArrayList<>(), this.populationLogic);
 		}
-	}
-
-	public interface Output {
-		void accept(ItemLike item);
-
-		void accept(ItemStack stack);
 	}
 }

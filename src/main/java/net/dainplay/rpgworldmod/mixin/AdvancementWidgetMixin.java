@@ -30,22 +30,60 @@ import java.util.Set;
 
 @Mixin(AdvancementWidget.class)
 public abstract class AdvancementWidgetMixin implements IAdvancementWidgetAccess {
-	@Shadow @Final private AdvancementTab tab;
-	@Shadow @Final private Advancement advancement;
-	@Shadow @Final @Mutable private int x;
-	@Shadow @Final @Mutable private int y;
-	@Shadow @Nullable private AdvancementWidget parent;
-	@Shadow @Final private List<AdvancementWidget> children;
-	@Shadow @Final private DisplayInfo display;
+	@Shadow
+	@Final
+	private AdvancementTab tab;
+	@Shadow
+	@Final
+	private Advancement advancement;
+	@Shadow
+	@Final
+	@Mutable
+	private int x;
+	@Shadow
+	@Final
+	@Mutable
+	private int y;
+	@Shadow
+	@Nullable
+	private AdvancementWidget parent;
+	@Shadow
+	@Final
+	private List<AdvancementWidget> children;
+	@Shadow
+	@Final
+	private DisplayInfo display;
 
-	@Override public AdvancementWidget mp_getParent() { return this.parent; }
-	@Override public List<AdvancementWidget> mp_getChildren() { return this.children; }
-	@Override public Advancement mp_getAdvancement() { return this.advancement; }
-	@Override public void mp_setY(int y) { this.y = y; }
-	@Override public void mp_setX(int x) { this.x = x; }
-	@Override public boolean mp_isVisible() { return multiparents$isVisible(); }
+	@Override
+	public AdvancementWidget mp_getParent() {
+		return this.parent;
+	}
 
-	
+	@Override
+	public List<AdvancementWidget> mp_getChildren() {
+		return this.children;
+	}
+
+	@Override
+	public Advancement mp_getAdvancement() {
+		return this.advancement;
+	}
+
+	@Override
+	public void mp_setY(int y) {
+		this.y = y;
+	}
+
+	@Override
+	public void mp_setX(int x) {
+		this.x = x;
+	}
+
+	@Override
+	public boolean mp_isVisible() {
+		return multiparents$isVisible();
+	}
+
 
 	@Unique
 	private boolean multiparents$isDone(Advancement adv) {
@@ -115,7 +153,7 @@ public abstract class AdvancementWidgetMixin implements IAdvancementWidgetAccess
 			if (!seen.add(a)) continue;
 			AdvancementWidget w = this.tab.getWidget(a);
 			if (w != null && a.getDisplay() != null) {
-				if (((IAdvancementWidgetAccess)(Object)w).mp_isVisible()) {
+				if (((IAdvancementWidgetAccess) w).mp_isVisible()) {
 					return w;
 				}
 			}
@@ -124,7 +162,6 @@ public abstract class AdvancementWidgetMixin implements IAdvancementWidgetAccess
 		return null;
 	}
 
-	
 
 	@Inject(method = "setProgress", at = @At("TAIL"))
 	private void mp$onSetProgress(AdvancementProgress pProgress, CallbackInfo ci) {
@@ -136,14 +173,17 @@ public abstract class AdvancementWidgetMixin implements IAdvancementWidgetAccess
 	@Inject(method = "attachToParent", at = @At("HEAD"), cancellable = true)
 	private void multiparents$attachToParent(CallbackInfo ci) {
 		List<Advancement> parents = MultiParentHelper.getAllParents(this.advancement);
-		if (parents.isEmpty()) { ci.cancel(); return; }
+		if (parents.isEmpty()) {
+			ci.cancel();
+			return;
+		}
 
 		for (Advancement pa : parents) {
 			AdvancementWidget pw = multiparents$findVisibleAncestor(pa);
-			if (pw != null && pw != (Object)this) {
+			if (pw != null && pw != (Object) this) {
 				if (this.parent == null) this.parent = pw;
-				if (!pw.children.contains((AdvancementWidget)(Object)this)) {
-					pw.addChild((AdvancementWidget)(Object)this);
+				if (!pw.children.contains((AdvancementWidget) (Object) this)) {
+					pw.addChild((AdvancementWidget) (Object) this);
 				}
 			}
 		}
@@ -160,7 +200,7 @@ public abstract class AdvancementWidgetMixin implements IAdvancementWidgetAccess
 
 	@Inject(method = "draw", at = @At("HEAD"), cancellable = true)
 	private void multiparents$draw(GuiGraphics g, int pX, int pY, CallbackInfo ci) {
-		if (!MultiParentHelper.DRAWN.get().add((Object)this)) {
+		if (!MultiParentHelper.DRAWN.get().add(this)) {
 			ci.cancel();
 			return;
 		}
@@ -174,7 +214,7 @@ public abstract class AdvancementWidgetMixin implements IAdvancementWidgetAccess
 
 	@Inject(method = "drawConnectivity", at = @At("HEAD"), cancellable = true)
 	private void multiparents$drawConnectivity(GuiGraphics g, int pX, int pY, boolean shadow, CallbackInfo ci) {
-		if (!MultiParentHelper.CONN.get().add((Object)this)) {
+		if (!MultiParentHelper.CONN.get().add(this)) {
 			ci.cancel();
 			return;
 		}
@@ -188,7 +228,7 @@ public abstract class AdvancementWidgetMixin implements IAdvancementWidgetAccess
 		List<AdvancementWidget> pws = new ArrayList<>();
 		for (Advancement pa : parentsAdv) {
 			AdvancementWidget pw = multiparents$findVisibleAncestor(pa);
-			if (pw != null && pw != (Object)this && !pws.contains(pw)) {
+			if (pw != null && pw != (Object) this && !pws.contains(pw)) {
 				pws.add(pw);
 			}
 		}

@@ -13,8 +13,8 @@ import javax.annotation.Nullable;
 
 public class LeavesParticle extends RisingParticle {
 	protected final SpriteSet sprites;
-	private float rotSpeed;
 	private final float spinAcceleration;
+	private float rotSpeed;
 
 	LeavesParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, SpriteSet sprites) {
 		super(pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed);

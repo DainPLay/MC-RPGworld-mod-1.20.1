@@ -18,6 +18,10 @@ import net.minecraft.util.Mth;
 
 public class RazorleafModel extends EntityModel<Razorleaf> {
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(RPGworldMod.MOD_ID, "razorleaf"), "main");
+	private static final float ANIMATION_SMOOTHING = 0.05f;
+	private static final float MAX_PETAL_ROTATION = 0.5f;
+	private static final float MAX_LEAF_ROTATION = 0.2f;
+	private static final float TONGUE_SPEED = 0.5f;
 	public final ModelPart body;
 	public final ModelPart tongue;
 	public final ModelPart head;
@@ -35,12 +39,6 @@ public class RazorleafModel extends EntityModel<Razorleaf> {
 	public final ModelPart leaves3;
 	public final ModelPart leaf5;
 	public final ModelPart leaf6;
-
-
-	private static final float ANIMATION_SMOOTHING = 0.05f;
-	private static final float MAX_PETAL_ROTATION = 0.5f;
-	private static final float MAX_LEAF_ROTATION = 0.2f;
-	private static final float TONGUE_SPEED = 0.5f;
 
 	public RazorleafModel(ModelPart root) {
 		this.body = root.getChild("body");

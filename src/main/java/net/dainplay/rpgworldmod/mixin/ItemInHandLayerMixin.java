@@ -40,12 +40,63 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemInHandLayer.class)
 public class ItemInHandLayerMixin {
+	private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0D) / 2.0D);
 	ItemInHandLayer iihl = (ItemInHandLayer) (Object) this;
-
 	@Final
 	@Shadow
 	private ItemInHandRenderer itemInHandRenderer;
-	private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0D) / 2.0D);
+
+	private static void drawCubeFace(VertexConsumer consumer, Matrix4f matrix,
+									 float x1, float y1, float z1,
+									 float x2, float y2, float z2,
+									 float x3, float y3, float z3,
+									 float x4, float y4, float z4,
+									 float u1, float v1, float u2, float v2, float u3, float v3, float u4, float v4,
+									 float nx, float ny, float nz,
+									 int light) {
+		consumer.vertex(matrix, x1, y1, z1).color(1.0F, 1.0F, 1.0F, 1.0F).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+		consumer.vertex(matrix, x2, y2, z2).color(1.0F, 1.0F, 1.0F, 1.0F).uv(u2, v2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+		consumer.vertex(matrix, x3, y3, z3).color(1.0F, 1.0F, 1.0F, 1.0F).uv(u3, v3).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+		consumer.vertex(matrix, x4, y4, z4).color(1.0F, 1.0F, 1.0F, 1.0F).uv(u4, v4).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+	}
+
+	private static void drawColoredCubeFace(VertexConsumer consumer, Matrix4f matrix,
+											float x1, float y1, float z1,
+											float x2, float y2, float z2,
+											float x3, float y3, float z3,
+											float x4, float y4, float z4,
+											int r, int g, int b, int a,
+											float nx, float ny, float nz,
+											int light) {
+		consumer.vertex(matrix, x1, y1, z1).color(r, g, b, a).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+		consumer.vertex(matrix, x2, y2, z2).color(r, g, b, a).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+		consumer.vertex(matrix, x3, y3, z3).color(r, g, b, a).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+		consumer.vertex(matrix, x4, y4, z4).color(r, g, b, a).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+	}
+
+	private static void vertex01(VertexConsumer consumer, Matrix4f matrix, int alpha, int r, int g, int b) {
+		consumer.vertex(matrix, 0.0F, 0.0F, 0.0F)
+				.color(r, g, b, alpha)
+				.endVertex();
+	}
+
+	private static void vertex2(VertexConsumer consumer, Matrix4f matrix, float length, float width, int r, int g, int b) {
+		consumer.vertex(matrix, -HALF_SQRT_3 * width, length, -0.5F * width)
+				.color(r, g, b, 0)
+				.endVertex();
+	}
+
+	private static void vertex3(VertexConsumer consumer, Matrix4f matrix, float length, float width, int r, int g, int b) {
+		consumer.vertex(matrix, HALF_SQRT_3 * width, length, -0.5F * width)
+				.color(r, g, b, 0)
+				.endVertex();
+	}
+
+	private static void vertex4(VertexConsumer consumer, Matrix4f matrix, float length, float width, int r, int g, int b) {
+		consumer.vertex(matrix, 0.0F, length, width)
+				.color(r, g, b, 0)
+				.endVertex();
+	}
 
 	@Inject(method = "renderArmWithItem", at = @At(value = "HEAD"), cancellable = true)
 	private void renderOrbitingItemTexture(
@@ -116,7 +167,7 @@ public class ItemInHandLayerMixin {
 					hsX = 0.1125F;
 				}
 			} else {
-				poseStack.translate((float) (flag ? orbitingItem.getX(itemStack, entity) * -1 : orbitingItem.getX(itemStack, entity)), orbitingItem.getY(itemStack, entity), orbitingItem.getZ(itemStack, entity));
+				poseStack.translate(flag ? orbitingItem.getX(itemStack, entity) * -1 : orbitingItem.getX(itemStack, entity), orbitingItem.getY(itemStack, entity), orbitingItem.getZ(itemStack, entity));
 
 				Matrix4f originalMatrix = poseStack.last().pose();
 				Vector3f handPosition = originalMatrix.getTranslation(new Vector3f());
@@ -329,7 +380,7 @@ public class ItemInHandLayerMixin {
 
 			((ArmedModel) iihl.getParentModel()).translateToHand(arm, poseStack);
 			boolean flag = arm == HumanoidArm.LEFT;
-			poseStack.translate((float) (flag ? staffItem.getX(itemStack, entity, false) * -1 : staffItem.getX(itemStack, entity, true)), staffItem.getY(itemStack, entity, !flag), staffItem.getZ(itemStack, entity, !flag));
+			poseStack.translate(flag ? staffItem.getX(itemStack, entity, false) * -1 : staffItem.getX(itemStack, entity, true), staffItem.getY(itemStack, entity, !flag), staffItem.getZ(itemStack, entity, !flag));
 
 			Matrix4f originalMatrix = poseStack.last().pose();
 			Vector3f handPosition = originalMatrix.getTranslation(new Vector3f());
@@ -426,36 +477,6 @@ public class ItemInHandLayerMixin {
 		}
 	}
 
-
-	private static void drawCubeFace(VertexConsumer consumer, Matrix4f matrix,
-									 float x1, float y1, float z1,
-									 float x2, float y2, float z2,
-									 float x3, float y3, float z3,
-									 float x4, float y4, float z4,
-									 float u1, float v1, float u2, float v2, float u3, float v3, float u4, float v4,
-									 float nx, float ny, float nz,
-									 int light) {
-		consumer.vertex(matrix, x1, y1, z1).color(1.0F, 1.0F, 1.0F, 1.0F).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-		consumer.vertex(matrix, x2, y2, z2).color(1.0F, 1.0F, 1.0F, 1.0F).uv(u2, v2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-		consumer.vertex(matrix, x3, y3, z3).color(1.0F, 1.0F, 1.0F, 1.0F).uv(u3, v3).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-		consumer.vertex(matrix, x4, y4, z4).color(1.0F, 1.0F, 1.0F, 1.0F).uv(u4, v4).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-	}
-
-	private static void drawColoredCubeFace(VertexConsumer consumer, Matrix4f matrix,
-											float x1, float y1, float z1,
-											float x2, float y2, float z2,
-											float x3, float y3, float z3,
-											float x4, float y4, float z4,
-											int r, int g, int b, int a,
-											float nx, float ny, float nz,
-											int light) {
-		consumer.vertex(matrix, x1, y1, z1).color(r, g, b, a).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-		consumer.vertex(matrix, x2, y2, z2).color(r, g, b, a).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-		consumer.vertex(matrix, x3, y3, z3).color(r, g, b, a).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-		consumer.vertex(matrix, x4, y4, z4).color(r, g, b, a).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-	}
-
-
 	private void renderSummonBeams(PoseStack poseStack, MultiBufferSource buffer, int packedLight, float progress, float ageTicks) {
 		VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lightning());
 		poseStack.pushPose();
@@ -492,31 +513,6 @@ public class ItemInHandLayerMixin {
 			poseStack.popPose();
 		}
 		poseStack.popPose();
-	}
-
-
-	private static void vertex01(VertexConsumer consumer, Matrix4f matrix, int alpha, int r, int g, int b) {
-		consumer.vertex(matrix, 0.0F, 0.0F, 0.0F)
-				.color(r, g, b, alpha)
-				.endVertex();
-	}
-
-	private static void vertex2(VertexConsumer consumer, Matrix4f matrix, float length, float width, int r, int g, int b) {
-		consumer.vertex(matrix, -HALF_SQRT_3 * width, length, -0.5F * width)
-				.color(r, g, b, 0)
-				.endVertex();
-	}
-
-	private static void vertex3(VertexConsumer consumer, Matrix4f matrix, float length, float width, int r, int g, int b) {
-		consumer.vertex(matrix, HALF_SQRT_3 * width, length, -0.5F * width)
-				.color(r, g, b, 0)
-				.endVertex();
-	}
-
-	private static void vertex4(VertexConsumer consumer, Matrix4f matrix, float length, float width, int r, int g, int b) {
-		consumer.vertex(matrix, 0.0F, length, 1.0F * width)
-				.color(r, g, b, 0)
-				.endVertex();
 	}
 
 }

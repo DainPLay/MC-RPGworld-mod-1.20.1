@@ -28,12 +28,28 @@ public class BoundCampfireBlockRenderer implements BlockEntityRenderer<BoundCamp
 	static Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
 	private final ItemRenderer itemRenderer;
 
+	public BoundCampfireBlockRenderer(BlockEntityRendererProvider.Context pContext) {
+		this.itemRenderer = pContext.getItemRenderer();
+	}
+
 	public static void setCamera(Camera value) {
 		camera = value;
 	}
 
-	public BoundCampfireBlockRenderer(BlockEntityRendererProvider.Context pContext) {
-		this.itemRenderer = pContext.getItemRenderer();
+	private static void vertex01(VertexConsumer pConsumer, Matrix4f pMatrix, int pAlpha, int r, int g, int b) {
+		pConsumer.vertex(pMatrix, 0.0F, 0.0F, 0.0F).color(r, g, b, pAlpha).endVertex();
+	}
+
+	private static void vertex2(VertexConsumer pConsumer, Matrix4f pMatrix, float length, float width, int r, int g, int b) {
+		pConsumer.vertex(pMatrix, -HALF_SQRT_3 * width, length, -0.5F * width).color(r, g, b, 0).endVertex();
+	}
+
+	private static void vertex3(VertexConsumer pConsumer, Matrix4f pMatrix, float length, float width, int r, int g, int b) {
+		pConsumer.vertex(pMatrix, HALF_SQRT_3 * width, length, -0.5F * width).color(r, g, b, 0).endVertex();
+	}
+
+	private static void vertex4(VertexConsumer pConsumer, Matrix4f pMatrix, float length, float width, int r, int g, int b) {
+		pConsumer.vertex(pMatrix, 0.0F, length, width).color(r, g, b, 0).endVertex();
 	}
 
 	@Override
@@ -132,22 +148,5 @@ public class BoundCampfireBlockRenderer implements BlockEntityRenderer<BoundCamp
 			pPoseStack.popPose();
 		}
 		pPoseStack.popPose();
-	}
-
-
-	private static void vertex01(VertexConsumer pConsumer, Matrix4f pMatrix, int pAlpha, int r, int g, int b) {
-		pConsumer.vertex(pMatrix, 0.0F, 0.0F, 0.0F).color(r, g, b, pAlpha).endVertex();
-	}
-
-	private static void vertex2(VertexConsumer pConsumer, Matrix4f pMatrix, float length, float width, int r, int g, int b) {
-		pConsumer.vertex(pMatrix, -HALF_SQRT_3 * width, length, -0.5F * width).color(r, g, b, 0).endVertex();
-	}
-
-	private static void vertex3(VertexConsumer pConsumer, Matrix4f pMatrix, float length, float width, int r, int g, int b) {
-		pConsumer.vertex(pMatrix, HALF_SQRT_3 * width, length, -0.5F * width).color(r, g, b, 0).endVertex();
-	}
-
-	private static void vertex4(VertexConsumer pConsumer, Matrix4f pMatrix, float length, float width, int r, int g, int b) {
-		pConsumer.vertex(pMatrix, 0.0F, length, 1.0F * width).color(r, g, b, 0).endVertex();
 	}
 }

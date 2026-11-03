@@ -94,10 +94,32 @@ public class DaggerItem extends TieredItem implements Vanishable, RPGtooltip {
 		super(pTier, pProperties);
 		this.attackDamage = (float) pAttackDamageModifier + pTier.getAttackDamageBonus();
 		ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-		builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", (double) this.attackDamage, AttributeModifier.Operation.ADDITION));
-		builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", (double) pAttackSpeedModifier, AttributeModifier.Operation.ADDITION));
+		builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", this.attackDamage, AttributeModifier.Operation.ADDITION));
+		builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", pAttackSpeedModifier, AttributeModifier.Operation.ADDITION));
 		this.defaultModifiers = builder.build();
 		this.attackCooldown = Math.max(1, (int) ((6F / pTier.getSpeed()) * 20));
+	}
+
+	public static void addDaggerReachModifier(Player player) {
+		AttributeInstance entityReach = player.getAttribute(ForgeMod.ENTITY_REACH.get());
+		if (entityReach != null) {
+			removeDaggerReachModifier(player);
+
+			AttributeModifier modifier = new AttributeModifier(
+					DAGGER_REACH_MODIFIER_UUID,
+					"Dagger reach",
+					-0.75,
+					AttributeModifier.Operation.ADDITION
+			);
+			entityReach.addTransientModifier(modifier);
+		}
+	}
+
+	public static void removeDaggerReachModifier(Player player) {
+		AttributeInstance entityReach = player.getAttribute(ForgeMod.ENTITY_REACH.get());
+		if (entityReach != null) {
+			entityReach.removeModifier(DAGGER_REACH_MODIFIER_UUID);
+		}
 	}
 
 	public float getDamage() {
@@ -133,7 +155,6 @@ public class DaggerItem extends TieredItem implements Vanishable, RPGtooltip {
 	public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot pEquipmentSlot) {
 		return pEquipmentSlot == EquipmentSlot.MAINHAND ? this.defaultModifiers : super.getDefaultAttributeModifiers(pEquipmentSlot);
 	}
-
 
 	@Override
 	public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
@@ -445,13 +466,13 @@ public class DaggerItem extends TieredItem implements Vanishable, RPGtooltip {
 				player.setLastHurtMob(target);
 
 				if (target instanceof LivingEntity) {
-					EnchantmentHelper.doPostHurtEffects((LivingEntity) target, player);
+					EnchantmentHelper.doPostHurtEffects(target, player);
 				}
 				EnchantmentHelper.doPostDamageEffects(player, target);
 
 				if (!player.level().isClientSide && !daggerStack.isEmpty() && target instanceof LivingEntity) {
 					ItemStack copy = daggerStack.copy();
-					daggerStack.hurtEnemy((LivingEntity) target, player);
+					daggerStack.hurtEnemy(target, player);
 					if (daggerStack.isEmpty()) {
 						ForgeEventFactory.onPlayerDestroyItem(player, copy, hand);
 						player.setItemInHand(hand, ItemStack.EMPTY);
@@ -619,7 +640,6 @@ public class DaggerItem extends TieredItem implements Vanishable, RPGtooltip {
 		}
 	}
 
-
 	private float getDamageForDaggerStab(LivingEntity entity, ItemStack daggerStack, LivingEntity target, InteractionHand hand) {
 		AttributeInstance attackAttribute = entity.getAttribute(Attributes.ATTACK_DAMAGE);
 		double current = attackAttribute != null ? attackAttribute.getValue() : 1.0;
@@ -629,7 +649,6 @@ public class DaggerItem extends TieredItem implements Vanishable, RPGtooltip {
 		float daggerDamage = ((DaggerItem) daggerStack.getItem()).getDamage();
 		return (float) current + daggerDamage;
 	}
-
 
 	private double getItemDamageBonus(ItemStack stack, EquipmentSlot slot) {
 		double bonus = 0;
@@ -642,28 +661,6 @@ public class DaggerItem extends TieredItem implements Vanishable, RPGtooltip {
 			}
 		}
 		return bonus;
-	}
-
-	public static void addDaggerReachModifier(Player player) {
-		AttributeInstance entityReach = player.getAttribute(ForgeMod.ENTITY_REACH.get());
-		if (entityReach != null) {
-			removeDaggerReachModifier(player);
-
-			AttributeModifier modifier = new AttributeModifier(
-					DAGGER_REACH_MODIFIER_UUID,
-					"Dagger reach",
-					-0.75,
-					AttributeModifier.Operation.ADDITION
-			);
-			entityReach.addTransientModifier(modifier);
-		}
-	}
-
-	public static void removeDaggerReachModifier(Player player) {
-		AttributeInstance entityReach = player.getAttribute(ForgeMod.ENTITY_REACH.get());
-		if (entityReach != null) {
-			entityReach.removeModifier(DAGGER_REACH_MODIFIER_UUID);
-		}
 	}
 
 	public UseAnim getUseAnimation(ItemStack pStack) {

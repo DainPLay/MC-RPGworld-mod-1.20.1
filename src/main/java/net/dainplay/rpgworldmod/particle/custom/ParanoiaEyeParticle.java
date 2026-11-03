@@ -12,28 +12,20 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 
 public class ParanoiaEyeParticle extends TextureSheetParticle {
-	private final SpriteSet sprites;
-	private final int totalLifetime;
-	private final double blinkStartOffset;
-
-
 	private static final int CLOSED_EYE_TICKS = 2;
 	private static final int HALF_CLOSED_TICKS = 2;
 	private static final int BLINK_SEQUENCE_TICKS = 6;
 	private static final int CLOSING_SEQUENCE_TICKS = 4;
-
-
 	private static final int MIN_LIFETIME = 120;
 	private static final int MAX_LIFETIME = 240;
-
-
 	private static final float MAX_FADE_DISTANCE = 5.0f;
 	private static final float MIN_FADE_DISTANCE = 4.0f;
-
-
 	private static final int SPRITE_CLOSED = 1;
 	private static final int SPRITE_HALF_CLOSED = 2;
 	private static final int SPRITE_OPEN = 3;
+	private final SpriteSet sprites;
+	private final int totalLifetime;
+	private final double blinkStartOffset;
 
 	protected ParanoiaEyeParticle(ClientLevel level, double x, double y, double z,
 								  SpriteSet spriteSet, int lifetime) {
@@ -175,7 +167,7 @@ public class ParanoiaEyeParticle extends TextureSheetParticle {
 		} else if (distance <= MIN_FADE_DISTANCE) {
 			return 0.0f;
 		} else {
-			float normalizedDistance = (distance - MIN_FADE_DISTANCE) / (MAX_FADE_DISTANCE - MIN_FADE_DISTANCE);
+			float normalizedDistance = (distance - MIN_FADE_DISTANCE);
 			return Mth.clamp(normalizedDistance, 0.0f, 1.0f);
 		}
 	}

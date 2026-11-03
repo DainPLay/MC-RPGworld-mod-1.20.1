@@ -102,31 +102,259 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 public class MosquitoSwarm extends Monster implements OwnableEntity {
+	protected static final EntityDataAccessor<Optional<UUID>> DATA_OWNERUUID_ID = SynchedEntityData.defineId(MosquitoSwarm.class, EntityDataSerializers.OPTIONAL_UUID);
 	private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(MosquitoSwarm.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Boolean> DATA_DEALT_DAMAGE = SynchedEntityData.defineId(MosquitoSwarm.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> DATA_SWARM_SIZE = SynchedEntityData.defineId(MosquitoSwarm.class, EntityDataSerializers.INT);
-	protected static final EntityDataAccessor<Optional<UUID>> DATA_OWNERUUID_ID = SynchedEntityData.defineId(MosquitoSwarm.class, EntityDataSerializers.OPTIONAL_UUID);
 	private static final EntityDataAccessor<Integer> DATA_OWNER_TIMER = SynchedEntityData.defineId(MosquitoSwarm.class, EntityDataSerializers.INT);
 	private static final UUID INVULNERABILITY_MODIFIER_UUID = UUID.fromString("d3064e68-58ff-4826-a2f9-cb8880749c6a");
 	private static final String INVULNERABILITY_MODIFIER_NAME = "Mosquitos";
-	private int transformationCheckTimer = 0;
-	private int attackCooldown = 0;
 	private static final int MERGE_CHECK_INTERVAL = 10;
-	private int mergeCheckTimer = 0;
-	private LivingEntity cachedOwner = null;
 	private static final int MAX_OWNER_TIMER = 200;
 	private static final int TELEPORT_DISTANCE_THRESHOLD = 20;
 	private static final int FAR_DISTANCE_THRESHOLD = 45;
-	private int pathCheckTimer = 0;
-	private int ownerCheckTimer = 0;
 	private static final int PATH_CHECK_INTERVAL = 5;
 	private static final float SPECIAL_EFFECT_CHANCE = 0.1F;
+	private int transformationCheckTimer = 0;
+	private int attackCooldown = 0;
+	private int mergeCheckTimer = 0;
+	private LivingEntity cachedOwner = null;
+	private int pathCheckTimer = 0;
+	private int ownerCheckTimer = 0;
 
 	public MosquitoSwarm(EntityType<? extends MosquitoSwarm> p_32219_, Level p_32220_) {
 		super(p_32219_, p_32220_);
 		this.moveControl = new FlyingMoveControl(this, 10, true);
 		this.blocksBuilding = false;
 		this.applyInvulnerability();
+	}
+
+	static boolean checkVisibility(LivingEntity entity, Item item) {
+		AtomicBoolean cosmetic = new AtomicBoolean(false);
+		CuriosApi.getCuriosInventory(entity)
+				.ifPresent(handler -> handler.getCurios().forEach((id, stacksHandler) -> {
+					IDynamicStackHandler stackHandler = stacksHandler.getStacks();
+					IDynamicStackHandler cosmeticStacksHandler = stacksHandler.getCosmeticStacks();
+
+					for (int i = 0; i < stackHandler.getSlots(); i++) {
+						ItemStack stack = cosmeticStacksHandler.getStackInSlot(i);
+						NonNullList<Boolean> renderStates = stacksHandler.getRenders();
+						boolean renderable = renderStates.size() > i && renderStates.get(i);
+
+						if (stack.isEmpty() && renderable) {
+							if (stackHandler.getStackInSlot(i).getItem() == item)
+								cosmetic.set(true);
+						}
+					}
+				}));
+		return cosmetic.get();
+	}
+
+	public static void spawnBlock(LivingEntity entity, int amp, UUID ownerId) {
+		if (!entity.level().isClientSide) {
+			Level level = entity.level();
+			BlockPos pos = entity.blockPosition();
+
+
+			if (entity instanceof MosquitoSwarm swarm && swarm.getOwner() != null) {
+				swarm.giveOrDropChitinPowderToOwner(amp);
+				swarm.proceedKill();
+				return;
+			}
+
+			if (ownerId != null) {
+				giveOrDropChitinPowderToOwner(entity.level(), ownerId, amp);
+				return;
+			}
+
+
+			boolean placed = placeMosquitoBlockAtPosition(entity, pos);
+
+			if (placed) {
+				if (level instanceof ServerLevel serverLevel) {
+					serverLevel.sendParticles(ModParticles.MOSQUITOS.get(),
+							entity.getX(), entity.getY() + 0.5, entity.getZ(),
+							20, 0.5, 0.5, 0.5, 0.05);
+				}
+				switch (amp) {
+					case 1 -> entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
+					case 2 -> {
+						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
+						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
+					}
+					default -> {
+					}
+				}
+			} else {
+				switch (amp) {
+					case 1 -> {
+						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
+						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
+					}
+					case 2 -> {
+						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
+						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
+						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
+					}
+					default -> entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
+				}
+			}
+			if (entity instanceof MosquitoSwarm swarm && swarm.canMakeSound())
+				entity.playSound(RPGSounds.MOSQUITO_SWARM_DEATH.get(), 1.0F, 1.0F);
+
+		}
+	}
+
+	private static boolean placeMosquitoBlockAtPosition(LivingEntity entity, BlockPos centerPos) {
+		List<Direction> stickyDirections = findStickyBlocks(entity, centerPos);
+
+		if (!stickyDirections.isEmpty()) {
+			Direction stickyDir = stickyDirections.get(0);
+			return placeMosquitoBlockOnFace(entity, centerPos, stickyDir);
+		}
+
+		Direction solidDirection = findNearestSolidBlock(entity, centerPos);
+
+		if (solidDirection != null) {
+			return placeMosquitoBlockOnFace(entity, centerPos, solidDirection.getOpposite());
+		}
+
+		return false;
+	}
+
+	static private List<Direction> findStickyBlocks(LivingEntity entity, BlockPos centerPos) {
+		List<Direction> stickyDirections = new ArrayList<>();
+		Level level = entity.level();
+
+		for (int yOffset = 0; yOffset >= -3; yOffset--) {
+			BlockPos checkCenterPos = centerPos.offset(0, yOffset, 0);
+
+			for (Direction direction : Direction.values()) {
+				BlockPos checkPos = checkCenterPos.relative(direction);
+				BlockState state = level.getBlockState(checkPos);
+
+				if (canAttachTo(level, direction, checkPos, state)) {
+					if (state.is(ModTags.Blocks.STICKY_FOR_MOSQUITOS)) {
+						stickyDirections.add(direction);
+						return stickyDirections;
+					}
+				}
+			}
+		}
+
+		return stickyDirections;
+	}
+
+	private static Direction findNearestSolidBlock(LivingEntity entity, BlockPos centerPos) {
+		Level level = entity.level();
+		Map<Direction, Double> solidBlocks = new HashMap<>();
+
+		for (int yOffset = 0; yOffset >= -3; yOffset--) {
+			BlockPos checkCenterPos = centerPos.offset(0, yOffset, 0);
+
+			for (Direction direction : Direction.values()) {
+				BlockPos checkPos = checkCenterPos.relative(direction);
+				BlockState state = level.getBlockState(checkPos);
+
+				if (canAttachTo(level, direction, checkPos, state)) {
+					double distance = centerPos.distSqr(checkPos);
+					solidBlocks.put(direction, distance);
+				}
+			}
+		}
+
+		if (!solidBlocks.isEmpty()) {
+			return Collections.min(solidBlocks.entrySet(),
+					Map.Entry.comparingByValue()).getKey();
+		}
+
+		return null;
+	}
+
+	private static boolean canAttachTo(BlockGetter level, Direction direction, BlockPos pos, BlockState state) {
+		return Block.isFaceFull(state.getBlockSupportShape(level, pos), direction.getOpposite())
+				|| Block.isFaceFull(state.getCollisionShape(level, pos), direction.getOpposite()) || state.is(ModTags.Blocks.STICKY_FOR_MOSQUITOS);
+	}
+
+	private static boolean placeMosquitoBlockOnFace(LivingEntity entity, BlockPos centerPos, Direction face) {
+		Level level = entity.level();
+
+		BlockPos mosquitoBlockPos = centerPos;
+		BlockState currentState = level.getBlockState(mosquitoBlockPos);
+
+		if (!currentState.isAir() && !currentState.canBeReplaced()) {
+			return false;
+		}
+
+		BlockState mosquitoBlockState = ModBlocks.MOSQUITOS.get().defaultBlockState();
+
+		mosquitoBlockState = mosquitoBlockState.setValue(MultifaceBlock.getFaceProperty(face), true);
+
+		if (canAttachTo(level, face, mosquitoBlockPos.relative(face),
+				level.getBlockState(mosquitoBlockPos.relative(face)))) {
+			level.setBlock(mosquitoBlockPos, mosquitoBlockState, 3);
+			return true;
+		}
+
+		return false;
+	}
+
+	public static boolean checkMosquitoSwarmSpawnRules(EntityType<MosquitoSwarm> mosquitoSwarm, LevelAccessor level, MobSpawnType type, BlockPos blockPos, RandomSource random) {
+		return hasRieLeavesAboveBlock(level, blockPos) && (level.dayTime() % 24000) >= 0 && (level.dayTime() % 24000) < 12300 && !level.getLevelData().isRaining() && !level.getLevelData().isThundering();
+	}
+
+	public static boolean hasRieLeavesAboveBlock(LevelAccessor world, BlockPos pos) {
+		int y = pos.getY() + 1;
+		while (y < world.getMaxBuildHeight()) {
+			BlockPos blockAbovePos = new BlockPos(pos.getX(), y, pos.getZ());
+			BlockState blockState = world.getBlockState(blockAbovePos);
+
+			if (!blockState.isAir()) {
+				Block blockAbove = blockState.getBlock();
+				return blockAbove == ModBlocks.RIE_LEAVES.get();
+			}
+			y++;
+		}
+		return false;
+	}
+
+	public static AttributeSupplier.Builder createAttributes() {
+		return Monster.createMonsterAttributes()
+				.add(Attributes.MAX_HEALTH, 1D)
+				.add(Attributes.ATTACK_DAMAGE, 0.0D)
+				.add(Attributes.FLYING_SPEED, 1.2F)
+				.add(Attributes.MOVEMENT_SPEED, 1.2F)
+				.add(Attributes.FOLLOW_RANGE, 24.0D)
+				.add(Attributes.ATTACK_KNOCKBACK, 0.0D);
+	}
+
+	private static void giveOrDropChitinPowderToOwner(Level level, UUID ownerId, int count) {
+		if (count <= 0) return;
+		LivingEntity owner = null;
+		if (level instanceof ServerLevel serverLevel) {
+			Entity entity = serverLevel.getEntity(ownerId);
+			if (entity instanceof LivingEntity livingEntity) {
+				owner = livingEntity;
+			}
+		}
+		if (owner == null) {
+			return;
+		}
+		int penalty = 0;
+		for (int i = 0; i < count; i++) {
+			if (owner.getRandom().nextFloat() <= 0.2f) {
+				penalty++;
+			}
+		}
+		count -= penalty;
+		if (count <= 0) return;
+
+		if (owner instanceof Player player) {
+			ItemStack stack = new ItemStack(ModItems.CHITIN_POWDER.get(), count);
+			if (!player.addItem(stack)) {
+				player.drop(stack, false);
+			}
+		}
 	}
 
 	@Nullable
@@ -176,27 +404,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		if (slotResult.isEmpty()) {
 			transformIntoBlock(this.getSize());
 		}
-	}
-
-	static boolean checkVisibility(LivingEntity entity, Item item) {
-		AtomicBoolean cosmetic = new AtomicBoolean(false);
-		CuriosApi.getCuriosInventory(entity)
-				.ifPresent(handler -> handler.getCurios().forEach((id, stacksHandler) -> {
-					IDynamicStackHandler stackHandler = stacksHandler.getStacks();
-					IDynamicStackHandler cosmeticStacksHandler = stacksHandler.getCosmeticStacks();
-
-					for (int i = 0; i < stackHandler.getSlots(); i++) {
-						ItemStack stack = cosmeticStacksHandler.getStackInSlot(i);
-						NonNullList<Boolean> renderStates = stacksHandler.getRenders();
-						boolean renderable = renderStates.size() > i && renderStates.get(i);
-
-						if (stack.isEmpty() && renderable) {
-							if (stackHandler.getStackInSlot(i).getItem() == item)
-								cosmetic.set(true);
-						}
-					}
-				}));
-		return cosmetic.get();
 	}
 
 	private boolean canMakeSound() {
@@ -329,7 +536,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		}
 	}
 
-
 	public boolean hasGoldenKill(ServerPlayer player) {
 		PlayerAdvancements advancements = player.getAdvancements();
 
@@ -358,7 +564,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		return false;
 	}
 
-
 	private void checkPathToTarget() {
 		LivingEntity target = this.getTarget();
 		LivingEntity owner = this.getOwner();
@@ -379,7 +584,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 			}
 		}
 	}
-
 
 	private boolean isPathBlocked(Vec3 targetPos) {
 		Vec3 currentPos = this.position();
@@ -421,15 +625,9 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		return false;
 	}
 
-
 	private void checkOwnerTimer() {
 		LivingEntity owner = this.getOwner();
-		boolean shouldTickTimer = false;
-
-
-		if (this.isFollowingOwner()) {
-			shouldTickTimer = true;
-		}
+		boolean shouldTickTimer = this.isFollowingOwner();
 
 
 		if (owner != null && !this.level().dimension().equals(owner.level().dimension())) {
@@ -470,7 +668,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		return this.getOwner() == null;
 	}
 
-
 	@Override
 	public void checkDespawn() {
 		if (this.getOwner() == null) {
@@ -484,7 +681,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		}
 	}
 
-
 	private boolean isFollowingOwner() {
 		LivingEntity owner = this.getOwner();
 		if (owner == null) return false;
@@ -493,7 +689,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		return this.getNavigation().getTargetPos() != null &&
 				owner.blockPosition().distSqr(this.getNavigation().getTargetPos()) < 9.0;
 	}
-
 
 	private void handleOwnerTimerMax() {
 		LivingEntity owner = this.getOwner();
@@ -514,11 +709,9 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		this.resetOwnerTimer();
 	}
 
-
 	private void resetOwnerTimer() {
 		this.entityData.set(DATA_OWNER_TIMER, 0);
 	}
-
 
 	private void teleportToOwner() {
 		LivingEntity owner = this.getOwner();
@@ -558,7 +751,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 			this.teleportTo(ownerPos.x(), ownerPos.y() + 1.0, ownerPos.z());
 		}
 	}
-
 
 	private void checkMerge() {
 		UUID ownerUUID = this.getOwnerUUID();
@@ -678,6 +870,10 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		return this.entityData.get(DATA_SWARM_SIZE);
 	}
 
+	public void setSize(int size) {
+		this.entityData.set(DATA_SWARM_SIZE, size);
+	}
+
 	@Override
 	public EntityDimensions getDimensions(Pose pPose) {
 		return super.getDimensions(pPose).scale(0.255F * (float) this.getSize());
@@ -686,175 +882,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 	@Override
 	public boolean isSensitiveToWater() {
 		return true;
-	}
-
-
-	private class FollowOwnerFarGoal extends Goal {
-		private final MosquitoSwarm mosquito;
-		private LivingEntity owner;
-		private final Level level;
-		private final double speedModifier;
-		private int timeToRecalcPath;
-
-		public FollowOwnerFarGoal(MosquitoSwarm mosquito, double speedModifier) {
-			this.mosquito = mosquito;
-			this.level = mosquito.level();
-			this.speedModifier = speedModifier;
-		}
-
-		@Override
-		public boolean canUse() {
-			LivingEntity owner = mosquito.getOwner();
-			if (owner == null) {
-				return false;
-			}
-
-
-			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
-				return false;
-			}
-
-
-			if (mosquito.isPathBlocked(owner.position())) {
-				return false;
-			}
-
-
-			if (owner.distanceToSqr(mosquito) < TELEPORT_DISTANCE_THRESHOLD * TELEPORT_DISTANCE_THRESHOLD) {
-				return false;
-			}
-
-			this.owner = owner;
-			return true;
-		}
-
-		@Override
-		public boolean canContinueToUse() {
-			if (owner == null || !owner.isAlive()) {
-				return false;
-			}
-
-
-			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
-				return false;
-			}
-
-
-			if (mosquito.isPathBlocked(owner.position())) {
-				return false;
-			}
-
-
-			return owner.distanceToSqr(mosquito) >= 9.0;
-		}
-
-		@Override
-		public void start() {
-			this.timeToRecalcPath = 0;
-		}
-
-		@Override
-		public void stop() {
-			this.owner = null;
-			this.mosquito.getNavigation().stop();
-		}
-
-		@Override
-		public void tick() {
-			this.mosquito.getLookControl().setLookAt(this.owner, 10.0F, (float) this.mosquito.getMaxHeadXRot());
-			if (--this.timeToRecalcPath <= 0) {
-				this.timeToRecalcPath = 10;
-				this.mosquito.getNavigation().moveTo(this.owner, this.speedModifier);
-			}
-		}
-
-		@Override
-		public boolean isInterruptable() {
-			return false;
-		}
-	}
-
-
-	private class FollowOwnerWhenIdleGoal extends Goal {
-		private final MosquitoSwarm mosquito;
-		private LivingEntity owner;
-		private final Level level;
-		private final double speedModifier;
-		private int timeToRecalcPath;
-
-		public FollowOwnerWhenIdleGoal(MosquitoSwarm mosquito, double speedModifier) {
-			this.mosquito = mosquito;
-			this.level = mosquito.level();
-			this.speedModifier = speedModifier;
-		}
-
-		@Override
-		public boolean canUse() {
-			LivingEntity owner = mosquito.getOwner();
-			if (owner == null) {
-				return false;
-			}
-
-
-			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
-				return false;
-			}
-
-
-			if (mosquito.isPathBlocked(owner.position())) {
-				return false;
-			}
-
-			if (mosquito.getTarget() != null) {
-				return false;
-			}
-			if (owner.distanceToSqr(mosquito) < 9.0) {
-				return false;
-			}
-			this.owner = owner;
-			return true;
-		}
-
-		@Override
-		public boolean canContinueToUse() {
-			if (mosquito.getTarget() != null) {
-				return false;
-			}
-			if (owner == null || !owner.isAlive()) {
-				return false;
-			}
-
-
-			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
-				return false;
-			}
-
-
-			if (mosquito.isPathBlocked(owner.position())) {
-				return false;
-			}
-
-			return !this.mosquito.getNavigation().isDone() && owner.distanceToSqr(mosquito) > 9.0;
-		}
-
-		@Override
-		public void start() {
-			this.timeToRecalcPath = 0;
-		}
-
-		@Override
-		public void stop() {
-			this.owner = null;
-		}
-
-		@Override
-		public void tick() {
-			this.mosquito.getLookControl().setLookAt(this.owner, 10.0F, (float) this.mosquito.getMaxHeadXRot());
-			if (--this.timeToRecalcPath <= 0) {
-				this.timeToRecalcPath = 10;
-				this.mosquito.getNavigation().moveTo(this.owner, this.speedModifier);
-			}
-		}
 	}
 
 	private boolean canSeeEntity(Level level, Vec3 from, Vec3 to) {
@@ -870,352 +897,10 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		return result.getType() == HitResult.Type.MISS;
 	}
 
-
-	private class OwnerHurtTargetGoal extends TargetGoal {
-		private final MosquitoSwarm mosquito;
-		private LivingEntity ownerLastHurt;
-		private int timestamp;
-		private int setTime;
-		private static final int MAX_AGGRO_TIME = 300;
-
-		public OwnerHurtTargetGoal(MosquitoSwarm mosquito) {
-			super(mosquito, false);
-			this.mosquito = mosquito;
-		}
-
-		@Override
-		public boolean canUse() {
-			if (mosquito.getOwner() == null) {
-				return false;
-			}
-
-			LivingEntity owner = mosquito.getOwner();
-			if (owner == null) {
-				return false;
-			}
-
-			this.ownerLastHurt = owner.getLastHurtMob();
-			int i = owner.getLastHurtMobTimestamp();
-
-			if (this.ownerLastHurt == null) {
-				return false;
-			}
-
-			if (i == this.timestamp) {
-				return false;
-			}
-
-
-			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
-				return false;
-			}
-
-
-			if (mosquito.isPathBlocked(this.ownerLastHurt.position())) {
-				return false;
-			}
-
-
-			return mosquito.canAttack(this.ownerLastHurt) &&
-					!mosquito.isAlliedTo(this.ownerLastHurt) &&
-					!this.ownerLastHurt.equals(owner);
-		}
-
-		@Override
-		public void start() {
-			this.mosquito.setTargetIgnoringOwnerCheck(this.ownerLastHurt);
-			LivingEntity owner = this.mosquito.getOwner();
-			if (owner != null) {
-				this.timestamp = owner.getLastHurtMobTimestamp();
-			}
-			this.setTime = this.mosquito.tickCount;
-			super.start();
-		}
-
-		@Override
-		public boolean canContinueToUse() {
-			if (this.ownerLastHurt == null || !this.ownerLastHurt.isAlive()) {
-				return false;
-			}
-
-			LivingEntity owner = mosquito.getOwner();
-			if (owner == null) {
-				return false;
-			}
-
-
-			if (mosquito.isPathBlocked(this.ownerLastHurt.position())) {
-				return false;
-			}
-
-
-			if (mosquito.tickCount - this.setTime > MAX_AGGRO_TIME) {
-				return false;
-			}
-
-			if (this.ownerLastHurt.isAlliedTo(owner)) return false;
-
-			return mosquito.canAttack(this.ownerLastHurt) &&
-					!mosquito.isAlliedTo(this.ownerLastHurt) &&
-					!this.ownerLastHurt.equals(owner);
-		}
-	}
-
-	private class OwnerHurtByTargetGoal extends TargetGoal {
-		private final MosquitoSwarm mosquito;
-		private LivingEntity ownerLastHurtBy;
-		private int timestamp;
-		private int setTime;
-		private static final int MAX_AGGRO_TIME = 300;
-
-		public OwnerHurtByTargetGoal(MosquitoSwarm mosquito) {
-			super(mosquito, false);
-			this.mosquito = mosquito;
-		}
-
-		@Override
-		public boolean canUse() {
-			if (mosquito.getOwner() == null) {
-				return false;
-			}
-
-			LivingEntity owner = mosquito.getOwner();
-			if (owner == null) {
-				return false;
-			}
-
-			this.ownerLastHurtBy = owner.getLastHurtByMob();
-			int i = owner.getLastHurtByMobTimestamp();
-
-			if (this.ownerLastHurtBy == null) {
-				return false;
-			}
-
-			if (i == this.timestamp) {
-				return false;
-			}
-
-
-			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
-				return false;
-			}
-
-
-			if (mosquito.isPathBlocked(this.ownerLastHurtBy.position())) {
-				return false;
-			}
-
-			if (this.ownerLastHurtBy.isAlliedTo(owner)) return false;
-
-
-			return mosquito.canAttack(this.ownerLastHurtBy) &&
-					!mosquito.isAlliedTo(this.ownerLastHurtBy);
-		}
-
-		@Override
-		public void start() {
-			this.mosquito.setTargetIgnoringOwnerCheck(this.ownerLastHurtBy);
-			LivingEntity owner = this.mosquito.getOwner();
-			if (owner != null) {
-				this.timestamp = owner.getLastHurtByMobTimestamp();
-			}
-			this.setTime = this.mosquito.tickCount;
-			super.start();
-		}
-
-		@Override
-		public boolean canContinueToUse() {
-			if (this.ownerLastHurtBy == null || !this.ownerLastHurtBy.isAlive()) {
-				return false;
-			}
-
-			LivingEntity owner = mosquito.getOwner();
-			if (owner == null) {
-				return false;
-			}
-
-
-			if (mosquito.isPathBlocked(this.ownerLastHurtBy.position())) {
-				return false;
-			}
-
-
-			if (mosquito.tickCount - this.setTime > MAX_AGGRO_TIME) {
-				return false;
-			}
-
-			return mosquito.canAttack(this.ownerLastHurtBy) &&
-					!mosquito.isAlliedTo(this.ownerLastHurtBy);
-		}
-	}
-
-
 	public void setTargetIgnoringOwnerCheck(@Nullable LivingEntity target) {
 		super.setTarget(target);
 		if (target != null) {
 			this.getNavigation().moveTo(target, 1.2D);
-		}
-	}
-
-
-	private class AttackOwnerEnemiesGoal extends TargetGoal {
-		private final MosquitoSwarm mosquito;
-		private LivingEntity owner;
-		private LivingEntity toAttack;
-		private int timestamp;
-
-		public AttackOwnerEnemiesGoal(MosquitoSwarm mosquito) {
-			super(mosquito, false);
-			this.mosquito = mosquito;
-		}
-
-		@Override
-		public boolean canUse() {
-			this.owner = mosquito.getOwner();
-			if (owner == null) {
-				return false;
-			}
-
-			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
-				return false;
-			}
-
-			if (owner.distanceToSqr(mosquito) > TELEPORT_DISTANCE_THRESHOLD * TELEPORT_DISTANCE_THRESHOLD) {
-				return false;
-			}
-
-			List<Monster> monsters = mosquito.level().getEntitiesOfClass(
-					Monster.class,
-					mosquito.getBoundingBox().inflate(24.0),
-					entity -> entity.isAlive() &&
-							!entity.isAlliedTo(owner) &&
-							!entity.is(mosquito) &&
-							!(entity instanceof MosquitoSwarm) &&
-							!(entity instanceof NeutralMob) &&
-							!(entity instanceof FriendlyRavager) &&
-							(canSeeEntity(mosquito.level(), mosquito.getEyePosition(), entity.getBoundingBox().getCenter())) &&
-							entity.distanceToSqr(mosquito) <= 400 &&
-							mosquito.canAttack(entity)
-			);
-
-			if (!monsters.isEmpty()) {
-				this.toAttack = monsters.get(mosquito.random.nextInt(monsters.size()));
-				if (mosquito.isPathBlocked(this.toAttack.position())) {
-					return false;
-				}
-				return true;
-			}
-
-
-			List<Mob> mobsTargetingOwner = mosquito.level().getEntitiesOfClass(
-					Mob.class,
-					mosquito.getBoundingBox().inflate(24.0),
-					entity -> entity.isAlive() &&
-							entity.getTarget() == owner &&
-							!entity.isAlliedTo(owner) &&
-							!(entity instanceof MosquitoSwarm) &&
-							(canSeeEntity(mosquito.level(), mosquito.getEyePosition(), entity.getBoundingBox().getCenter())) &&
-							entity.distanceToSqr(mosquito) <= 400 &&
-							!entity.is(mosquito)
-			);
-
-			if (!mobsTargetingOwner.isEmpty()) {
-				this.toAttack = mobsTargetingOwner.get(mosquito.random.nextInt(mobsTargetingOwner.size()));
-
-				if (mosquito.isPathBlocked(this.toAttack.position())) {
-					return false;
-				}
-				return true;
-			}
-
-			List<Cow> cows = mosquito.level().getEntitiesOfClass(
-					Cow.class,
-					mosquito.getBoundingBox().inflate(24.0),
-					entity -> entity.isAlive() &&
-							!entity.isAlliedTo(owner) &&
-							!entity.is(mosquito) &&
-							(canSeeEntity(mosquito.level(), mosquito.getEyePosition(), entity.getBoundingBox().getCenter())) &&
-							entity.distanceToSqr(mosquito) <= 400 &&
-							mosquito.canAttack(entity)
-			);
-
-			if (!cows.isEmpty()) {
-				this.toAttack = cows.get(mosquito.random.nextInt(cows.size()));
-
-				if (mosquito.isPathBlocked(this.toAttack.position())) {
-					return false;
-				}
-				return true;
-			}
-
-
-			return false;
-		}
-
-		@Override
-		public void start() {
-			this.mosquito.setTarget(this.toAttack);
-			this.timestamp = this.toAttack.tickCount;
-			super.start();
-		}
-
-		@Override
-		public boolean canContinueToUse() {
-			if (this.toAttack == null || !this.toAttack.isAlive()) {
-				return false;
-			}
-			if (this.owner == null || !this.owner.isAlive()) {
-				return false;
-			}
-
-
-			if (!mosquito.level().dimension().equals(this.owner.level().dimension())) {
-				return false;
-			}
-
-
-			if (this.owner.distanceToSqr(mosquito) > TELEPORT_DISTANCE_THRESHOLD * TELEPORT_DISTANCE_THRESHOLD) {
-				return false;
-			}
-
-
-			if (mosquito.isPathBlocked(this.toAttack.position())) {
-				return false;
-			}
-
-			return true;
-		}
-	}
-
-
-	private class SafeMeleeAttackGoal extends MeleeAttackGoal {
-		public SafeMeleeAttackGoal() {
-			super(MosquitoSwarm.this, 1.0D, false);
-		}
-
-		@Override
-		public boolean canUse() {
-			if (MosquitoSwarm.this.getTarget() != null) {
-				if (MosquitoSwarm.this.isPathBlocked(MosquitoSwarm.this.getTarget().position())) {
-					return false;
-				}
-			}
-			return super.canUse();
-		}
-
-		@Override
-		public boolean canContinueToUse() {
-			if (MosquitoSwarm.this.getTarget() != null) {
-				if (MosquitoSwarm.this.isPathBlocked(MosquitoSwarm.this.getTarget().position())) {
-					return false;
-				}
-			}
-			return super.canContinueToUse();
-		}
-
-		@Override
-		protected double getAttackReachSqr(LivingEntity pAttackTarget) {
-			return 2.0D;
 		}
 	}
 
@@ -1228,6 +913,17 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 			return null;
 		}
 		return target;
+	}
+
+	@Override
+	public void setTarget(@Nullable LivingEntity target) {
+		if (this.getOwnerUUID() != null && target instanceof Player) {
+			return;
+		}
+		super.setTarget(target);
+		if (target != null) {
+			this.getNavigation().moveTo(target, 1.2D);
+		}
 	}
 
 	@Override
@@ -1300,11 +996,7 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 	}
 
 	private void checkTransformationConditions() {
-		boolean shouldTransform = false;
-
-		if (this.isInWater() || this.isInLava() || this.isInFluidType((fluidType, height) -> height > 0)) {
-			shouldTransform = true;
-		}
+		boolean shouldTransform = this.isInWater() || this.isInLava() || this.isInFluidType((fluidType, height) -> height > 0);
 
 		if (this.isOnFire()) {
 			shouldTransform = true;
@@ -1348,61 +1040,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		}
 
 		return false;
-	}
-
-	public static void spawnBlock(LivingEntity entity, int amp, UUID ownerId) {
-		if (!entity.level().isClientSide) {
-			Level level = entity.level();
-			BlockPos pos = entity.blockPosition();
-
-
-			if (entity instanceof MosquitoSwarm swarm && swarm.getOwner() != null) {
-				swarm.giveOrDropChitinPowderToOwner(amp);
-				swarm.proceedKill();
-				return;
-			}
-
-			if (ownerId != null) {
-				giveOrDropChitinPowderToOwner(entity.level(), ownerId, amp);
-				return;
-			}
-
-
-			boolean placed = placeMosquitoBlockAtPosition(entity, pos);
-
-			if (placed) {
-				if (level instanceof ServerLevel serverLevel) {
-					serverLevel.sendParticles(ModParticles.MOSQUITOS.get(),
-							entity.getX(), entity.getY() + 0.5, entity.getZ(),
-							20, 0.5, 0.5, 0.5, 0.05);
-				}
-				switch (amp) {
-					case 1 -> entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
-					case 2 -> {
-						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
-						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
-					}
-					default -> {
-					}
-				}
-			} else {
-				switch (amp) {
-					case 1 -> {
-						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
-						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
-					}
-					case 2 -> {
-						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
-						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
-						entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
-					}
-					default -> entity.spawnAtLocation(ModItems.CHITIN_POWDER.get());
-				}
-			}
-			if (entity instanceof MosquitoSwarm swarm && swarm.canMakeSound())
-				entity.playSound(RPGSounds.MOSQUITO_SWARM_DEATH.get(), 1.0F, 1.0F);
-
-		}
 	}
 
 	public void transformIntoBlock(int size) {
@@ -1473,23 +1110,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		this.discard();
 	}
 
-	private static boolean placeMosquitoBlockAtPosition(LivingEntity entity, BlockPos centerPos) {
-		List<Direction> stickyDirections = findStickyBlocks(entity, centerPos);
-
-		if (!stickyDirections.isEmpty()) {
-			Direction stickyDir = stickyDirections.get(0);
-			return placeMosquitoBlockOnFace(entity, centerPos, stickyDir);
-		}
-
-		Direction solidDirection = findNearestSolidBlock(entity, centerPos);
-
-		if (solidDirection != null) {
-			return placeMosquitoBlockOnFace(entity, centerPos, solidDirection.getOpposite());
-		}
-
-		return false;
-	}
-
 	private boolean placeMosquitoBlockAtPosition(BlockPos centerPos) {
 		List<Direction> stickyDirections = findStickyBlocks(centerPos);
 
@@ -1505,29 +1125,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		}
 
 		return false;
-	}
-
-	static private List<Direction> findStickyBlocks(LivingEntity entity, BlockPos centerPos) {
-		List<Direction> stickyDirections = new ArrayList<>();
-		Level level = entity.level();
-
-		for (int yOffset = 0; yOffset >= -3; yOffset--) {
-			BlockPos checkCenterPos = centerPos.offset(0, yOffset, 0);
-
-			for (Direction direction : Direction.values()) {
-				BlockPos checkPos = checkCenterPos.relative(direction);
-				BlockState state = level.getBlockState(checkPos);
-
-				if (canAttachTo(level, direction, checkPos, state)) {
-					if (state.is(ModTags.Blocks.STICKY_FOR_MOSQUITOS)) {
-						stickyDirections.add(direction);
-						return stickyDirections;
-					}
-				}
-			}
-		}
-
-		return stickyDirections;
 	}
 
 	private List<Direction> findStickyBlocks(BlockPos centerPos) {
@@ -1551,32 +1148,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		}
 
 		return stickyDirections;
-	}
-
-	private static Direction findNearestSolidBlock(LivingEntity entity, BlockPos centerPos) {
-		Level level = entity.level();
-		Map<Direction, Double> solidBlocks = new HashMap<>();
-
-		for (int yOffset = 0; yOffset >= -3; yOffset--) {
-			BlockPos checkCenterPos = centerPos.offset(0, yOffset, 0);
-
-			for (Direction direction : Direction.values()) {
-				BlockPos checkPos = checkCenterPos.relative(direction);
-				BlockState state = level.getBlockState(checkPos);
-
-				if (canAttachTo(level, direction, checkPos, state)) {
-					double distance = centerPos.distSqr(checkPos);
-					solidBlocks.put(direction, distance);
-				}
-			}
-		}
-
-		if (!solidBlocks.isEmpty()) {
-			return Collections.min(solidBlocks.entrySet(),
-					Map.Entry.comparingByValue()).getKey();
-		}
-
-		return null;
 	}
 
 	private Direction findNearestSolidBlock(BlockPos centerPos) {
@@ -1605,34 +1176,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		return null;
 	}
 
-	private static boolean canAttachTo(BlockGetter level, Direction direction, BlockPos pos, BlockState state) {
-		return Block.isFaceFull(state.getBlockSupportShape(level, pos), direction.getOpposite())
-				|| Block.isFaceFull(state.getCollisionShape(level, pos), direction.getOpposite()) || state.is(ModTags.Blocks.STICKY_FOR_MOSQUITOS);
-	}
-
-	private static boolean placeMosquitoBlockOnFace(LivingEntity entity, BlockPos centerPos, Direction face) {
-		Level level = entity.level();
-
-		BlockPos mosquitoBlockPos = centerPos;
-		BlockState currentState = level.getBlockState(mosquitoBlockPos);
-
-		if (!currentState.isAir() && !currentState.canBeReplaced()) {
-			return false;
-		}
-
-		BlockState mosquitoBlockState = ModBlocks.MOSQUITOS.get().defaultBlockState();
-
-		mosquitoBlockState = mosquitoBlockState.setValue(MultifaceBlock.getFaceProperty(face), true);
-
-		if (canAttachTo(level, face, mosquitoBlockPos.relative(face),
-				level.getBlockState(mosquitoBlockPos.relative(face)))) {
-			level.setBlock(mosquitoBlockPos, mosquitoBlockState, 3);
-			return true;
-		}
-
-		return false;
-	}
-
 	private boolean placeMosquitoBlockOnFace(BlockPos centerPos, Direction face) {
 		Level level = this.level();
 
@@ -1656,41 +1199,12 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		return false;
 	}
 
-	public static boolean checkMosquitoSwarmSpawnRules(EntityType<MosquitoSwarm> mosquitoSwarm, LevelAccessor level, MobSpawnType type, BlockPos blockPos, RandomSource random) {
-		return hasRieLeavesAboveBlock(level, blockPos) && (level.dayTime() % 24000) >= 0 && (level.dayTime() % 24000) < 12300 && !level.getLevelData().isRaining() && !level.getLevelData().isThundering();
-	}
-
-	public static boolean hasRieLeavesAboveBlock(LevelAccessor world, BlockPos pos) {
-		int y = pos.getY() + 1;
-		while (y < world.getMaxBuildHeight()) {
-			BlockPos blockAbovePos = new BlockPos(pos.getX(), y, pos.getZ());
-			BlockState blockState = world.getBlockState(blockAbovePos);
-
-			if (!blockState.isAir()) {
-				Block blockAbove = blockState.getBlock();
-				return blockAbove == ModBlocks.RIE_LEAVES.get();
-			}
-			y++;
-		}
-		return false;
-	}
-
 	protected PathNavigation createNavigation(Level pLevel) {
 		FlyingPathNavigation flyingpathnavigation = new FlyingPathNavigation(this, pLevel);
 		flyingpathnavigation.setCanOpenDoors(false);
 		flyingpathnavigation.setCanFloat(true);
 		flyingpathnavigation.setCanPassDoors(true);
 		return flyingpathnavigation;
-	}
-
-	public static AttributeSupplier.Builder createAttributes() {
-		return Monster.createMonsterAttributes()
-				.add(Attributes.MAX_HEALTH, 1D)
-				.add(Attributes.ATTACK_DAMAGE, 0.0D)
-				.add(Attributes.FLYING_SPEED, 1.2F)
-				.add(Attributes.MOVEMENT_SPEED, 1.2F)
-				.add(Attributes.FOLLOW_RANGE, 24.0D)
-				.add(Attributes.ATTACK_KNOCKBACK, 0.0D);
 	}
 
 	@Override
@@ -1708,17 +1222,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		return false;
 	}
 
-	@Override
-	public void setTarget(@Nullable LivingEntity target) {
-		if (this.getOwnerUUID() != null && target instanceof Player) {
-			return;
-		}
-		super.setTarget(target);
-		if (target != null) {
-			this.getNavigation().moveTo(target, 1.2D);
-		}
-	}
-
 	protected void defineSynchedData() {
 		super.defineSynchedData();
 		this.entityData.define(DATA_FLAGS_ID, (byte) 0);
@@ -1733,13 +1236,9 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 
 	}
 
-	public void setSize(int size) {
-		this.entityData.set(DATA_SWARM_SIZE, size);
-	}
-
 	@Nullable
 	public UUID getOwnerUUID() {
-		return this.entityData.get(DATA_OWNERUUID_ID).orElse((UUID) null);
+		return this.entityData.get(DATA_OWNERUUID_ID).orElse(null);
 	}
 
 	public void setOwnerUUID(@Nullable UUID pUuid) {
@@ -1866,8 +1365,8 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 	@Override
 	public boolean isPickable() {
 		return DistExecutor.unsafeRunForDist(
-				(Supplier<Supplier<Boolean>>) () -> () -> clientIsPickable(),
-				(Supplier<Supplier<Boolean>>) () -> () -> true
+				() -> () -> clientIsPickable(),
+				() -> () -> true
 		);
 	}
 
@@ -1910,35 +1409,6 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		} else {
 			for (int i = 0; i < count; i++) {
 				this.spawnAtLocation(ModItems.CHITIN_POWDER.get());
-			}
-		}
-	}
-
-	private static void giveOrDropChitinPowderToOwner(Level level, UUID ownerId, int count) {
-		if (count <= 0) return;
-		LivingEntity owner = null;
-		if (level instanceof ServerLevel serverLevel) {
-			Entity entity = serverLevel.getEntity(ownerId);
-			if (entity instanceof LivingEntity livingEntity) {
-				owner = livingEntity;
-			}
-		}
-		if (owner == null) {
-			return;
-		}
-		int penalty = 0;
-		for (int i = 0; i < count; i++) {
-			if (owner.getRandom().nextFloat() <= 0.2f) {
-				penalty++;
-			}
-		}
-		count -= penalty;
-		if (count <= 0) return;
-
-		if (owner instanceof Player player) {
-			ItemStack stack = new ItemStack(ModItems.CHITIN_POWDER.get(), count);
-			if (!player.addItem(stack)) {
-				player.drop(stack, false);
 			}
 		}
 	}
@@ -2081,6 +1551,498 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 				return InteractionResult.CONSUME;
 			}
 			return super.mobInteract(pPlayer, pHand);
+		}
+	}
+
+	private class FollowOwnerFarGoal extends Goal {
+		private final MosquitoSwarm mosquito;
+		private final Level level;
+		private final double speedModifier;
+		private LivingEntity owner;
+		private int timeToRecalcPath;
+
+		public FollowOwnerFarGoal(MosquitoSwarm mosquito, double speedModifier) {
+			this.mosquito = mosquito;
+			this.level = mosquito.level();
+			this.speedModifier = speedModifier;
+		}
+
+		@Override
+		public boolean canUse() {
+			LivingEntity owner = mosquito.getOwner();
+			if (owner == null) {
+				return false;
+			}
+
+
+			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
+				return false;
+			}
+
+
+			if (mosquito.isPathBlocked(owner.position())) {
+				return false;
+			}
+
+
+			if (owner.distanceToSqr(mosquito) < TELEPORT_DISTANCE_THRESHOLD * TELEPORT_DISTANCE_THRESHOLD) {
+				return false;
+			}
+
+			this.owner = owner;
+			return true;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			if (owner == null || !owner.isAlive()) {
+				return false;
+			}
+
+
+			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
+				return false;
+			}
+
+
+			if (mosquito.isPathBlocked(owner.position())) {
+				return false;
+			}
+
+
+			return owner.distanceToSqr(mosquito) >= 9.0;
+		}
+
+		@Override
+		public void start() {
+			this.timeToRecalcPath = 0;
+		}
+
+		@Override
+		public void stop() {
+			this.owner = null;
+			this.mosquito.getNavigation().stop();
+		}
+
+		@Override
+		public void tick() {
+			this.mosquito.getLookControl().setLookAt(this.owner, 10.0F, (float) this.mosquito.getMaxHeadXRot());
+			if (--this.timeToRecalcPath <= 0) {
+				this.timeToRecalcPath = 10;
+				this.mosquito.getNavigation().moveTo(this.owner, this.speedModifier);
+			}
+		}
+
+		@Override
+		public boolean isInterruptable() {
+			return false;
+		}
+	}
+
+	private class FollowOwnerWhenIdleGoal extends Goal {
+		private final MosquitoSwarm mosquito;
+		private final Level level;
+		private final double speedModifier;
+		private LivingEntity owner;
+		private int timeToRecalcPath;
+
+		public FollowOwnerWhenIdleGoal(MosquitoSwarm mosquito, double speedModifier) {
+			this.mosquito = mosquito;
+			this.level = mosquito.level();
+			this.speedModifier = speedModifier;
+		}
+
+		@Override
+		public boolean canUse() {
+			LivingEntity owner = mosquito.getOwner();
+			if (owner == null) {
+				return false;
+			}
+
+
+			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
+				return false;
+			}
+
+
+			if (mosquito.isPathBlocked(owner.position())) {
+				return false;
+			}
+
+			if (mosquito.getTarget() != null) {
+				return false;
+			}
+			if (owner.distanceToSqr(mosquito) < 9.0) {
+				return false;
+			}
+			this.owner = owner;
+			return true;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			if (mosquito.getTarget() != null) {
+				return false;
+			}
+			if (owner == null || !owner.isAlive()) {
+				return false;
+			}
+
+
+			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
+				return false;
+			}
+
+
+			if (mosquito.isPathBlocked(owner.position())) {
+				return false;
+			}
+
+			return !this.mosquito.getNavigation().isDone() && owner.distanceToSqr(mosquito) > 9.0;
+		}
+
+		@Override
+		public void start() {
+			this.timeToRecalcPath = 0;
+		}
+
+		@Override
+		public void stop() {
+			this.owner = null;
+		}
+
+		@Override
+		public void tick() {
+			this.mosquito.getLookControl().setLookAt(this.owner, 10.0F, (float) this.mosquito.getMaxHeadXRot());
+			if (--this.timeToRecalcPath <= 0) {
+				this.timeToRecalcPath = 10;
+				this.mosquito.getNavigation().moveTo(this.owner, this.speedModifier);
+			}
+		}
+	}
+
+	private class OwnerHurtTargetGoal extends TargetGoal {
+		private static final int MAX_AGGRO_TIME = 300;
+		private final MosquitoSwarm mosquito;
+		private LivingEntity ownerLastHurt;
+		private int timestamp;
+		private int setTime;
+
+		public OwnerHurtTargetGoal(MosquitoSwarm mosquito) {
+			super(mosquito, false);
+			this.mosquito = mosquito;
+		}
+
+		@Override
+		public boolean canUse() {
+			if (mosquito.getOwner() == null) {
+				return false;
+			}
+
+			LivingEntity owner = mosquito.getOwner();
+			if (owner == null) {
+				return false;
+			}
+
+			this.ownerLastHurt = owner.getLastHurtMob();
+			int i = owner.getLastHurtMobTimestamp();
+
+			if (this.ownerLastHurt == null) {
+				return false;
+			}
+
+			if (i == this.timestamp) {
+				return false;
+			}
+
+
+			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
+				return false;
+			}
+
+
+			if (mosquito.isPathBlocked(this.ownerLastHurt.position())) {
+				return false;
+			}
+
+
+			return mosquito.canAttack(this.ownerLastHurt) &&
+					!mosquito.isAlliedTo(this.ownerLastHurt) &&
+					!this.ownerLastHurt.equals(owner);
+		}
+
+		@Override
+		public void start() {
+			this.mosquito.setTargetIgnoringOwnerCheck(this.ownerLastHurt);
+			LivingEntity owner = this.mosquito.getOwner();
+			if (owner != null) {
+				this.timestamp = owner.getLastHurtMobTimestamp();
+			}
+			this.setTime = this.mosquito.tickCount;
+			super.start();
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			if (this.ownerLastHurt == null || !this.ownerLastHurt.isAlive()) {
+				return false;
+			}
+
+			LivingEntity owner = mosquito.getOwner();
+			if (owner == null) {
+				return false;
+			}
+
+
+			if (mosquito.isPathBlocked(this.ownerLastHurt.position())) {
+				return false;
+			}
+
+
+			if (mosquito.tickCount - this.setTime > MAX_AGGRO_TIME) {
+				return false;
+			}
+
+			if (this.ownerLastHurt.isAlliedTo(owner)) return false;
+
+			return mosquito.canAttack(this.ownerLastHurt) &&
+					!mosquito.isAlliedTo(this.ownerLastHurt) &&
+					!this.ownerLastHurt.equals(owner);
+		}
+	}
+
+	private class OwnerHurtByTargetGoal extends TargetGoal {
+		private static final int MAX_AGGRO_TIME = 300;
+		private final MosquitoSwarm mosquito;
+		private LivingEntity ownerLastHurtBy;
+		private int timestamp;
+		private int setTime;
+
+		public OwnerHurtByTargetGoal(MosquitoSwarm mosquito) {
+			super(mosquito, false);
+			this.mosquito = mosquito;
+		}
+
+		@Override
+		public boolean canUse() {
+			if (mosquito.getOwner() == null) {
+				return false;
+			}
+
+			LivingEntity owner = mosquito.getOwner();
+			if (owner == null) {
+				return false;
+			}
+
+			this.ownerLastHurtBy = owner.getLastHurtByMob();
+			int i = owner.getLastHurtByMobTimestamp();
+
+			if (this.ownerLastHurtBy == null) {
+				return false;
+			}
+
+			if (i == this.timestamp) {
+				return false;
+			}
+
+
+			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
+				return false;
+			}
+
+
+			if (mosquito.isPathBlocked(this.ownerLastHurtBy.position())) {
+				return false;
+			}
+
+			if (this.ownerLastHurtBy.isAlliedTo(owner)) return false;
+
+
+			return mosquito.canAttack(this.ownerLastHurtBy) &&
+					!mosquito.isAlliedTo(this.ownerLastHurtBy);
+		}
+
+		@Override
+		public void start() {
+			this.mosquito.setTargetIgnoringOwnerCheck(this.ownerLastHurtBy);
+			LivingEntity owner = this.mosquito.getOwner();
+			if (owner != null) {
+				this.timestamp = owner.getLastHurtByMobTimestamp();
+			}
+			this.setTime = this.mosquito.tickCount;
+			super.start();
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			if (this.ownerLastHurtBy == null || !this.ownerLastHurtBy.isAlive()) {
+				return false;
+			}
+
+			LivingEntity owner = mosquito.getOwner();
+			if (owner == null) {
+				return false;
+			}
+
+
+			if (mosquito.isPathBlocked(this.ownerLastHurtBy.position())) {
+				return false;
+			}
+
+
+			if (mosquito.tickCount - this.setTime > MAX_AGGRO_TIME) {
+				return false;
+			}
+
+			return mosquito.canAttack(this.ownerLastHurtBy) &&
+					!mosquito.isAlliedTo(this.ownerLastHurtBy);
+		}
+	}
+
+	private class AttackOwnerEnemiesGoal extends TargetGoal {
+		private final MosquitoSwarm mosquito;
+		private LivingEntity owner;
+		private LivingEntity toAttack;
+		private int timestamp;
+
+		public AttackOwnerEnemiesGoal(MosquitoSwarm mosquito) {
+			super(mosquito, false);
+			this.mosquito = mosquito;
+		}
+
+		@Override
+		public boolean canUse() {
+			this.owner = mosquito.getOwner();
+			if (owner == null) {
+				return false;
+			}
+
+			if (!mosquito.level().dimension().equals(owner.level().dimension())) {
+				return false;
+			}
+
+			if (owner.distanceToSqr(mosquito) > TELEPORT_DISTANCE_THRESHOLD * TELEPORT_DISTANCE_THRESHOLD) {
+				return false;
+			}
+
+			List<Monster> monsters = mosquito.level().getEntitiesOfClass(
+					Monster.class,
+					mosquito.getBoundingBox().inflate(24.0),
+					entity -> entity.isAlive() &&
+							!entity.isAlliedTo(owner) &&
+							!entity.is(mosquito) &&
+							!(entity instanceof MosquitoSwarm) &&
+							!(entity instanceof NeutralMob) &&
+							!(entity instanceof FriendlyRavager) &&
+							(canSeeEntity(mosquito.level(), mosquito.getEyePosition(), entity.getBoundingBox().getCenter())) &&
+							entity.distanceToSqr(mosquito) <= 400 &&
+							mosquito.canAttack(entity)
+			);
+
+			if (!monsters.isEmpty()) {
+				this.toAttack = monsters.get(mosquito.random.nextInt(monsters.size()));
+				return !mosquito.isPathBlocked(this.toAttack.position());
+			}
+
+
+			List<Mob> mobsTargetingOwner = mosquito.level().getEntitiesOfClass(
+					Mob.class,
+					mosquito.getBoundingBox().inflate(24.0),
+					entity -> entity.isAlive() &&
+							entity.getTarget() == owner &&
+							!entity.isAlliedTo(owner) &&
+							!(entity instanceof MosquitoSwarm) &&
+							(canSeeEntity(mosquito.level(), mosquito.getEyePosition(), entity.getBoundingBox().getCenter())) &&
+							entity.distanceToSqr(mosquito) <= 400 &&
+							!entity.is(mosquito)
+			);
+
+			if (!mobsTargetingOwner.isEmpty()) {
+				this.toAttack = mobsTargetingOwner.get(mosquito.random.nextInt(mobsTargetingOwner.size()));
+
+				return !mosquito.isPathBlocked(this.toAttack.position());
+			}
+
+			List<Cow> cows = mosquito.level().getEntitiesOfClass(
+					Cow.class,
+					mosquito.getBoundingBox().inflate(24.0),
+					entity -> entity.isAlive() &&
+							!entity.isAlliedTo(owner) &&
+							!entity.is(mosquito) &&
+							(canSeeEntity(mosquito.level(), mosquito.getEyePosition(), entity.getBoundingBox().getCenter())) &&
+							entity.distanceToSqr(mosquito) <= 400 &&
+							mosquito.canAttack(entity)
+			);
+
+			if (!cows.isEmpty()) {
+				this.toAttack = cows.get(mosquito.random.nextInt(cows.size()));
+
+				return !mosquito.isPathBlocked(this.toAttack.position());
+			}
+
+
+			return false;
+		}
+
+		@Override
+		public void start() {
+			this.mosquito.setTarget(this.toAttack);
+			this.timestamp = this.toAttack.tickCount;
+			super.start();
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			if (this.toAttack == null || !this.toAttack.isAlive()) {
+				return false;
+			}
+			if (this.owner == null || !this.owner.isAlive()) {
+				return false;
+			}
+
+
+			if (!mosquito.level().dimension().equals(this.owner.level().dimension())) {
+				return false;
+			}
+
+
+			if (this.owner.distanceToSqr(mosquito) > TELEPORT_DISTANCE_THRESHOLD * TELEPORT_DISTANCE_THRESHOLD) {
+				return false;
+			}
+
+
+			return !mosquito.isPathBlocked(this.toAttack.position());
+		}
+	}
+
+	private class SafeMeleeAttackGoal extends MeleeAttackGoal {
+		public SafeMeleeAttackGoal() {
+			super(MosquitoSwarm.this, 1.0D, false);
+		}
+
+		@Override
+		public boolean canUse() {
+			if (MosquitoSwarm.this.getTarget() != null) {
+				if (MosquitoSwarm.this.isPathBlocked(MosquitoSwarm.this.getTarget().position())) {
+					return false;
+				}
+			}
+			return super.canUse();
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			if (MosquitoSwarm.this.getTarget() != null) {
+				if (MosquitoSwarm.this.isPathBlocked(MosquitoSwarm.this.getTarget().position())) {
+					return false;
+				}
+			}
+			return super.canContinueToUse();
+		}
+
+		@Override
+		protected double getAttackReachSqr(LivingEntity pAttackTarget) {
+			return 2.0D;
 		}
 	}
 }

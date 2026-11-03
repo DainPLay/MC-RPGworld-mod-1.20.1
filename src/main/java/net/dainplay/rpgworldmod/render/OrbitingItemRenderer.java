@@ -237,20 +237,19 @@ public class OrbitingItemRenderer {
 			}
 			ms.popPose();
 
-			OrbitingItem item = (OrbitingItem) event.getItemStack().getItem();
-			String textureString = item.getTexture(event.getItemStack(), player);
-			int animationSpeed = item.getAnimationSpeed(event.getItemStack(), player);
-			int animationLength = item.getAnimationLength(event.getItemStack(), player);
+			String textureString = item1.getTexture(event.getItemStack(), player);
+			int animationSpeed = item1.getAnimationSpeed(event.getItemStack(), player);
+			int animationLength = item1.getAnimationLength(event.getItemStack(), player);
 			int manacost = 0;
 			boolean hasEnough = false;
-			if (item instanceof ManaCostItem spell) {
+			if (item1 instanceof ManaCostItem spell) {
 				manacost = spell.getManaCost(event.getItemStack(), player);
 				hasEnough = ClientManaData.get() >= manacost;
 				if (spell.usesHealthInsteadOfMana(event.getItemStack()))
 					hasEnough = (int) Math.ceil(player.getHealth()) >= manacost;
 			}
 
-			boolean useCube = item.useCubeEffect(event.getItemStack(), player);
+			boolean useCube = item1.useCubeEffect(event.getItemStack(), player);
 			float swingCF = useCube ? 1F : 3F;
 			ms.pushPose();
 			ms.translate(
@@ -276,7 +275,7 @@ public class OrbitingItemRenderer {
 					ms = item1.getUsingPose(event.getItemStack(), player, ms, flip);
 				}
 			}
-			ms.translate(flip * item.get1XOffset(event.getItemStack(), player), item.get1YOffset(event.getItemStack(), player), item.get1ZOffset(event.getItemStack(), player));
+			ms.translate(flip * item1.get1XOffset(event.getItemStack(), player), item1.get1YOffset(event.getItemStack(), player), item1.get1ZOffset(event.getItemStack(), player));
 			if (player.isUsingItem() && player.getUseItemRemainingTicks() > 0 && player.getUsedItemHand() == event.getHand()) {
 				ms = item1.getEffectUsingPose(event.getItemStack(), player, ms, flip);
 			}
@@ -291,13 +290,13 @@ public class OrbitingItemRenderer {
 				float tz = 0.0F;
 				ms.translate(tx, ty, tz);
 			}
-			if (item.shouldRotate(event.getItemStack(), player)) {
+			if (item1.shouldRotate(event.getItemStack(), player)) {
 				float f = (float) player.tickCount % 360F + event.getPartialTick();
 				ms.mulPose(Axis.ZP.rotation((float) Math.toRadians(f) * -2.25F));
 			}
 
-			float size = useCube ? 0.15F : item.get1Size(event.getItemStack(), player);
-			if (item instanceof NetherStarScrollItem
+			float size = useCube ? 0.15F : item1.get1Size(event.getItemStack(), player);
+			if (item1 instanceof NetherStarScrollItem
 					&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), event.getItemStack()) > 0
 					&& player.getTicksUsingItem() <= 40 && player.getUsedItemHand() == event.getHand()) {
 				size += (0.6F - size) * player.getTicksUsingItem() / 40;
@@ -306,10 +305,10 @@ public class OrbitingItemRenderer {
 			Matrix4f matrix4f = ms.last().pose();
 
 			if ((hasEnough || player.getAbilities().instabuild)
-					&& !(item instanceof NetherStarScrollItem
+					&& !(item1 instanceof NetherStarScrollItem
 					&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), event.getItemStack()) > 0
 					&& player.getTicksUsingItem() > 40 && player.getUsedItemHand() == event.getHand())
-					&& !(item instanceof PillagerScrollItem
+					&& !(item1 instanceof PillagerScrollItem
 					&& player.isUsingItem() && player.getUseItem() == event.getItemStack())) {
 				if (textureString != null && !textureString.isEmpty()) {
 					int currentFrame = (player.tickCount / animationSpeed) % animationLength;
@@ -392,7 +391,7 @@ public class OrbitingItemRenderer {
 								.endVertex();
 					}
 				} else {
-					int color = item.getColor(event.getItemStack(), player);
+					int color = item1.getColor(event.getItemStack(), player);
 					int alpha = 150;
 					int red = (color >> 16) & 0xFF;
 					int green = (color >> 8) & 0xFF;
@@ -729,6 +728,6 @@ public class OrbitingItemRenderer {
 	}
 
 	private static void vertex4(VertexConsumer consumer, Matrix4f matrix, float length, float width, int r, int g, int b) {
-		consumer.vertex(matrix, 0.0F, length, 1.0F * width).color(r, g, b, 0).endVertex();
+		consumer.vertex(matrix, 0.0F, length, width).color(r, g, b, 0).endVertex();
 	}
 }

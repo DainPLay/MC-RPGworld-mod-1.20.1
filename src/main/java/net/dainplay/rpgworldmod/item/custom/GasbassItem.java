@@ -40,6 +40,26 @@ public class GasbassItem extends Item {
 		super(pProperties);
 	}
 
+	private static void emitSmokeParticles(LivingEntity entity) {
+		double x = entity.getX();
+		double y = entity.getY() + entity.getEyeHeight() / 2.0;
+		double z = entity.getZ();
+
+		for (int i = 0; i < 10; i++) {
+			double offsetX = (entity.getRandom().nextDouble() - 0.5) * 0.8;
+			double offsetY = (entity.getRandom().nextDouble() - 0.5) * 0.4;
+			double offsetZ = (entity.getRandom().nextDouble() - 0.5) * 0.8;
+
+			entity.level().addParticle(
+					ParticleTypes.LARGE_SMOKE,
+					x + offsetX,
+					y + offsetY,
+					z + offsetZ,
+					0.0, 0.02, 0.0
+			);
+		}
+	}
+
 	@Override
 	public int getUseDuration(ItemStack stack) {
 		if (stack.hasTag() && stack.getTag().contains(USE_DURATION_TAG)) {
@@ -70,7 +90,6 @@ public class GasbassItem extends Item {
 			return recentlyHurt ? 120 : 32;
 		}
 	}
-
 
 	public ItemStack finishUsingItem(ItemStack pStack, Level pLevel, LivingEntity entity) {
 		if (!pLevel.isClientSide()) {
@@ -265,7 +284,6 @@ public class GasbassItem extends Item {
 		return spawnPos;
 	}
 
-
 	private BlockPos findManualSurfacePosition(ServerLevel level, BlockPos targetPos) {
 		for (int y = level.getMaxBuildHeight() - 1; y > level.getMinBuildHeight(); y--) {
 			BlockPos checkPos = new BlockPos(targetPos.getX(), y, targetPos.getZ());
@@ -278,26 +296,6 @@ public class GasbassItem extends Item {
 		}
 
 		return new BlockPos(targetPos.getX(), Math.max(64, level.getMinBuildHeight() + 1), targetPos.getZ());
-	}
-
-	private static void emitSmokeParticles(LivingEntity entity) {
-		double x = entity.getX();
-		double y = entity.getY() + entity.getEyeHeight() / 2.0;
-		double z = entity.getZ();
-
-		for (int i = 0; i < 10; i++) {
-			double offsetX = (entity.getRandom().nextDouble() - 0.5) * 0.8;
-			double offsetY = (entity.getRandom().nextDouble() - 0.5) * 0.4;
-			double offsetZ = (entity.getRandom().nextDouble() - 0.5) * 0.8;
-
-			entity.level().addParticle(
-					ParticleTypes.LARGE_SMOKE,
-					x + offsetX,
-					y + offsetY,
-					z + offsetZ,
-					0.0, 0.02, 0.0
-			);
-		}
 	}
 
 	@Override

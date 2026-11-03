@@ -1,4 +1,3 @@
-
 package net.dainplay.rpgworldmod.sounds;
 
 import net.dainplay.rpgworldmod.RPGworldMod;

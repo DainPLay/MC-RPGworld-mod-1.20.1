@@ -47,9 +47,8 @@ import java.util.function.Supplier;
 
 @Mod.EventBusSubscriber(modid = RPGworldMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ModEntities {
-	public static DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, RPGworldMod.MOD_ID);
 	public static final MobCategory RIE_MONSTER = MobCategory.create("rie_monster", "rpgworldmod:rie_monster", 12, false, false, 128);
-
+	public static DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, RPGworldMod.MOD_ID);
 	public static final RegistryObject<EntityType<ProjectruffleArrowEntity>> PROJECTRUFFLE_ARROW = ENTITY_TYPES.register("projectruffle_arrow",
 			() -> EntityType.Builder.of((EntityType.EntityFactory<ProjectruffleArrowEntity>) ProjectruffleArrowEntity::new, MobCategory.MISC)
 					.sized(0.5F, 0.5F).build("projectruffle_arrow"));

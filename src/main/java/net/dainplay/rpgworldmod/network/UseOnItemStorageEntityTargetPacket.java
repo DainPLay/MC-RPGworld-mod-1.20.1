@@ -25,11 +25,6 @@ public class UseOnItemStorageEntityTargetPacket {
 		this.targetId = buf.readInt();
 	}
 
-	public void toBytes(FriendlyByteBuf buf) {
-		buf.writeInt(playerId);
-		buf.writeInt(targetId);
-	}
-
 	public static void handle(UseOnItemStorageEntityTargetPacket msg, Supplier<NetworkEvent.Context> ctx) {
 		ctx.get().enqueueWork(() -> {
 			ServerPlayer player = ctx.get().getSender();
@@ -55,5 +50,10 @@ public class UseOnItemStorageEntityTargetPacket {
 			}
 		});
 		ctx.get().setPacketHandled(true);
+	}
+
+	public void toBytes(FriendlyByteBuf buf) {
+		buf.writeInt(playerId);
+		buf.writeInt(targetId);
 	}
 }

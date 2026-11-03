@@ -20,27 +20,22 @@ import net.minecraftforge.fml.common.Mod;
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = RPGworldMod.MOD_ID, value = Dist.CLIENT)
 public class BeaconSpellStarMenuHandler {
-	private static boolean active = false;
-	private static double cursorX = 0.0;
-	private static double cursorY = 0.0;
-	private static int selectedSegment = 0;
-
-
 	private static final int RADIUS = 30;
 	private static final int SIZE = 32;
 	private static final int MAX_RADIUS = RADIUS;
 	private static final int ARROW_SIZE = 16;
 	private static final int STAR_MENU_SIZE = 128;
-
 	private static final ResourceLocation STAR_MENU = new ResourceLocation(RPGworldMod.MOD_ID, "textures/gui/star_menu.png");
 	private static final ResourceLocation EFFECT_SPEED = new ResourceLocation("textures/mob_effect/speed.png");
 	private static final ResourceLocation EFFECT_HASTE = new ResourceLocation("textures/mob_effect/haste.png");
 	private static final ResourceLocation EFFECT_RESISTANCE = new ResourceLocation("textures/mob_effect/resistance.png");
 	private static final ResourceLocation EFFECT_JUMP_BOOST = new ResourceLocation("textures/mob_effect/jump_boost.png");
 	private static final ResourceLocation EFFECT_STRENGTH = new ResourceLocation("textures/mob_effect/strength.png");
-
 	private static final boolean DEBUG_CURSOR = false;
-
+	private static boolean active = false;
+	private static double cursorX = 0.0;
+	private static double cursorY = 0.0;
+	private static int selectedSegment = 0;
 
 	public static void onMouseMove(double dx, double dy) {
 		if (!active) return;

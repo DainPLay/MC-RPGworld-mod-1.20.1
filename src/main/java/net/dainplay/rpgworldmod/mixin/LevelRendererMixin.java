@@ -129,7 +129,6 @@ public class LevelRendererMixin {
 		if (pType == 1501 && isAnyAdjacentWater(level, pPos) && isAnyAdjacentFuelBlock(level, pPos)) {
 			level.playLocalSound(pPos, RPGSounds.ARBOR_FUEL_EMULSION.get(), SoundSource.BLOCKS, 0.5F, 2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F, false);
 			ci.cancel();
-			return;
 		}
 	}
 

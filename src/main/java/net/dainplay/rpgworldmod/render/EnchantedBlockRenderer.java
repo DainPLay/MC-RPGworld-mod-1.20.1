@@ -19,13 +19,12 @@ import net.minecraft.world.item.enchantment.Enchantments;
 public class EnchantedBlockRenderer implements BlockEntityRenderer<FairapierWiltedPlantBlockEntity> {
 	static Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
 
-	public static void setCamera(Camera value) {
-		camera = value;
-	}
-
 	public EnchantedBlockRenderer(BlockEntityRendererProvider.Context pContext) {
 	}
 
+	public static void setCamera(Camera value) {
+		camera = value;
+	}
 
 	@Override
 	public void render(FairapierWiltedPlantBlockEntity pBlockEntity, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight, int pPackedOverlay) {

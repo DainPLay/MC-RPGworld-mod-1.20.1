@@ -27,6 +27,19 @@ public class DrillTuskBlock extends FaceAttachedHorizontalDirectionalBlock {
 		this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FACE, AttachFace.FLOOR));
 	}
 
+	public static boolean canAttachOrHoney(LevelReader pReader, BlockPos pPos, Direction pDirection) {
+		BlockPos blockpos = pPos.relative(pDirection);
+		return pReader.getBlockState(blockpos).isFaceSturdy(pReader, blockpos, pDirection.getOpposite()) || pReader.getBlockState(blockpos).getBlock() instanceof HoneyBlock;
+	}
+
+	public static @NotNull Direction getConnectedDirection(BlockState pState) {
+		return switch (pState.getValue(FACE)) {
+			case CEILING -> Direction.DOWN;
+			case FLOOR -> Direction.UP;
+			default -> pState.getValue(FACING);
+		};
+	}
+
 	@Override
 	public boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
 		return true;
@@ -61,11 +74,6 @@ public class DrillTuskBlock extends FaceAttachedHorizontalDirectionalBlock {
 		}
 	}
 
-	public static boolean canAttachOrHoney(LevelReader pReader, BlockPos pPos, Direction pDirection) {
-		BlockPos blockpos = pPos.relative(pDirection);
-		return pReader.getBlockState(blockpos).isFaceSturdy(pReader, blockpos, pDirection.getOpposite()) || pReader.getBlockState(blockpos).getBlock() instanceof HoneyBlock;
-	}
-
 	public boolean propagatesSkylightDown(BlockState pState, BlockGetter pReader, BlockPos pPos) {
 		return true;
 	}
@@ -75,7 +83,6 @@ public class DrillTuskBlock extends FaceAttachedHorizontalDirectionalBlock {
 		return PushReaction.NORMAL;
 	}
 
-
 	public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
 		return switch (getConnectedDirection(pState)) {
 			case WEST -> Block.box(1.0D, 4.0D, 4.0D, 16.0D, 12.0D, 12.0D);
@@ -84,14 +91,6 @@ public class DrillTuskBlock extends FaceAttachedHorizontalDirectionalBlock {
 			case SOUTH -> Block.box(4.0D, 4.0D, 0.0D, 12.0D, 12.0D, 15.0D);
 			case DOWN -> Block.box(4.0D, 1.0D, 4.0D, 12.0D, 16.0D, 12.0D);
 			case UP -> Block.box(4.0D, 0.0D, 4.0D, 12.0D, 15.0D, 12.0D);
-		};
-	}
-
-	public static @NotNull Direction getConnectedDirection(BlockState pState) {
-		return switch ((AttachFace) pState.getValue(FACE)) {
-			case CEILING -> Direction.DOWN;
-			case FLOOR -> Direction.UP;
-			default -> pState.getValue(FACING);
 		};
 	}
 

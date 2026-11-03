@@ -22,6 +22,11 @@ public class StareblossomPotBlock extends FlowerPotBlock implements EntityBlock 
 		super(pContent, pProperties);
 	}
 
+	@javax.annotation.Nullable
+	protected static <E extends BlockEntity, A extends BlockEntity> BlockEntityTicker<A> createTickerHelper(BlockEntityType<A> pServerType, BlockEntityType<E> pClientType, BlockEntityTicker<? super E> pTicker) {
+		return pClientType == pServerType ? (BlockEntityTicker<A>) pTicker : null;
+	}
+
 	public RenderShape getRenderShape(BlockState pState) {
 		return RenderShape.MODEL;
 	}
@@ -30,7 +35,6 @@ public class StareblossomPotBlock extends FlowerPotBlock implements EntityBlock 
 	public @Nullable BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
 		return new PottedStareblossomBlockEntity(pPos, pState);
 	}
-
 
 	@javax.annotation.Nullable
 	@Override
@@ -61,17 +65,12 @@ public class StareblossomPotBlock extends FlowerPotBlock implements EntityBlock 
 	public boolean triggerEvent(BlockState pState, Level pLevel, BlockPos pPos, int pId, int pParam) {
 		super.triggerEvent(pState, pLevel, pPos, pId, pParam);
 		BlockEntity blockentity = pLevel.getBlockEntity(pPos);
-		return blockentity == null ? false : blockentity.triggerEvent(pId, pParam);
+		return blockentity != null && blockentity.triggerEvent(pId, pParam);
 	}
 
 	@javax.annotation.Nullable
 	public MenuProvider getMenuProvider(BlockState pState, Level pLevel, BlockPos pPos) {
 		BlockEntity blockentity = pLevel.getBlockEntity(pPos);
 		return blockentity instanceof MenuProvider ? (MenuProvider) blockentity : null;
-	}
-
-	@javax.annotation.Nullable
-	protected static <E extends BlockEntity, A extends BlockEntity> BlockEntityTicker<A> createTickerHelper(BlockEntityType<A> pServerType, BlockEntityType<E> pClientType, BlockEntityTicker<? super E> pTicker) {
-		return pClientType == pServerType ? (BlockEntityTicker<A>) pTicker : null;
 	}
 }

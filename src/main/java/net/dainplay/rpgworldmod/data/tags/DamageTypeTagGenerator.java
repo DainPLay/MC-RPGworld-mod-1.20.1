@@ -21,6 +21,10 @@ public class DamageTypeTagGenerator extends TagsProvider<DamageType> {
 		super(output, Registries.DAMAGE_TYPE, future, RPGworldMod.MOD_ID, helper);
 	}
 
+	private static TagKey<DamageType> create(String name) {
+		return TagKey.create(Registries.DAMAGE_TYPE, RPGworldMod.prefix(name));
+	}
+
 	protected void addTags(HolderLookup.Provider provider) {
 		this.tag(DamageTypeTags.BYPASSES_ARMOR).add(ModDamageTypes.MOSSIOSIS, ModDamageTypes.NECROSIS, ModDamageTypes.SCREAM, ModDamageTypes.DING, ModDamageTypes.NOTE_DING, ModDamageTypes.MOSQUITOS, ModDamageTypes.CORRUPTED_BEACON);
 		this.tag(DamageTypeTags.BYPASSES_ENCHANTMENTS).add(ModDamageTypes.MOSSIOSIS, ModDamageTypes.NECROSIS, ModDamageTypes.MOSQUITOS);
@@ -36,9 +40,5 @@ public class DamageTypeTagGenerator extends TagsProvider<DamageType> {
 		this.tag(DamageTypeTags.WITCH_RESISTANT_TO).add(ModDamageTypes.CORRUPTED_BEACON);
 		this.tag(DamageTypeTags.ALWAYS_TRIGGERS_SILVERFISH).add(ModDamageTypes.CORRUPTED_BEACON);
 		this.tag(IS_SOUND).add(ModDamageTypes.SCREAM, ModDamageTypes.DING, ModDamageTypes.NOTE_DING, DamageTypes.SONIC_BOOM);
-	}
-
-	private static TagKey<DamageType> create(String name) {
-		return TagKey.create(Registries.DAMAGE_TYPE, RPGworldMod.prefix(name));
 	}
 }

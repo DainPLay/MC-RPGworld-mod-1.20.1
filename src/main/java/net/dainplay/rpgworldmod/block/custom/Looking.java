@@ -9,7 +9,7 @@ public enum Looking implements StringRepresentable {
 
 	private final String name;
 
-	private Looking(String pName) {
+	Looking(String pName) {
 		this.name = pName;
 	}
 

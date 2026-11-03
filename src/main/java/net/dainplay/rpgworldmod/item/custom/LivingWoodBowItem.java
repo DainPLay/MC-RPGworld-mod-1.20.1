@@ -105,7 +105,7 @@ public class LivingWoodBowItem extends BowItem implements RPGtooltip {
 						pLevel.addFreshEntity(abstractarrow);
 					}
 
-					pLevel.playSound((Player) null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (pLevel.getRandom().nextFloat() * 0.4F + 1.2F) + f * 0.5F);
+					pLevel.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (pLevel.getRandom().nextFloat() * 0.4F + 1.2F) + f * 0.5F);
 					if (!flag1 && !player.getAbilities().instabuild) {
 						itemstack.shrink(1);
 						if (itemstack.isEmpty()) {
@@ -159,8 +159,7 @@ public class LivingWoodBowItem extends BowItem implements RPGtooltip {
 
 	@Override
 	public AbstractArrow customArrow(AbstractArrow arrow) {
-		if (arrow.getOwner() != null && !arrow.level().isClientSide && arrow.getOwner() instanceof Player) {
-			Player player = (Player) arrow.getOwner();
+		if (arrow.getOwner() != null && !arrow.level().isClientSide && arrow.getOwner() instanceof Player player) {
 			BoundEntityHelper.bindArrowToPlayer(arrow, player);
 			if (arrow instanceof ProjectruffleArrowEntity && player instanceof ServerPlayer serverplayer)
 				ModAdvancements.SHOOT_PROJECTRUFFLE_TRIGGER.trigger(serverplayer);

@@ -77,9 +77,725 @@ public class NetherStarScrollItem extends ScrollItem {
 	private static final double DESTRUCTION_BEAM_RANGE = 128.0;
 	private static final double DESTRUCTION_BEAM_RADIUS = 0;
 	private static final int DESTRUCTION_CHARGE_TICKS = 40;
+	private static final Tier PICKAXE_TIER = ModTiers.CONJURED;
 
 	public NetherStarScrollItem(Properties pProperties) {
 		super(pProperties);
+	}
+
+	public static ItemStack createForEnchantment(EnchantmentInstance pInstance) {
+		ItemStack itemstack = new ItemStack(ModItems.NETHER_STAR_SCROLL.get());
+		itemstack.enchant(pInstance.enchantment, pInstance.level);
+		return itemstack;
+	}
+
+	public static void setUseTime(ItemStack stack, int useTime) {
+		CompoundTag tag = stack.getOrCreateTag();
+		tag.putInt("PrevUseTime", getUseTime(stack));
+		tag.putInt("UseTime", useTime);
+	}
+
+	public static int getUseTime(ItemStack stack) {
+		CompoundTag tag = stack.getTag();
+		return tag != null ? tag.getInt("UseTime") : 0;
+	}
+
+	public static Map<UUID, PlayerUseData> getPlayerUseData(Level level) {
+		return playerUseData.computeIfAbsent(level, k -> new HashMap<>());
+	}
+
+	private static void stopPlayerUse(ServerLevel level, Player player, ItemStack usingItem, boolean damageDealt) {
+		if (player == null) return;
+		player.stopUsingItem();
+
+		PlayerUseData data = getPlayerUseData(level).get(player.getUUID());
+		if (data != null) {
+			data.active = false;
+		}
+
+		if (usingItem.getItem() instanceof NetherStarScrollItem scroll) {
+			scroll.stopEnchantmentSounds(level, player, usingItem, data.useTicks);
+		}
+
+		player.getCooldowns().addCooldown(usingItem.getItem(), 15);
+	}
+
+	public static void processPlayerUsageStatic(ServerLevel level) {
+		Map<UUID, PlayerUseData> levelPlayerUseData = getPlayerUseData(level);
+		Map<UUID, PlayerUseData> copy = new HashMap<>(levelPlayerUseData);
+
+		for (Map.Entry<UUID, PlayerUseData> entry : copy.entrySet()) {
+			UUID playerId = entry.getKey();
+			PlayerUseData data = entry.getValue();
+
+
+			if (!data.active) {
+				continue;
+			}
+
+			Player player = level.getPlayerByUUID(playerId);
+			if (player == null) {
+				levelPlayerUseData.remove(playerId);
+				continue;
+			}
+
+			if (!player.isUsingItem()) {
+				data.active = false;
+				continue;
+			}
+
+			ItemStack usingItem = player.getUseItem();
+			if (!(usingItem.getItem() instanceof NetherStarScrollItem)) {
+				data.active = false;
+				player.stopUsingItem();
+				continue;
+			}
+
+			if (!hasAnyEnchantForContinuation(usingItem)) {
+				data.active = false;
+				stopPlayerUse(level, player, usingItem, false);
+				continue;
+			}
+
+			data.tick();
+
+			if (data.shouldConsumeMana(usingItem, level, player.getTicksUsingItem())) {
+				if (!player.getAbilities().instabuild) {
+					AtomicBoolean hasMana = new AtomicBoolean(true);
+					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+						if (usingItem.getItem() instanceof ManaCostItem manaCostItem) {
+							if (mana.getMana() < manaCostItem.getManaCost(usingItem, player)) {
+								hasMana.set(false);
+							} else {
+								int cost = manaCostItem.getManaCost(usingItem, player);
+								mana.reduceMana((ServerPlayer) player, cost);
+							}
+						}
+					});
+					if (!hasMana.get()) {
+						data.active = false;
+						stopPlayerUse(level, player, usingItem, false);
+						continue;
+					}
+				}
+			}
+
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), usingItem) > 0) {
+				if (player instanceof ServerPlayer serverPlayer)
+					ModAdvancements.SPELL_ILLUSION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
+				double radius = 15.0;
+				AABB aabb = player.getBoundingBox().inflate(radius);
+				List<Player> nearbyPlayers = level.getEntitiesOfClass(Player.class, aabb,
+						p -> p != player && p.isAlive() && !p.isSpectator() && !p.isCreative());
+
+				for (Player target : nearbyPlayers) {
+					if (canSeePlayer(target, player)) {
+						MobEffectInstance illusion = new MobEffectInstance(ModEffects.NETHER_PORTAL_ILLUSION.get(), 30, 0);
+						illusion.setCurativeItems(new ArrayList<>());
+						target.addEffect(illusion);
+					}
+				}
+			}
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), usingItem) > 0 && data.useTicks > 30) {
+				if (usingItem.getItem() instanceof NetherStarScrollItem netherStarScrollItem) {
+					if (!player.getAbilities().instabuild) {
+						int amp = netherStarScrollItem.getManaCost(usingItem, player);
+						if (Mth.ceil(player.getHealth()) < amp) {
+							return;
+						}
+						if (player.getMaxHealth() <= amp) {
+							player.hurt(ModDamageTypes.getDamageSource(player.level(), ModDamageTypes.NECROSIS), Float.MAX_VALUE);
+						} else {
+							player.hurt(ModDamageTypes.getDamageSource(player.level(), ModDamageTypes.NECROSIS), amp);
+							if (player.hasEffect(ModEffects.NECROSIS.get()))
+								amp += 1 + player.getEffect(ModEffects.NECROSIS.get()).getAmplifier();
+							MobEffectInstance necrosis = new MobEffectInstance(ModEffects.NECROSIS.get(), 1200, amp - 1);
+							necrosis.setCurativeItems(new ArrayList<>());
+							player.addEffect(necrosis);
+						}
+					}
+					player.getCooldowns().addCooldown(ModItems.NETHER_STAR_SCROLL.get(), 15);
+					data.active = false;
+					stopPlayerUse(level, player, usingItem, false);
+					level.playSound(null, player.blockPosition(),
+							RPGSounds.SPELL_NECROMANCY_CAST.get(),
+							SoundSource.PLAYERS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F
+					);
+					player.gameEvent(GameEvent.ENTITY_DAMAGE, player);
+					player.gameEvent(GameEvent.EXPLODE);
+					if (player instanceof ServerPlayer serverPlayer)
+						ModAdvancements.SPELL_NECROMANCY_NETHER_STAR_TRIGGER.trigger(serverPlayer);
+					player.level().explode(player, player.getX(), player.getY(), player.getZ(), 4.5F, Level.ExplosionInteraction.MOB);
+				}
+			}
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), usingItem) > 0) {
+				boolean netherEnabled = level.getServer().isNetherEnabled();
+				ResourceKey<Level> currentDim = player.level().dimension();
+				ResourceKey<Level> targetDim = null;
+
+				if (currentDim == Level.OVERWORLD) {
+					targetDim = Level.NETHER;
+				} else if (currentDim == Level.NETHER) {
+					targetDim = Level.OVERWORLD;
+				}
+				if (targetDim == Level.NETHER && !netherEnabled) {
+					player.displayClientMessage(
+							Component.translatable("message.rpgworldmod.nether_disabled"), true);
+					if (player instanceof ServerPlayer serverPlayer)
+						ModAdvancements.SPELL_ALTERATION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
+					data.active = false;
+					stopPlayerUse(level, player, usingItem, false);
+					player.getCooldowns().addCooldown(ModItems.NETHER_STAR_SCROLL.get(), 15);
+					return;
+				}
+				if (player.isPassenger() || player.isSleeping()) {
+					player.displayClientMessage(
+							Component.translatable("message.rpgworldmod.cannot_teleport_now"), true);
+					data.active = false;
+					stopPlayerUse(level, player, usingItem, false);
+					player.getCooldowns().addCooldown(ModItems.NETHER_STAR_SCROLL.get(), 15);
+					return;
+				}
+			}
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), usingItem) > 0 && data.useTicks > 40) {
+				if (usingItem.getItem() instanceof NetherStarScrollItem netherStarScrollItem) {
+					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+						int cost = netherStarScrollItem.getManaCost(usingItem, player);
+						if (mana.getMana() >= cost || player.getAbilities().instabuild) {
+							if (!player.getAbilities().instabuild) mana.reduceMana((ServerPlayer) player, cost);
+							data.active = false;
+							stopPlayerUse(level, player, usingItem, false);
+							player.getCooldowns().addCooldown(ModItems.NETHER_STAR_SCROLL.get(), 15);
+							level.playSound(null, player.blockPosition(),
+									RPGSounds.SPELL_CONJURATION_START.get(),
+									SoundSource.PLAYERS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F
+							);
+							player.gameEvent(GameEvent.ENTITY_PLACE, player);
+							CompoundTag nbtData = usingItem.getOrCreateTag();
+							nbtData.putInt("isPickaxe", 1);
+							nbtData.putInt("summonProgress", 20);
+							usingItem.setTag(nbtData);
+							if (player instanceof ServerPlayer serverPlayer)
+								ModAdvancements.SPELL_CONJURATION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
+						}
+					});
+				}
+			}
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), usingItem) > 0 && data.useTicks > 80) {
+				if (usingItem.getItem() instanceof NetherStarScrollItem netherStarScrollItem) {
+					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+						int cost = netherStarScrollItem.getManaCost(usingItem, player);
+						if (mana.getMana() >= cost || player.getAbilities().instabuild) {
+							if (!player.getAbilities().instabuild) mana.reduceMana((ServerPlayer) player, cost);
+							data.active = false;
+							stopPlayerUse(level, player, usingItem, false);
+							player.getCooldowns().addCooldown(ModItems.NETHER_STAR_SCROLL.get(), 15);
+							level.playSound(null, player.blockPosition(),
+									RPGSounds.SPELL_ALTERATION_CAST.get(),
+									SoundSource.PLAYERS, 1.0F,
+									(level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F);
+							player.gameEvent(GameEvent.ENTITY_INTERACT, player);
+
+							ResourceKey<Level> currentDim = player.level().dimension();
+							ResourceKey<Level> targetDim = null;
+							if (currentDim == Level.OVERWORLD) {
+								targetDim = Level.NETHER;
+							} else if (currentDim == Level.NETHER) {
+								targetDim = Level.OVERWORLD;
+							} else {
+								level.explode(null, level.damageSources().badRespawnPointExplosion(player.getPosition(0)), null, player.getPosition(0), 5.0F, true, Level.ExplosionInteraction.BLOCK);
+								return;
+							}
+
+							if (targetDim == Level.NETHER && !level.getServer().isNetherEnabled()) {
+								player.displayClientMessage(Component.translatable("message.rpgworldmod.nether_disabled"), true);
+								if (player instanceof ServerPlayer serverPlayer)
+									ModAdvancements.SPELL_ALTERATION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
+								return;
+							}
+							if (player.isPassenger() || player.isSleeping()) {
+								player.displayClientMessage(Component.translatable("message.rpgworldmod.cannot_teleport_now"), true);
+								return;
+							}
+
+							ServerLevel targetLevel = ((ServerPlayer) player).server.getLevel(targetDim);
+							if (targetLevel == null) {
+								if (player instanceof ServerPlayer serverPlayer)
+									ModAdvancements.SPELL_ALTERATION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
+								return;
+							}
+
+							BlockPos sourcePos = player.blockPosition();
+							double x, z;
+							if (currentDim == Level.OVERWORLD) {
+								x = sourcePos.getX() / 8.0;
+								z = sourcePos.getZ() / 8.0;
+							} else {
+								x = sourcePos.getX() * 8.0;
+								z = sourcePos.getZ() * 8.0;
+							}
+
+							double x1 = player.getBlockX() + 0.5;
+							double y1 = player.getBlockY() + 1;
+							double z1 = player.getBlockZ() + 0.5;
+							ModMessages.sendToNearbyPlayers(new PortalEffectPacket(x1, y1, z1), level, player.blockPosition(), 64.0);
+
+							BlockPos safePos = findSafePortalPosition(targetLevel, new BlockPos((int) x, sourcePos.getY(), (int) z), Direction.Axis.X);
+							safePos = new BlockPos(safePos.getX(), safePos.getY() + 1, safePos.getZ());
+
+							player.changeDimension(targetLevel, new CustomTeleporter(safePos));
+
+							BlockPos playerPos = player.blockPosition();
+							if (!isSafePosition(targetLevel, playerPos)) {
+								BlockPos safeBelow = findSafeGroundBelow(targetLevel, playerPos, 256);
+								if (safeBelow != null) {
+									player.teleportTo(player.getX(), safeBelow.getY() + 1, player.getZ());
+								} else {
+									BlockPos safeAbove = findSafeGroundAbove(targetLevel, playerPos, 256);
+									if (safeAbove != null) {
+										player.teleportTo(player.getX(), safeAbove.getY() + 1, player.getZ());
+									} else {
+										BlockPos belowPos = playerPos.below();
+										createPlatform(targetLevel, belowPos);
+										if (player.getY() < belowPos.getY() + 1) {
+											player.teleportTo(player.getX(), belowPos.getY() + 1, player.getZ());
+										}
+									}
+								}
+							}
+							ensureSafePosition(targetLevel, player);
+							if (player instanceof ServerPlayer serverPlayer)
+								ModAdvancements.SPELL_ALTERATION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
+							double x2 = player.getBlockX() + 0.5;
+							double y2 = player.getBlockY() + 1;
+							double z2 = player.getBlockZ() + 0.5;
+							ModMessages.sendToNearbyPlayers(new PortalEffectPacket(x2, y2, z2), targetLevel, player.blockPosition(), 64.0);
+						}
+					});
+				}
+			}
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), usingItem) > 0) {
+				if (data.useTicks > DESTRUCTION_CHARGE_TICKS) {
+					List<Vec3> hitPositions = applyDestructionBeamDamage(level, player, usingItem);
+					data.lastHitEntityPositions = hitPositions;
+
+					Vec3 eyePos = player.getEyePosition();
+					Vec3 direction = player.getLookAngle().normalize();
+					Vec3 endPoint = calculateBeamEndPoint(level, eyePos, direction, DESTRUCTION_BEAM_RANGE);
+
+					if (data.lastSentBeamEndPoint == null) {
+						handleBeamStart(player, eyePos, endPoint, usingItem);
+					}
+					data.lastSentBeamEndPoint = endPoint;
+				}
+			}
+		}
+	}
+
+	private static void ensureSafePosition(ServerLevel level, Player player) {
+		BlockPos playerPos = player.blockPosition();
+		BlockState blockAtFeet = level.getBlockState(playerPos);
+		BlockState blockAtHead = level.getBlockState(playerPos.above());
+
+		boolean isInsideSolid = (blockAtFeet.isSolid() && !blockAtFeet.canBeReplaced()) ||
+				(blockAtHead.isSolid() && !blockAtHead.canBeReplaced());
+		if (!isInsideSolid) {
+			return;
+		}
+
+		float explosionResistanceThreshold = 20.0F;
+		BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				for (int dy = 0; dy <= 1; dy++) {
+					mutablePos.set(playerPos.getX() + dx, playerPos.getY() + dy, playerPos.getZ() + dz);
+					BlockState state = level.getBlockState(mutablePos);
+					if (state.getExplosionResistance(level, mutablePos, null) < explosionResistanceThreshold) {
+						level.destroyBlock(mutablePos, true);
+					}
+				}
+			}
+		}
+
+		if (!level.getBlockState(player.blockPosition()).isAir()) {
+			player.teleportTo(player.getX(), player.getY() + 1, player.getZ());
+		}
+	}
+
+	private static BlockPos findSafePortalPosition(ServerLevel level, BlockPos pos, Direction.Axis axis) {
+		int maxY = Math.min(level.dimension() == Level.OVERWORLD ? level.getMaxBuildHeight() : 128, level.getMinBuildHeight() + level.getLogicalHeight()) - 1;
+		int minY = level.getMinBuildHeight();
+		WorldBorder worldBorder = level.getWorldBorder();
+		int searchRadius = 32;
+		BlockPos bestPos = null;
+		double bestDist = Double.MAX_VALUE;
+		BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
+
+		for (BlockPos candidate : BlockPos.spiralAround(pos, searchRadius, Direction.EAST, Direction.SOUTH)) {
+			int x = candidate.getX();
+			int z = candidate.getZ();
+			if (!worldBorder.isWithinBounds(x, z)) continue;
+
+			int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+			if (surfaceY > maxY - 2) continue;
+
+			mutablePos.set(x, surfaceY, z);
+			BlockState groundState = level.getBlockState(mutablePos);
+			if (groundState.is(Blocks.LAVA) || !groundState.isSolid()) {
+				mutablePos.set(x, surfaceY - 1, z);
+				groundState = level.getBlockState(mutablePos);
+				if (groundState.is(Blocks.LAVA) || !groundState.isSolid()) continue;
+				surfaceY--;
+			}
+
+			boolean spaceAbove = true;
+			for (int y = surfaceY + 1; y <= surfaceY + 2; y++) {
+				if (y > maxY) {
+					spaceAbove = false;
+					break;
+				}
+				mutablePos.set(x, y, z);
+				if (!level.getBlockState(mutablePos).isAir() && !level.getBlockState(mutablePos).canBeReplaced()) {
+					spaceAbove = false;
+					break;
+				}
+			}
+			if (!spaceAbove) continue;
+
+			boolean lavaNearby = false;
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					mutablePos.set(x + dx, surfaceY, z + dz);
+					if (level.getBlockState(mutablePos).is(Blocks.LAVA)) {
+						lavaNearby = true;
+						break;
+					}
+				}
+			}
+			if (lavaNearby) continue;
+
+			mutablePos.set(x, surfaceY + 1, z);
+			if (!level.getBlockState(mutablePos).isAir()) continue;
+
+			double dist = candidate.distToCenterSqr(pos.getX(), 0, pos.getZ());
+			if (bestPos == null || dist < bestDist) {
+				bestDist = dist;
+				bestPos = new BlockPos(x, surfaceY, z);
+			}
+		}
+
+		if (bestPos == null) {
+			int fallbackY = Math.max(minY + 1, Math.min(70, maxY - 3));
+			bestPos = new BlockPos(pos.getX(), fallbackY, pos.getZ());
+			for (int y = fallbackY; y <= maxY - 2; y++) {
+				mutablePos.set(bestPos.getX(), y, bestPos.getZ());
+				BlockState below = level.getBlockState(mutablePos);
+				if ((!below.isAir() && below.isSolid()) || y == fallbackY) {
+					boolean ok = true;
+					for (int h = 1; h <= 2; h++) {
+						mutablePos.set(bestPos.getX(), y + h, bestPos.getZ());
+						if (!level.getBlockState(mutablePos).isAir() && !level.getBlockState(mutablePos).canBeReplaced()) {
+							ok = false;
+							break;
+						}
+					}
+					if (ok) {
+						bestPos = new BlockPos(bestPos.getX(), y, bestPos.getZ());
+						break;
+					}
+				}
+			}
+		}
+
+		return bestPos;
+	}
+
+	private static BlockPos findSafeGroundBelow(ServerLevel level, BlockPos startPos, int maxFall) {
+		BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+		for (int dy = 0; dy <= maxFall; dy++) {
+			mutable.set(startPos.getX(), startPos.getY() - dy, startPos.getZ());
+			BlockState state = level.getBlockState(mutable);
+			if (state.isSolid()) {
+				boolean spaceAbove = true;
+				for (int h = 1; h <= 2; h++) {
+					mutable.set(startPos.getX(), startPos.getY() - dy + h, startPos.getZ());
+					if (!level.getBlockState(mutable).isAir() && !level.getBlockState(mutable).canBeReplaced()) {
+						spaceAbove = false;
+						break;
+					}
+				}
+				if (spaceAbove) {
+					return mutable.immutable();
+				}
+			}
+			if (state.is(Blocks.LAVA)) {
+				return null;
+			}
+		}
+		return null;
+	}
+
+	private static BlockPos findSafeGroundAbove(ServerLevel level, BlockPos startPos, int maxRise) {
+		BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+		for (int dy = 0; dy <= maxRise; dy++) {
+			int limit = level.dimension() == Level.OVERWORLD ? level.getMaxBuildHeight() - 1 : 127;
+			if (startPos.getY() + dy >= limit) return null;
+			mutable.set(startPos.getX(), startPos.getY() + dy, startPos.getZ());
+			BlockState state = level.getBlockState(mutable);
+			if (state.isSolid() && !state.is(Blocks.LAVA)) {
+				boolean spaceAbove = true;
+				for (int h = 1; h <= 2; h++) {
+					mutable.set(startPos.getX(), startPos.getY() + dy + h, startPos.getZ());
+					if (!level.getBlockState(mutable).isAir() && !level.getBlockState(mutable).canBeReplaced()) {
+						spaceAbove = false;
+						break;
+					}
+				}
+				if (spaceAbove) {
+					return mutable.immutable();
+				}
+			}
+		}
+		return null;
+	}
+
+	private static boolean isSafePosition(ServerLevel level, BlockPos playerPos) {
+		BlockPos below = playerPos.below();
+		BlockState belowState = level.getBlockState(below);
+		if (belowState.isAir() || belowState.is(Blocks.LAVA) || !belowState.isSolid()) {
+			return false;
+		}
+		for (int y = 1; y <= 2; y++) {
+			BlockPos checkPos = playerPos.above(y);
+			BlockState state = level.getBlockState(checkPos);
+			if (!state.isAir() && !state.canBeReplaced()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static void createPlatform(ServerLevel level, BlockPos belowPos) {
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				BlockPos pos = belowPos.offset(dx, 0, dz);
+				if (level.getBlockState(pos).isAir() || level.getBlockState(pos).is(Blocks.LAVA)) {
+					level.setBlock(pos, Blocks.NETHERRACK.defaultBlockState(), 3);
+				}
+			}
+		}
+	}
+
+	public static void handleBeamStart(Player player, Vec3 start, Vec3 end, ItemStack itemStack) {
+		Vec3 direction = end.subtract(start).normalize();
+		double length = start.distanceTo(end);
+		double step = 1.0;
+		for (double d = step; d <= length; d += step) {
+			Vec3 pos = start.add(direction.scale(d));
+			player.level().playSound(null, pos.x, pos.y, pos.z,
+					RPGSounds.SPELL_DESTRUCTION_NETHER_STAR_START.get(), SoundSource.PLAYERS,
+					0.1F, 1.0F);
+			player.gameEvent(GameEvent.ENTITY_INTERACT, player);
+		}
+		if (player instanceof ServerPlayer serverPlayer)
+			ModAdvancements.SPELL_DESTRUCTION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
+	}
+
+	public static void handleBeamStop(Player player, Vec3 start, Vec3 end) {
+		Vec3 direction = end.subtract(start).normalize();
+		double length = start.distanceTo(end);
+		double step = 1.0;
+		for (double d = step; d <= length; d += step) {
+			Vec3 pos = start.add(direction.scale(d));
+			player.level().playSound(null, pos.x, pos.y, pos.z,
+					RPGSounds.SPELL_DESTRUCTION_NETHER_STAR_STOP.get(), SoundSource.PLAYERS,
+					0.1F, 1.0F);
+		}
+	}
+
+	private static List<Vec3> applyDestructionBeamDamage(ServerLevel level, Player player, ItemStack stack) {
+		List<Vec3> hitPositions = new ArrayList<>();
+		Vec3 eyePos = player.getEyePosition();
+		Vec3 direction = player.getLookAngle().normalize();
+		double maxDist = DESTRUCTION_BEAM_RANGE;
+		double radius = DESTRUCTION_BEAM_RADIUS;
+
+		AABB area = player.getBoundingBox().inflate(maxDist);
+		List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, area,
+				e -> e != player && e.isAlive() && !(e instanceof Player && ((Player) e).isCreative()));
+
+		for (LivingEntity target : entities) {
+			AABB targetBox = target.getBoundingBox().inflate(radius);
+
+			double[] tRange = rayAABBIntersect(eyePos, direction, targetBox);
+			if (tRange == null) continue;
+			if (tRange[0] > maxDist) continue;
+			if (tRange[1] < 0) continue;
+
+			double along = Math.max(0, tRange[0]);
+
+			Vec3 targetCenter = target.getBoundingBox().getCenter();
+			double closestT = Mth.clamp(targetCenter.subtract(eyePos).dot(direction), 0.0, maxDist);
+			Vec3 closestPoint = eyePos.add(direction.scale(closestT));
+			if (!isEntityVisibleThroughTransparentBlocks(level, eyePos, closestPoint)) continue;
+
+			double t = 1.0 - along / maxDist;
+			double damage = 7.0F * t * t;
+			if (damage > 0) {
+				if (target instanceof Player targetPlayer) {
+					if ((float) targetPlayer.invulnerableTime > 10.0F) {
+						if (damage > targetPlayer.lastHurt) {
+							target.hurt(ModDamageTypes.getEntityDamageSource(level, ModDamageTypes.CORRUPTED_BEACON, player), (float) damage);
+						}
+					} else {
+						target.hurt(ModDamageTypes.getEntityDamageSource(level, ModDamageTypes.CORRUPTED_BEACON, player), (float) damage);
+					}
+				} else {
+					target.hurt(ModDamageTypes.getEntityDamageSource(level, ModDamageTypes.CORRUPTED_BEACON, player), (float) damage);
+				}
+				hitPositions.add(targetCenter);
+			}
+		}
+		return hitPositions;
+	}
+
+	private static double[] rayAABBIntersect(Vec3 origin, Vec3 dir, AABB box) {
+		double tmin = 0.0;
+		double tmax = Double.POSITIVE_INFINITY;
+		final double EPS = 1.0E-8;
+
+		if (Math.abs(dir.x) < EPS) {
+			if (origin.x < box.minX || origin.x > box.maxX) return null;
+		} else {
+			double t1 = (box.minX - origin.x) / dir.x;
+			double t2 = (box.maxX - origin.x) / dir.x;
+			if (t1 > t2) {
+				double tmp = t1;
+				t1 = t2;
+				t2 = tmp;
+			}
+			tmin = Math.max(tmin, t1);
+			tmax = Math.min(tmax, t2);
+			if (tmin > tmax) return null;
+		}
+
+		if (Math.abs(dir.y) < EPS) {
+			if (origin.y < box.minY || origin.y > box.maxY) return null;
+		} else {
+			double t1 = (box.minY - origin.y) / dir.y;
+			double t2 = (box.maxY - origin.y) / dir.y;
+			if (t1 > t2) {
+				double tmp = t1;
+				t1 = t2;
+				t2 = tmp;
+			}
+			tmin = Math.max(tmin, t1);
+			tmax = Math.min(tmax, t2);
+			if (tmin > tmax) return null;
+		}
+
+		if (Math.abs(dir.z) < EPS) {
+			if (origin.z < box.minZ || origin.z > box.maxZ) return null;
+		} else {
+			double t1 = (box.minZ - origin.z) / dir.z;
+			double t2 = (box.maxZ - origin.z) / dir.z;
+			if (t1 > t2) {
+				double tmp = t1;
+				t1 = t2;
+				t2 = tmp;
+			}
+			tmin = Math.max(tmin, t1);
+			tmax = Math.min(tmax, t2);
+			if (tmin > tmax) return null;
+		}
+
+		return new double[]{tmin, tmax};
+	}
+
+	private static Vec3 calculateBeamEndPoint(ServerLevel level, Vec3 start, Vec3 direction, double maxDist) {
+		double remaining = maxDist;
+		Vec3 currentPos = start;
+		double epsilon = 0.01;
+
+		while (remaining > epsilon) {
+			Vec3 end = currentPos.add(direction.scale(remaining));
+			ClipContext ctx = new ClipContext(currentPos, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null);
+			BlockHitResult hit = level.clip(ctx);
+
+			if (hit.getType() == HitResult.Type.MISS) {
+				return end;
+			}
+
+			BlockState state = level.getBlockState(hit.getBlockPos());
+			if (state.canOcclude()) {
+				return hit.getLocation();
+			}
+
+			double distToHit = currentPos.distanceTo(hit.getLocation());
+			currentPos = hit.getLocation().add(direction.scale(0.001));
+			remaining -= distToHit;
+		}
+
+		return start;
+	}
+
+	private static boolean isEntityVisibleThroughTransparentBlocks(ServerLevel level, Vec3 origin, Vec3 targetPos) {
+		Vec3 direction = targetPos.subtract(origin).normalize();
+		double distance = origin.distanceTo(targetPos);
+		double remaining = distance;
+		Vec3 currentPos = origin;
+
+		while (remaining > 0.01) {
+			ClipContext ctx = new ClipContext(currentPos, currentPos.add(direction.scale(remaining)),
+					ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null);
+			BlockHitResult hit = level.clip(ctx);
+			if (hit.getType() == HitResult.Type.MISS) {
+				return true;
+			}
+			BlockState state = level.getBlockState(hit.getBlockPos());
+			if (state.canOcclude()) {
+				return false;
+			}
+			double distToHit = origin.distanceTo(hit.getLocation());
+			currentPos = hit.getLocation().add(direction.scale(0.001));
+			remaining -= distToHit;
+		}
+		return true;
+	}
+
+	private static boolean canSeePlayer(Player player, Player owner) {
+		if (player.isCreative() || player.isSpectator()) return false;
+		Vec3 eyePos = owner.getEyePosition();
+
+		Vec3 playerEyePos = player.getEyePosition();
+
+		double distance = eyePos.distanceTo(playerEyePos);
+		if (distance > 40D) {
+			return false;
+		}
+
+		ClipContext context = new ClipContext(eyePos, playerEyePos,
+				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null);
+
+		BlockHitResult hitResult = player.level().clip(context);
+
+		if (hitResult.getType() != HitResult.Type.MISS) {
+			double distanceToHit = hitResult.getLocation().distanceTo(eyePos);
+			double distanceToPlayer = playerEyePos.distanceTo(eyePos);
+
+			return !(distanceToHit < distanceToPlayer - 0.1);
+		}
+
+		return true;
+	}
+
+	private static boolean hasAnyEnchantForContinuation(ItemStack stack) {
+		return EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), stack) > 0 ||
+				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), stack) > 0 ||
+				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), stack) > 0 ||
+				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), stack) > 0 ||
+				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), stack) > 0 ||
+				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), stack) > 0;
 	}
 
 	@Override
@@ -91,10 +807,7 @@ public class NetherStarScrollItem extends ScrollItem {
 	}
 
 	public boolean useCubeEffect(ItemStack stack, Entity entity) {
-		if (entity instanceof Player player && player.isUsingItem() && player.getUseItem() == stack) {
-			return false;
-		}
-		return true;
+		return !(entity instanceof Player player) || !player.isUsingItem() || player.getUseItem() != stack;
 	}
 
 	@Override
@@ -432,23 +1145,6 @@ public class NetherStarScrollItem extends ScrollItem {
 		return Component.literal("");
 	}
 
-	public static ItemStack createForEnchantment(EnchantmentInstance pInstance) {
-		ItemStack itemstack = new ItemStack(ModItems.NETHER_STAR_SCROLL.get());
-		itemstack.enchant(pInstance.enchantment, pInstance.level);
-		return itemstack;
-	}
-
-	public static void setUseTime(ItemStack stack, int useTime) {
-		CompoundTag tag = stack.getOrCreateTag();
-		tag.putInt("PrevUseTime", getUseTime(stack));
-		tag.putInt("UseTime", useTime);
-	}
-
-	public static int getUseTime(ItemStack stack) {
-		CompoundTag tag = stack.getTag();
-		return tag != null ? tag.getInt("UseTime") : 0;
-	}
-
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack itemstack = player.getItemInHand(hand);
@@ -741,769 +1437,11 @@ public class NetherStarScrollItem extends ScrollItem {
 		}
 	}
 
-	public static Map<UUID, PlayerUseData> getPlayerUseData(Level level) {
-		return playerUseData.computeIfAbsent(level, k -> new HashMap<>());
-	}
-
-	private static void stopPlayerUse(ServerLevel level, Player player, ItemStack usingItem, boolean damageDealt) {
-		if (player == null) return;
-		player.stopUsingItem();
-
-		PlayerUseData data = getPlayerUseData(level).get(player.getUUID());
-		if (data != null) {
-			data.active = false;
-		}
-
-		if (usingItem.getItem() instanceof NetherStarScrollItem scroll) {
-			scroll.stopEnchantmentSounds(level, player, usingItem, data.useTicks);
-		}
-
-		player.getCooldowns().addCooldown(usingItem.getItem(), 15);
-	}
-
 	@Override
 	public void onUseTick(Level pLevel, LivingEntity pLivingEntity, ItemStack pStack, int pRemainingUseDuration) {
 		super.onUseTick(pLevel, pLivingEntity, pStack, pRemainingUseDuration);
 		if (pLevel instanceof ServerLevel serverLevel) {
 			processPlayerUsageStatic(serverLevel);
-		}
-	}
-
-	public static void processPlayerUsageStatic(ServerLevel level) {
-		Map<UUID, PlayerUseData> levelPlayerUseData = getPlayerUseData(level);
-		Map<UUID, PlayerUseData> copy = new HashMap<>(levelPlayerUseData);
-
-		for (Map.Entry<UUID, PlayerUseData> entry : copy.entrySet()) {
-			UUID playerId = entry.getKey();
-			PlayerUseData data = entry.getValue();
-
-
-			if (!data.active) {
-				continue;
-			}
-
-			Player player = level.getPlayerByUUID(playerId);
-			if (player == null) {
-				levelPlayerUseData.remove(playerId);
-				continue;
-			}
-
-			if (!player.isUsingItem()) {
-				data.active = false;
-				continue;
-			}
-
-			ItemStack usingItem = player.getUseItem();
-			if (!(usingItem.getItem() instanceof NetherStarScrollItem)) {
-				data.active = false;
-				player.stopUsingItem();
-				continue;
-			}
-
-			if (!hasAnyEnchantForContinuation(usingItem)) {
-				data.active = false;
-				stopPlayerUse(level, player, usingItem, false);
-				continue;
-			}
-
-			data.tick();
-
-			if (data.shouldConsumeMana(usingItem, level, player.getTicksUsingItem())) {
-				if (!player.getAbilities().instabuild) {
-					AtomicBoolean hasMana = new AtomicBoolean(true);
-					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-						if (usingItem.getItem() instanceof ManaCostItem manaCostItem) {
-							if (mana.getMana() < manaCostItem.getManaCost(usingItem, player)) {
-								hasMana.set(false);
-							} else {
-								int cost = manaCostItem.getManaCost(usingItem, player);
-								mana.reduceMana((ServerPlayer) player, cost);
-							}
-						}
-					});
-					if (!hasMana.get()) {
-						data.active = false;
-						stopPlayerUse(level, player, usingItem, false);
-						continue;
-					}
-				}
-			}
-
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), usingItem) > 0) {
-				if (player instanceof ServerPlayer serverPlayer)
-					ModAdvancements.SPELL_ILLUSION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
-				double radius = 15.0;
-				AABB aabb = player.getBoundingBox().inflate(radius);
-				List<Player> nearbyPlayers = level.getEntitiesOfClass(Player.class, aabb,
-						p -> p != player && p.isAlive() && !p.isSpectator() && !p.isCreative());
-
-				for (Player target : nearbyPlayers) {
-					if (canSeePlayer(target, player)) {
-						MobEffectInstance illusion = new MobEffectInstance(ModEffects.NETHER_PORTAL_ILLUSION.get(), 30, 0);
-						illusion.setCurativeItems(new ArrayList<>());
-						target.addEffect(illusion);
-					}
-				}
-			}
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), usingItem) > 0 && data.useTicks > 30) {
-				if (usingItem.getItem() instanceof NetherStarScrollItem netherStarScrollItem) {
-					if (!player.getAbilities().instabuild) {
-						int amp = netherStarScrollItem.getManaCost(usingItem, player);
-						if (Mth.ceil(player.getHealth()) < amp) {
-							return;
-						}
-						if (player.getMaxHealth() <= amp) {
-							player.hurt(ModDamageTypes.getDamageSource(player.level(), ModDamageTypes.NECROSIS), Float.MAX_VALUE);
-						} else {
-							player.hurt(ModDamageTypes.getDamageSource(player.level(), ModDamageTypes.NECROSIS), amp);
-							if (player.hasEffect(ModEffects.NECROSIS.get()))
-								amp += 1 + player.getEffect(ModEffects.NECROSIS.get()).getAmplifier();
-							MobEffectInstance necrosis = new MobEffectInstance(ModEffects.NECROSIS.get(), 1200, amp - 1);
-							necrosis.setCurativeItems(new ArrayList<>());
-							player.addEffect(necrosis);
-						}
-					}
-					player.getCooldowns().addCooldown(ModItems.NETHER_STAR_SCROLL.get(), 15);
-					data.active = false;
-					stopPlayerUse(level, player, usingItem, false);
-					level.playSound(null, player.blockPosition(),
-							RPGSounds.SPELL_NECROMANCY_CAST.get(),
-							SoundSource.PLAYERS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F
-					);
-					player.gameEvent(GameEvent.ENTITY_DAMAGE, player);
-					player.gameEvent(GameEvent.EXPLODE);
-					if (player instanceof ServerPlayer serverPlayer)
-						ModAdvancements.SPELL_NECROMANCY_NETHER_STAR_TRIGGER.trigger(serverPlayer);
-					player.level().explode(player, player.getX(), player.getY(), player.getZ(), 4.5F, Level.ExplosionInteraction.MOB);
-				}
-			}
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), usingItem) > 0) {
-				boolean netherEnabled = level.getServer().isNetherEnabled();
-				ResourceKey<Level> currentDim = player.level().dimension();
-				ResourceKey<Level> targetDim = null;
-
-				if (currentDim == Level.OVERWORLD) {
-					targetDim = Level.NETHER;
-				} else if (currentDim == Level.NETHER) {
-					targetDim = Level.OVERWORLD;
-				}
-				if (targetDim == Level.NETHER && !netherEnabled) {
-					player.displayClientMessage(
-							Component.translatable("message.rpgworldmod.nether_disabled"), true);
-					if (player instanceof ServerPlayer serverPlayer)
-						ModAdvancements.SPELL_ALTERATION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
-					data.active = false;
-					stopPlayerUse(level, player, usingItem, false);
-					player.getCooldowns().addCooldown(ModItems.NETHER_STAR_SCROLL.get(), 15);
-					return;
-				}
-				if (player.isPassenger() || player.isSleeping()) {
-					player.displayClientMessage(
-							Component.translatable("message.rpgworldmod.cannot_teleport_now"), true);
-					data.active = false;
-					stopPlayerUse(level, player, usingItem, false);
-					player.getCooldowns().addCooldown(ModItems.NETHER_STAR_SCROLL.get(), 15);
-					return;
-				}
-			}
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), usingItem) > 0 && data.useTicks > 40) {
-				if (usingItem.getItem() instanceof NetherStarScrollItem netherStarScrollItem) {
-					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-						int cost = netherStarScrollItem.getManaCost(usingItem, player);
-						if (mana.getMana() >= cost || player.getAbilities().instabuild) {
-							if (!player.getAbilities().instabuild) mana.reduceMana((ServerPlayer) player, cost);
-							data.active = false;
-							stopPlayerUse(level, player, usingItem, false);
-							player.getCooldowns().addCooldown(ModItems.NETHER_STAR_SCROLL.get(), 15);
-							level.playSound(null, player.blockPosition(),
-									RPGSounds.SPELL_CONJURATION_START.get(),
-									SoundSource.PLAYERS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F
-							);
-							player.gameEvent(GameEvent.ENTITY_PLACE, player);
-							CompoundTag nbtData = usingItem.getOrCreateTag();
-							nbtData.putInt("isPickaxe", 1);
-							nbtData.putInt("summonProgress", 20);
-							usingItem.setTag(nbtData);
-							if (player instanceof ServerPlayer serverPlayer)
-								ModAdvancements.SPELL_CONJURATION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
-						}
-					});
-				}
-			}
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), usingItem) > 0 && data.useTicks > 80) {
-				if (usingItem.getItem() instanceof NetherStarScrollItem netherStarScrollItem) {
-					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-						int cost = netherStarScrollItem.getManaCost(usingItem, player);
-						if (mana.getMana() >= cost || player.getAbilities().instabuild) {
-							if (!player.getAbilities().instabuild) mana.reduceMana((ServerPlayer) player, cost);
-							data.active = false;
-							stopPlayerUse(level, player, usingItem, false);
-							player.getCooldowns().addCooldown(ModItems.NETHER_STAR_SCROLL.get(), 15);
-							level.playSound(null, player.blockPosition(),
-									RPGSounds.SPELL_ALTERATION_CAST.get(),
-									SoundSource.PLAYERS, 1.0F,
-									(level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F);
-							player.gameEvent(GameEvent.ENTITY_INTERACT, player);
-
-							ResourceKey<Level> currentDim = player.level().dimension();
-							ResourceKey<Level> targetDim = null;
-							if (currentDim == Level.OVERWORLD) {
-								targetDim = Level.NETHER;
-							} else if (currentDim == Level.NETHER) {
-								targetDim = Level.OVERWORLD;
-							} else {
-								level.explode((Entity) null, level.damageSources().badRespawnPointExplosion(player.getPosition(0)), (ExplosionDamageCalculator) null, player.getPosition(0), 5.0F, true, Level.ExplosionInteraction.BLOCK);
-								return;
-							}
-
-							if (targetDim == Level.NETHER && !level.getServer().isNetherEnabled()) {
-								player.displayClientMessage(Component.translatable("message.rpgworldmod.nether_disabled"), true);
-								if (player instanceof ServerPlayer serverPlayer)
-									ModAdvancements.SPELL_ALTERATION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
-								return;
-							}
-							if (player.isPassenger() || player.isSleeping()) {
-								player.displayClientMessage(Component.translatable("message.rpgworldmod.cannot_teleport_now"), true);
-								return;
-							}
-
-							ServerLevel targetLevel = ((ServerPlayer) player).server.getLevel(targetDim);
-							if (targetLevel == null) {
-								if (player instanceof ServerPlayer serverPlayer)
-									ModAdvancements.SPELL_ALTERATION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
-								return;
-							}
-
-							BlockPos sourcePos = player.blockPosition();
-							double x, z;
-							if (currentDim == Level.OVERWORLD) {
-								x = sourcePos.getX() / 8.0;
-								z = sourcePos.getZ() / 8.0;
-							} else {
-								x = sourcePos.getX() * 8.0;
-								z = sourcePos.getZ() * 8.0;
-							}
-
-							double x1 = player.getBlockX() + 0.5;
-							double y1 = player.getBlockY() + 1;
-							double z1 = player.getBlockZ() + 0.5;
-							ModMessages.sendToNearbyPlayers(new PortalEffectPacket(x1, y1, z1), level, player.blockPosition(), 64.0);
-
-							BlockPos safePos = findSafePortalPosition(targetLevel, new BlockPos((int) x, sourcePos.getY(), (int) z), Direction.Axis.X);
-							safePos = new BlockPos(safePos.getX(), safePos.getY() + 1, safePos.getZ());
-
-							player.changeDimension(targetLevel, new CustomTeleporter(safePos));
-
-							BlockPos playerPos = player.blockPosition();
-							if (!isSafePosition(targetLevel, playerPos)) {
-								BlockPos safeBelow = findSafeGroundBelow(targetLevel, playerPos, 256);
-								if (safeBelow != null) {
-									player.teleportTo(player.getX(), safeBelow.getY() + 1, player.getZ());
-								} else {
-									BlockPos safeAbove = findSafeGroundAbove(targetLevel, playerPos, 256);
-									if (safeAbove != null) {
-										player.teleportTo(player.getX(), safeAbove.getY() + 1, player.getZ());
-									} else {
-										BlockPos belowPos = playerPos.below();
-										createPlatform(targetLevel, belowPos);
-										if (player.getY() < belowPos.getY() + 1) {
-											player.teleportTo(player.getX(), belowPos.getY() + 1, player.getZ());
-										}
-									}
-								}
-							}
-							ensureSafePosition(targetLevel, player);
-							if (player instanceof ServerPlayer serverPlayer)
-								ModAdvancements.SPELL_ALTERATION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
-							double x2 = player.getBlockX() + 0.5;
-							double y2 = player.getBlockY() + 1;
-							double z2 = player.getBlockZ() + 0.5;
-							ModMessages.sendToNearbyPlayers(new PortalEffectPacket(x2, y2, z2), targetLevel, player.blockPosition(), 64.0);
-						}
-					});
-				}
-			}
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), usingItem) > 0) {
-				if (data.useTicks > DESTRUCTION_CHARGE_TICKS) {
-					List<Vec3> hitPositions = applyDestructionBeamDamage(level, player, usingItem);
-					data.lastHitEntityPositions = hitPositions;
-
-					Vec3 eyePos = player.getEyePosition();
-					Vec3 direction = player.getLookAngle().normalize();
-					Vec3 endPoint = calculateBeamEndPoint(level, eyePos, direction, DESTRUCTION_BEAM_RANGE);
-
-					if (data.lastSentBeamEndPoint == null) {
-						handleBeamStart(player, eyePos, endPoint, usingItem);
-					}
-					data.lastSentBeamEndPoint = endPoint;
-				}
-			}
-		}
-	}
-
-	private static void ensureSafePosition(ServerLevel level, Player player) {
-		BlockPos playerPos = player.blockPosition();
-		BlockState blockAtFeet = level.getBlockState(playerPos);
-		BlockState blockAtHead = level.getBlockState(playerPos.above());
-
-		boolean isInsideSolid = (blockAtFeet.isSolid() && !blockAtFeet.canBeReplaced()) ||
-				(blockAtHead.isSolid() && !blockAtHead.canBeReplaced());
-		if (!isInsideSolid) {
-			return;
-		}
-
-		float explosionResistanceThreshold = 20.0F;
-		BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
-				for (int dy = 0; dy <= 1; dy++) {
-					mutablePos.set(playerPos.getX() + dx, playerPos.getY() + dy, playerPos.getZ() + dz);
-					BlockState state = level.getBlockState(mutablePos);
-					if (state.getExplosionResistance(level, mutablePos, null) < explosionResistanceThreshold) {
-						level.destroyBlock(mutablePos, true);
-					}
-				}
-			}
-		}
-
-		if (!level.getBlockState(player.blockPosition()).isAir()) {
-			player.teleportTo(player.getX(), player.getY() + 1, player.getZ());
-		}
-	}
-
-	private static class CustomTeleporter implements ITeleporter {
-		private final BlockPos safePos;
-
-		public CustomTeleporter(BlockPos safePos) {
-			this.safePos = safePos;
-		}
-
-		@Override
-		public PortalInfo getPortalInfo(Entity entity, ServerLevel destWorld, Function<ServerLevel, PortalInfo> defaultPortalInfo) {
-			if (safePos != null) {
-				double x = safePos.getX() + 0.5;
-				double y = safePos.getY() + 0.5;
-				double z = safePos.getZ() + 0.5;
-				y = Math.min(Math.max(y, destWorld.getMinBuildHeight() + 1), destWorld.dimension() == Level.OVERWORLD ? destWorld.getMaxBuildHeight() - 1 : 127);
-				return new PortalInfo(new Vec3(x, y, z), Vec3.ZERO, entity.getYRot(), entity.getXRot());
-			}
-			return defaultPortalInfo.apply(destWorld);
-		}
-
-		@Override
-		public Entity placeEntity(Entity entity, ServerLevel currentWorld, ServerLevel destWorld, float yaw, Function<Boolean, Entity> repositionEntity) {
-			return repositionEntity.apply(false);
-		}
-	}
-
-	private static BlockPos findSafePortalPosition(ServerLevel level, BlockPos pos, Direction.Axis axis) {
-		int maxY = Math.min(level.dimension() == Level.OVERWORLD ? level.getMaxBuildHeight() : 128, level.getMinBuildHeight() + level.getLogicalHeight()) - 1;
-		int minY = level.getMinBuildHeight();
-		WorldBorder worldBorder = level.getWorldBorder();
-		int searchRadius = 32;
-		BlockPos bestPos = null;
-		double bestDist = Double.MAX_VALUE;
-		BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
-
-		for (BlockPos candidate : BlockPos.spiralAround(pos, searchRadius, Direction.EAST, Direction.SOUTH)) {
-			int x = candidate.getX();
-			int z = candidate.getZ();
-			if (!worldBorder.isWithinBounds(x, z)) continue;
-
-			int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-			if (surfaceY > maxY - 2) continue;
-
-			mutablePos.set(x, surfaceY, z);
-			BlockState groundState = level.getBlockState(mutablePos);
-			if (groundState.is(Blocks.LAVA) || !groundState.isSolid()) {
-				mutablePos.set(x, surfaceY - 1, z);
-				groundState = level.getBlockState(mutablePos);
-				if (groundState.is(Blocks.LAVA) || !groundState.isSolid()) continue;
-				surfaceY--;
-			}
-
-			boolean spaceAbove = true;
-			for (int y = surfaceY + 1; y <= surfaceY + 2; y++) {
-				if (y > maxY) {
-					spaceAbove = false;
-					break;
-				}
-				mutablePos.set(x, y, z);
-				if (!level.getBlockState(mutablePos).isAir() && !level.getBlockState(mutablePos).canBeReplaced()) {
-					spaceAbove = false;
-					break;
-				}
-			}
-			if (!spaceAbove) continue;
-
-			boolean lavaNearby = false;
-			for (int dx = -1; dx <= 1; dx++) {
-				for (int dz = -1; dz <= 1; dz++) {
-					mutablePos.set(x + dx, surfaceY, z + dz);
-					if (level.getBlockState(mutablePos).is(Blocks.LAVA)) {
-						lavaNearby = true;
-						break;
-					}
-				}
-			}
-			if (lavaNearby) continue;
-
-			mutablePos.set(x, surfaceY + 1, z);
-			if (!level.getBlockState(mutablePos).isAir()) continue;
-
-			double dist = candidate.distToCenterSqr(pos.getX(), 0, pos.getZ());
-			if (bestPos == null || dist < bestDist) {
-				bestDist = dist;
-				bestPos = new BlockPos(x, surfaceY, z);
-			}
-		}
-
-		if (bestPos == null) {
-			int fallbackY = Math.max(minY + 1, Math.min(70, maxY - 3));
-			bestPos = new BlockPos(pos.getX(), fallbackY, pos.getZ());
-			for (int y = fallbackY; y <= maxY - 2; y++) {
-				mutablePos.set(bestPos.getX(), y, bestPos.getZ());
-				BlockState below = level.getBlockState(mutablePos);
-				if ((!below.isAir() && below.isSolid()) || y == fallbackY) {
-					boolean ok = true;
-					for (int h = 1; h <= 2; h++) {
-						mutablePos.set(bestPos.getX(), y + h, bestPos.getZ());
-						if (!level.getBlockState(mutablePos).isAir() && !level.getBlockState(mutablePos).canBeReplaced()) {
-							ok = false;
-							break;
-						}
-					}
-					if (ok) {
-						bestPos = new BlockPos(bestPos.getX(), y, bestPos.getZ());
-						break;
-					}
-				}
-			}
-		}
-
-		return bestPos;
-	}
-
-	private static BlockPos findSafeGroundBelow(ServerLevel level, BlockPos startPos, int maxFall) {
-		BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
-		for (int dy = 0; dy <= maxFall; dy++) {
-			mutable.set(startPos.getX(), startPos.getY() - dy, startPos.getZ());
-			BlockState state = level.getBlockState(mutable);
-			if (state.isSolid()) {
-				boolean spaceAbove = true;
-				for (int h = 1; h <= 2; h++) {
-					mutable.set(startPos.getX(), startPos.getY() - dy + h, startPos.getZ());
-					if (!level.getBlockState(mutable).isAir() && !level.getBlockState(mutable).canBeReplaced()) {
-						spaceAbove = false;
-						break;
-					}
-				}
-				if (spaceAbove) {
-					return mutable.immutable();
-				}
-			}
-			if (state.is(Blocks.LAVA)) {
-				return null;
-			}
-		}
-		return null;
-	}
-
-	private static BlockPos findSafeGroundAbove(ServerLevel level, BlockPos startPos, int maxRise) {
-		BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
-		for (int dy = 0; dy <= maxRise; dy++) {
-			int limit = level.dimension() == Level.OVERWORLD ? level.getMaxBuildHeight() - 1 : 127;
-			if (startPos.getY() + dy >= limit) return null;
-			mutable.set(startPos.getX(), startPos.getY() + dy, startPos.getZ());
-			BlockState state = level.getBlockState(mutable);
-			if (state.isSolid() && !state.is(Blocks.LAVA)) {
-				boolean spaceAbove = true;
-				for (int h = 1; h <= 2; h++) {
-					mutable.set(startPos.getX(), startPos.getY() + dy + h, startPos.getZ());
-					if (!level.getBlockState(mutable).isAir() && !level.getBlockState(mutable).canBeReplaced()) {
-						spaceAbove = false;
-						break;
-					}
-				}
-				if (spaceAbove) {
-					return mutable.immutable();
-				}
-			}
-		}
-		return null;
-	}
-
-	private static boolean isSafePosition(ServerLevel level, BlockPos playerPos) {
-		BlockPos below = playerPos.below();
-		BlockState belowState = level.getBlockState(below);
-		if (belowState.isAir() || belowState.is(Blocks.LAVA) || !belowState.isSolid()) {
-			return false;
-		}
-		for (int y = 1; y <= 2; y++) {
-			BlockPos checkPos = playerPos.above(y);
-			BlockState state = level.getBlockState(checkPos);
-			if (!state.isAir() && !state.canBeReplaced()) {
-				return false;
-			}
-		}
-		return true;
-	}
-
-	private static void createPlatform(ServerLevel level, BlockPos belowPos) {
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
-				BlockPos pos = belowPos.offset(dx, 0, dz);
-				if (level.getBlockState(pos).isAir() || level.getBlockState(pos).is(Blocks.LAVA)) {
-					level.setBlock(pos, Blocks.NETHERRACK.defaultBlockState(), 3);
-				}
-			}
-		}
-	}
-
-	public static void handleBeamStart(Player player, Vec3 start, Vec3 end, ItemStack itemStack) {
-		Vec3 direction = end.subtract(start).normalize();
-		double length = start.distanceTo(end);
-		double step = 1.0;
-		for (double d = step; d <= length; d += step) {
-			Vec3 pos = start.add(direction.scale(d));
-			player.level().playSound(null, pos.x, pos.y, pos.z,
-					RPGSounds.SPELL_DESTRUCTION_NETHER_STAR_START.get(), SoundSource.PLAYERS,
-					0.1F, 1.0F);
-			player.gameEvent(GameEvent.ENTITY_INTERACT, player);
-		}
-		if (player instanceof ServerPlayer serverPlayer)
-			ModAdvancements.SPELL_DESTRUCTION_NETHER_STAR_TRIGGER.trigger(serverPlayer);
-	}
-
-	public static void handleBeamStop(Player player, Vec3 start, Vec3 end) {
-		Vec3 direction = end.subtract(start).normalize();
-		double length = start.distanceTo(end);
-		double step = 1.0;
-		for (double d = step; d <= length; d += step) {
-			Vec3 pos = start.add(direction.scale(d));
-			player.level().playSound(null, pos.x, pos.y, pos.z,
-					RPGSounds.SPELL_DESTRUCTION_NETHER_STAR_STOP.get(), SoundSource.PLAYERS,
-					0.1F, 1.0F);
-		}
-	}
-
-	private static List<Vec3> applyDestructionBeamDamage(ServerLevel level, Player player, ItemStack stack) {
-		List<Vec3> hitPositions = new ArrayList<>();
-		Vec3 eyePos = player.getEyePosition();
-		Vec3 direction = player.getLookAngle().normalize();
-		double maxDist = DESTRUCTION_BEAM_RANGE;
-		double radius = DESTRUCTION_BEAM_RADIUS;
-
-		AABB area = player.getBoundingBox().inflate(maxDist);
-		List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, area,
-				e -> e != player && e.isAlive() && !(e instanceof Player && ((Player) e).isCreative()));
-
-		for (LivingEntity target : entities) {
-			AABB targetBox = target.getBoundingBox().inflate(radius);
-
-			double[] tRange = rayAABBIntersect(eyePos, direction, targetBox);
-			if (tRange == null) continue;
-			if (tRange[0] > maxDist) continue;
-			if (tRange[1] < 0) continue;
-
-			double along = Math.max(0, tRange[0]);
-
-			Vec3 targetCenter = target.getBoundingBox().getCenter();
-			double closestT = Mth.clamp(targetCenter.subtract(eyePos).dot(direction), 0.0, maxDist);
-			Vec3 closestPoint = eyePos.add(direction.scale(closestT));
-			if (!isEntityVisibleThroughTransparentBlocks(level, eyePos, closestPoint)) continue;
-
-			double t = 1.0 - along / maxDist;
-			double damage = 7.0F * t * t;
-			if (damage > 0) {
-				if (target instanceof Player targetPlayer) {
-					if ((float) targetPlayer.invulnerableTime > 10.0F) {
-						if (damage > targetPlayer.lastHurt) {
-							target.hurt(ModDamageTypes.getEntityDamageSource(level, ModDamageTypes.CORRUPTED_BEACON, player), (float) damage);
-						}
-					} else {
-						target.hurt(ModDamageTypes.getEntityDamageSource(level, ModDamageTypes.CORRUPTED_BEACON, player), (float) damage);
-					}
-				} else {
-					target.hurt(ModDamageTypes.getEntityDamageSource(level, ModDamageTypes.CORRUPTED_BEACON, player), (float) damage);
-				}
-				hitPositions.add(targetCenter);
-			}
-		}
-		return hitPositions;
-	}
-
-	private static double[] rayAABBIntersect(Vec3 origin, Vec3 dir, AABB box) {
-		double tmin = 0.0;
-		double tmax = Double.POSITIVE_INFINITY;
-		final double EPS = 1.0E-8;
-
-		if (Math.abs(dir.x) < EPS) {
-			if (origin.x < box.minX || origin.x > box.maxX) return null;
-		} else {
-			double t1 = (box.minX - origin.x) / dir.x;
-			double t2 = (box.maxX - origin.x) / dir.x;
-			if (t1 > t2) { double tmp = t1; t1 = t2; t2 = tmp; }
-			tmin = Math.max(tmin, t1);
-			tmax = Math.min(tmax, t2);
-			if (tmin > tmax) return null;
-		}
-
-		if (Math.abs(dir.y) < EPS) {
-			if (origin.y < box.minY || origin.y > box.maxY) return null;
-		} else {
-			double t1 = (box.minY - origin.y) / dir.y;
-			double t2 = (box.maxY - origin.y) / dir.y;
-			if (t1 > t2) { double tmp = t1; t1 = t2; t2 = tmp; }
-			tmin = Math.max(tmin, t1);
-			tmax = Math.min(tmax, t2);
-			if (tmin > tmax) return null;
-		}
-
-		if (Math.abs(dir.z) < EPS) {
-			if (origin.z < box.minZ || origin.z > box.maxZ) return null;
-		} else {
-			double t1 = (box.minZ - origin.z) / dir.z;
-			double t2 = (box.maxZ - origin.z) / dir.z;
-			if (t1 > t2) { double tmp = t1; t1 = t2; t2 = tmp; }
-			tmin = Math.max(tmin, t1);
-			tmax = Math.min(tmax, t2);
-			if (tmin > tmax) return null;
-		}
-
-		return new double[]{ tmin, tmax };
-	}
-
-	private static Vec3 calculateBeamEndPoint(ServerLevel level, Vec3 start, Vec3 direction, double maxDist) {
-		double remaining = maxDist;
-		Vec3 currentPos = start;
-		double epsilon = 0.01;
-
-		while (remaining > epsilon) {
-			Vec3 end = currentPos.add(direction.scale(remaining));
-			ClipContext ctx = new ClipContext(currentPos, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null);
-			BlockHitResult hit = level.clip(ctx);
-
-			if (hit.getType() == HitResult.Type.MISS) {
-				return end;
-			}
-
-			BlockState state = level.getBlockState(hit.getBlockPos());
-			if (state.canOcclude()) {
-				return hit.getLocation();
-			}
-
-			double distToHit = currentPos.distanceTo(hit.getLocation());
-			currentPos = hit.getLocation().add(direction.scale(0.001));
-			remaining -= distToHit;
-		}
-
-		return start;
-	}
-
-	private static boolean isEntityVisibleThroughTransparentBlocks(ServerLevel level, Vec3 origin, Vec3 targetPos) {
-		Vec3 direction = targetPos.subtract(origin).normalize();
-		double distance = origin.distanceTo(targetPos);
-		double remaining = distance;
-		Vec3 currentPos = origin;
-
-		while (remaining > 0.01) {
-			ClipContext ctx = new ClipContext(currentPos, currentPos.add(direction.scale(remaining)),
-					ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null);
-			BlockHitResult hit = level.clip(ctx);
-			if (hit.getType() == HitResult.Type.MISS) {
-				return true;
-			}
-			BlockState state = level.getBlockState(hit.getBlockPos());
-			if (state.canOcclude()) {
-				return false;
-			}
-			double distToHit = origin.distanceTo(hit.getLocation());
-			currentPos = hit.getLocation().add(direction.scale(0.001));
-			remaining -= distToHit;
-		}
-		return true;
-	}
-
-	private static boolean canSeePlayer(Player player, Player owner) {
-		if (player.isCreative() || player.isSpectator()) return false;
-		Vec3 eyePos = owner.getEyePosition();
-
-		Vec3 playerEyePos = player.getEyePosition();
-
-		double distance = eyePos.distanceTo(playerEyePos);
-		if (distance > 40D) {
-			return false;
-		}
-
-		ClipContext context = new ClipContext(eyePos, playerEyePos,
-				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null);
-
-		BlockHitResult hitResult = player.level().clip(context);
-
-		if (hitResult.getType() != HitResult.Type.MISS) {
-			double distanceToHit = hitResult.getLocation().distanceTo(eyePos);
-			double distanceToPlayer = playerEyePos.distanceTo(eyePos);
-
-			if (distanceToHit < distanceToPlayer - 0.1) {
-				return false;
-			}
-		}
-
-		return true;
-	}
-
-	private static boolean hasAnyEnchantForContinuation(ItemStack stack) {
-		return EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), stack) > 0 ||
-				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), stack) > 0 ||
-				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), stack) > 0 ||
-				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), stack) > 0 ||
-				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), stack) > 0 ||
-				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), stack) > 0;
-	}
-
-	public static class PlayerUseData {
-		private final UUID playerId;
-		private long startTime;
-		private int useTicks;
-		private int lastManaTick;
-		public boolean active;
-		public Vec3 lastSentBeamEndPoint;
-		public List<Vec3> lastHitEntityPositions;
-		private int lastSentTick;
-
-		public PlayerUseData(UUID playerId, long startTime) {
-			this.playerId = playerId;
-			this.startTime = startTime;
-			this.useTicks = 0;
-			this.lastManaTick = 0;
-			this.active = true;
-			this.lastSentBeamEndPoint = null;
-			this.lastHitEntityPositions = new ArrayList<>();
-			this.lastSentTick = 0;
-		}
-
-		public void tick() {
-			useTicks++;
-		}
-
-		public boolean shouldConsumeMana(ItemStack item, Level level, int useTicks) {
-			int tick = 4;
-			if (item.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0) tick = 4;
-			if (item.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
-				if (useTicks < 41) return false;
-				tick = 3;
-			}
-			if (item.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0
-					|| item.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0
-					|| item.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0
-					|| item.getEnchantmentLevel(ModEnchantments.CONJURATION.get()) > 0)
-				return false;
-			if (useTicks - lastManaTick >= tick) {
-				lastManaTick = useTicks;
-				return true;
-			}
-			return false;
 		}
 	}
 
@@ -1558,8 +1496,6 @@ public class NetherStarScrollItem extends ScrollItem {
 			return net.minecraftforge.common.ToolActions.DEFAULT_PICKAXE_ACTIONS.contains(toolAction);
 		else return super.canPerformAction(stack, toolAction);
 	}
-
-	private static final Tier PICKAXE_TIER = ModTiers.CONJURED;
 
 	@Override
 	public float getDestroySpeed(ItemStack pStack, BlockState pState) {
@@ -1623,5 +1559,75 @@ public class NetherStarScrollItem extends ScrollItem {
 					net.minecraftforge.common.TierSortingRegistry.isCorrectTierForDrops(PICKAXE_TIER, state);
 		}
 		return super.isCorrectToolForDrops(stack, state);
+	}
+
+	private static class CustomTeleporter implements ITeleporter {
+		private final BlockPos safePos;
+
+		public CustomTeleporter(BlockPos safePos) {
+			this.safePos = safePos;
+		}
+
+		@Override
+		public PortalInfo getPortalInfo(Entity entity, ServerLevel destWorld, Function<ServerLevel, PortalInfo> defaultPortalInfo) {
+			if (safePos != null) {
+				double x = safePos.getX() + 0.5;
+				double y = safePos.getY() + 0.5;
+				double z = safePos.getZ() + 0.5;
+				y = Math.min(Math.max(y, destWorld.getMinBuildHeight() + 1), destWorld.dimension() == Level.OVERWORLD ? destWorld.getMaxBuildHeight() - 1 : 127);
+				return new PortalInfo(new Vec3(x, y, z), Vec3.ZERO, entity.getYRot(), entity.getXRot());
+			}
+			return defaultPortalInfo.apply(destWorld);
+		}
+
+		@Override
+		public Entity placeEntity(Entity entity, ServerLevel currentWorld, ServerLevel destWorld, float yaw, Function<Boolean, Entity> repositionEntity) {
+			return repositionEntity.apply(false);
+		}
+	}
+
+	public static class PlayerUseData {
+		private final UUID playerId;
+		public boolean active;
+		public Vec3 lastSentBeamEndPoint;
+		public List<Vec3> lastHitEntityPositions;
+		private long startTime;
+		private int useTicks;
+		private int lastManaTick;
+		private final int lastSentTick;
+
+		public PlayerUseData(UUID playerId, long startTime) {
+			this.playerId = playerId;
+			this.startTime = startTime;
+			this.useTicks = 0;
+			this.lastManaTick = 0;
+			this.active = true;
+			this.lastSentBeamEndPoint = null;
+			this.lastHitEntityPositions = new ArrayList<>();
+			this.lastSentTick = 0;
+		}
+
+		public void tick() {
+			useTicks++;
+		}
+
+		public boolean shouldConsumeMana(ItemStack item, Level level, int useTicks) {
+			int tick = 4;
+			if (item.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0) tick = 4;
+			if (item.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
+				if (useTicks < 41) return false;
+				tick = 3;
+			}
+			if (item.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0
+					|| item.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0
+					|| item.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0
+					|| item.getEnchantmentLevel(ModEnchantments.CONJURATION.get()) > 0)
+				return false;
+			if (useTicks - lastManaTick >= tick) {
+				lastManaTick = useTicks;
+				return true;
+			}
+			return false;
+		}
 	}
 }

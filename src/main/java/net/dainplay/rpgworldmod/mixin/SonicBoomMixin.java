@@ -26,16 +26,16 @@ public abstract class SonicBoomMixin {
 			pOwner.getLookControl().setLookAt(p_289393_.position());
 		});
 		if (!pOwner.getBrain().hasMemoryValue(MemoryModuleType.SONIC_BOOM_SOUND_DELAY) && !pOwner.getBrain().hasMemoryValue(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN)) {
-			pOwner.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN, Unit.INSTANCE, (long) (Mth.ceil(60.0F) - Mth.ceil(34.0D)));
+			pOwner.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN, Unit.INSTANCE, Mth.ceil(60.0F) - Mth.ceil(34.0D));
 			pOwner.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).filter(pOwner::canTargetEntity).filter((p_217707_) -> {
 				return pOwner.closerThan(p_217707_, 15.0D, 20.0D);
 			}).ifPresent((p_217704_) -> {
-				Vec3 vec3 = pOwner.position().add(0.0D, (double) 1.6F, 0.0D);
+				Vec3 vec3 = pOwner.position().add(0.0D, 1.6F, 0.0D);
 				Vec3 vec31 = p_217704_.getEyePosition().subtract(vec3);
 				Vec3 vec32 = vec31.normalize();
 
 				for (int i = 1; i < Mth.floor(vec31.length()) + 7; ++i) {
-					Vec3 vec33 = vec3.add(vec32.scale((double) i));
+					Vec3 vec33 = vec3.add(vec32.scale(i));
 					pLevel.sendParticles(ParticleTypes.SONIC_BOOM, vec33.x, vec33.y, vec33.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
 				}
 

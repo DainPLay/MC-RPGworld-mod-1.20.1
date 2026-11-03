@@ -28,7 +28,7 @@ public class LayerMoss extends RenderLayer {
 	private static final ResourceLocation MOSS_64x32 =
 			new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/mossiosis_overlay_half.png");
 
-	
+
 	private static final Map<ResourceLocation, int[]> TEX_DIM_CACHE = new ConcurrentHashMap<>();
 
 	private final RenderLayerParent parent;
@@ -36,6 +36,15 @@ public class LayerMoss extends RenderLayer {
 	public LayerMoss(RenderLayerParent parent) {
 		super(parent);
 		this.parent = parent;
+	}
+
+	private static int[] readDimensions(ResourceLocation tex) {
+		try (var stream = Minecraft.getInstance().getResourceManager().getResource(tex).get().open()) {
+			BufferedImage img = ImageIO.read(stream);
+			return new int[]{img.getWidth(), img.getHeight()};
+		} catch (IOException e) {
+			return null;
+		}
 	}
 
 	@Override
@@ -53,18 +62,17 @@ public class LayerMoss extends RenderLayer {
 		int bodyH = dims[1];
 		if (bodyW <= 0 || bodyH <= 0) return;
 
-		
+
 		boolean halfMoss = (bodyW / bodyH) != 1;
 		ResourceLocation mossTex = halfMoss ? MOSS_64x32 : MOSS_64x64;
 		int mossW = 64;
 		int mossH = halfMoss ? 32 : 64;
 
-		
-		
+
 		float scaleU = bodyW / (float) mossW;
 		float scaleV = bodyH / (float) mossH;
 
-		
+
 		ModRenderTypes.ensureRepeatWrap(mossTex);
 
 		VertexConsumer base = bufferIn.getBuffer(ModRenderTypes.getMossOverlay(mossTex));
@@ -81,16 +89,6 @@ public class LayerMoss extends RenderLayer {
 		pose.popPose();
 	}
 
-	private static int[] readDimensions(ResourceLocation tex) {
-		try (var stream = Minecraft.getInstance().getResourceManager().getResource(tex).get().open()) {
-			BufferedImage img = ImageIO.read(stream);
-			return new int[]{img.getWidth(), img.getHeight()};
-		} catch (IOException e) {
-			return null;
-		}
-	}
-
-	
 	private static final class TilingVertexConsumer implements VertexConsumer {
 		private final VertexConsumer delegate;
 		private final float uScale;
@@ -102,14 +100,55 @@ public class LayerMoss extends RenderLayer {
 			this.vScale = vScale;
 		}
 
-		@Override public VertexConsumer vertex(double x, double y, double z) { delegate.vertex(x, y, z); return this; }
-		@Override public VertexConsumer color(int r, int g, int b, int a) { delegate.color(r, g, b, a); return this; }
-		@Override public VertexConsumer uv(float u, float v) { delegate.uv(u * uScale, v * vScale); return this; }
-		@Override public VertexConsumer overlayCoords(int u, int v) { delegate.overlayCoords(u, v); return this; }
-		@Override public VertexConsumer uv2(int u, int v) { delegate.uv2(u, v); return this; }
-		@Override public VertexConsumer normal(float x, float y, float z) { delegate.normal(x, y, z); return this; }
-		@Override public void endVertex() { delegate.endVertex(); }
-		@Override public void defaultColor(int r, int g, int b, int a) { delegate.defaultColor(r, g, b, a); }
-		@Override public void unsetDefaultColor() { delegate.unsetDefaultColor(); }
+		@Override
+		public VertexConsumer vertex(double x, double y, double z) {
+			delegate.vertex(x, y, z);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer color(int r, int g, int b, int a) {
+			delegate.color(r, g, b, a);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer uv(float u, float v) {
+			delegate.uv(u * uScale, v * vScale);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer overlayCoords(int u, int v) {
+			delegate.overlayCoords(u, v);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer uv2(int u, int v) {
+			delegate.uv2(u, v);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer normal(float x, float y, float z) {
+			delegate.normal(x, y, z);
+			return this;
+		}
+
+		@Override
+		public void endVertex() {
+			delegate.endVertex();
+		}
+
+		@Override
+		public void defaultColor(int r, int g, int b, int a) {
+			delegate.defaultColor(r, g, b, a);
+		}
+
+		@Override
+		public void unsetDefaultColor() {
+			delegate.unsetDefaultColor();
+		}
 	}
 }

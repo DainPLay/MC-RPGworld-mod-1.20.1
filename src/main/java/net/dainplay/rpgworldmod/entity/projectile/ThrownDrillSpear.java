@@ -45,9 +45,9 @@ public class ThrownDrillSpear extends AbstractArrow {
 	private static final EntityDataAccessor<Byte> ID_LOYALTY = SynchedEntityData.defineId(ThrownDrillSpear.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Boolean> ID_FOIL = SynchedEntityData.defineId(ThrownDrillSpear.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Float> ID_POWER = SynchedEntityData.defineId(ThrownDrillSpear.class, EntityDataSerializers.FLOAT);
+	public int clientSideReturnTridentTickCount;
 	private ItemStack drillSpearItem = new ItemStack(ModItems.DRILL_SPEAR.get());
 	private boolean dealtDamage;
-	public int clientSideReturnTridentTickCount;
 
 	public ThrownDrillSpear(EntityType<? extends ThrownDrillSpear> pEntityType, Level pLevel) {
 		super(pEntityType, pLevel);
@@ -67,7 +67,7 @@ public class ThrownDrillSpear extends AbstractArrow {
 		super.defineSynchedData();
 		this.entityData.define(ID_LOYALTY, (byte) 0);
 		this.entityData.define(ID_FOIL, false);
-		this.entityData.define(ID_POWER, (float) 0F);
+		this.entityData.define(ID_POWER, 0F);
 	}
 
 
@@ -250,7 +250,7 @@ public class ThrownDrillSpear extends AbstractArrow {
 		float f = 3.0F;
 
 		Entity entity1 = this.getOwner();
-		DamageSource damagesource = this.damageSources().trident(this, (Entity) (entity1 == null ? this : entity1));
+		DamageSource damagesource = this.damageSources().trident(this, entity1 == null ? this : entity1);
 		this.dealtDamage = true;
 		SoundEvent soundevent = RPGSounds.DRILL_SPEAR_HIT.get();
 		if (entity.hurt(damagesource, f)) {
@@ -258,8 +258,7 @@ public class ThrownDrillSpear extends AbstractArrow {
 				return;
 			}
 
-			if (entity instanceof LivingEntity) {
-				LivingEntity livingentity1 = (LivingEntity) entity;
+			if (entity instanceof LivingEntity livingentity1) {
 				if (entity1 instanceof LivingEntity) {
 					EnchantmentHelper.doPostHurtEffects(livingentity1, entity1);
 					EnchantmentHelper.doPostDamageEffects((LivingEntity) entity1, livingentity1);

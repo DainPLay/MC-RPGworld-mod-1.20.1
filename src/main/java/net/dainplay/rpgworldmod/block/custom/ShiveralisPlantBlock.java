@@ -57,7 +57,7 @@ public class ShiveralisPlantBlock extends SweetBerryBushBlock {
 		} else if (i > 1) {
 			int j = 1 + pLevel.random.nextInt(2);
 			popResource(pLevel, pPos, new ItemStack(ModItems.SHIVERALIS_BERRIES.get(), j + (flag ? 1 : 0)));
-			pLevel.playSound((Player) null, pPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + pLevel.random.nextFloat() * 0.4F);
+			pLevel.playSound(null, pPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + pLevel.random.nextFloat() * 0.4F);
 			pLevel.setBlock(pPos, pState.setValue(AGE, Integer.valueOf(1)), 2);
 			return InteractionResult.sidedSuccess(pLevel.isClientSide);
 		} else {

@@ -25,7 +25,7 @@ public class FogEventHandler {
 		boolean flag = isInRieWeald();
 		if ((flag || rieFogColor > 0F) && event.getCamera().getFluidInCamera() == FogType.NONE && !(event.getCamera().getBlockAtCamera().getBlock() instanceof LiquidBlock)) {
 			final float[] realColors = {event.getRed(), event.getGreen(), event.getBlue()};
-			final float[] lerpColors = {255F / 255F, 255F / 255F, 255F / 255F};
+			final float[] lerpColors = {1.0f, 1.0f, 1.0f};
 			for (int i = 0; i < 3; i++) {
 				final float real = realColors[i];
 				final float rie_fog = lerpColors[i];

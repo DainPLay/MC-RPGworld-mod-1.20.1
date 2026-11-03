@@ -36,19 +36,19 @@ public class CoilcarrotBlockRenderer implements BlockEntityRenderer<CoilcarrotBl
 
 		int curStage = be.getStage();
 
-		
+
 		if (progress > 0f && progress < 1f && curStage > 0) {
-			
-			renderBaseItem(be, curStage - 1, 1f,    poseStack, buffer, combinedLight, combinedOverlay);
-			
-			renderBaseItem(be, curStage,     eased, poseStack, buffer, combinedLight, combinedOverlay);
+
+			renderBaseItem(be, curStage - 1, 1f, poseStack, buffer, combinedLight, combinedOverlay);
+
+			renderBaseItem(be, curStage, eased, poseStack, buffer, combinedLight, combinedOverlay);
 		} else {
 			renderBaseItem(be, curStage, 1f, poseStack, buffer, combinedLight, combinedOverlay);
 		}
 
-		
-		float rot     = Mth.lerp(eased, be.getRotationStart(), be.getRotationEnd());
-		float yOffset = Mth.lerp(eased, be.getOffsetStart(),   be.getOffsetEnd());
+
+		float rot = Mth.lerp(eased, be.getRotationStart(), be.getRotationEnd());
+		float yOffset = Mth.lerp(eased, be.getOffsetStart(), be.getOffsetEnd());
 
 		poseStack.pushPose();
 		poseStack.translate(0.5, 0.5 + yOffset, 0.5);
@@ -102,9 +102,6 @@ public class CoilcarrotBlockRenderer implements BlockEntityRenderer<CoilcarrotBl
 		poseStack.popPose();
 	}
 
-	
-	
-	
 
 	private static final class AlphaBufferSource implements MultiBufferSource {
 		private final MultiBufferSource delegate;
@@ -130,12 +127,40 @@ public class CoilcarrotBlockRenderer implements BlockEntityRenderer<CoilcarrotBl
 			this.alphaMul = alphaMul;
 		}
 
-		@Override public VertexConsumer vertex(double x, double y, double z) { delegate.vertex(x, y, z); return this; }
-		@Override public VertexConsumer uv(float u, float v) { delegate.uv(u, v); return this; }
-		@Override public VertexConsumer overlayCoords(int u, int v) { delegate.overlayCoords(u, v); return this; }
-		@Override public VertexConsumer uv2(int u, int v) { delegate.uv2(u, v); return this; }
-		@Override public VertexConsumer normal(float x, float y, float z) { delegate.normal(x, y, z); return this; }
-		@Override public void endVertex() { delegate.endVertex(); }
+		@Override
+		public VertexConsumer vertex(double x, double y, double z) {
+			delegate.vertex(x, y, z);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer uv(float u, float v) {
+			delegate.uv(u, v);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer overlayCoords(int u, int v) {
+			delegate.overlayCoords(u, v);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer uv2(int u, int v) {
+			delegate.uv2(u, v);
+			return this;
+		}
+
+		@Override
+		public VertexConsumer normal(float x, float y, float z) {
+			delegate.normal(x, y, z);
+			return this;
+		}
+
+		@Override
+		public void endVertex() {
+			delegate.endVertex();
+		}
 
 		@Override
 		public VertexConsumer color(int r, int g, int b, int a) {

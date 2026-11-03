@@ -9,8 +9,8 @@ import java.util.function.Supplier;
 
 public class SyncEntityMotionPacket {
 	private final int entityId;
-	private final int sourceEntityId;   
-	private final boolean isPull;       
+	private final int sourceEntityId;
+	private final boolean isPull;
 	private final double motionX;
 	private final double motionY;
 	private final double motionZ;

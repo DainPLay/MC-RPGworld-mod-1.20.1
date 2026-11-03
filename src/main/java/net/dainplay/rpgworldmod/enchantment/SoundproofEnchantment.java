@@ -30,7 +30,7 @@ public class SoundproofEnchantment extends Enchantment {
 	}
 
 	public boolean checkCompatibility(Enchantment pEnch) {
-		return pEnch instanceof WaterWorkerEnchantment ? false : super.checkCompatibility(pEnch);
+		return !(pEnch instanceof WaterWorkerEnchantment) && super.checkCompatibility(pEnch);
 	}
 
 }

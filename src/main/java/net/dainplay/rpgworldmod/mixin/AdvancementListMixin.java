@@ -1,166 +1,180 @@
 package net.dainplay.rpgworldmod.mixin;
 
-import com.mojang.logging.LogUtils;
 import net.dainplay.rpgworldmod.util.MultiParentHelper;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementList;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
-import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import javax.annotation.Nullable;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Mixin(AdvancementList.class)
 public abstract class AdvancementListMixin {
-    @Shadow @Final private static Logger LOGGER;
-    @Shadow @Final private Map<ResourceLocation, Advancement> advancements;
-    @Shadow @Final private Set<Advancement> roots;
-    @Shadow @Final private Set<Advancement> tasks;
-    @Shadow @Nullable private AdvancementList.Listener listener;
+	@Shadow
+	@Final
+	private static Logger LOGGER;
+	@Shadow
+	@Final
+	private Map<ResourceLocation, Advancement> advancements;
+	@Shadow
+	@Final
+	private Set<Advancement> roots;
+	@Shadow
+	@Final
+	private Set<Advancement> tasks;
+	@Shadow
+	@Nullable
+	private AdvancementList.Listener listener;
 
-    @Inject(method = "add", at = @At("HEAD"), cancellable = true)
-    private void multiparents$add(Map<ResourceLocation, Advancement.Builder> pAdvancements, CallbackInfo ci) {
-        
-        for (Map.Entry<ResourceLocation, Advancement.Builder> entry : pAdvancements.entrySet()) {
-            ResourceLocation id = entry.getKey();
-            Advancement.Builder builder = entry.getValue();
+	@Inject(method = "add", at = @At("HEAD"), cancellable = true)
+	private void multiparents$add(Map<ResourceLocation, Advancement.Builder> pAdvancements, CallbackInfo ci) {
 
-            
-            List<ResourceLocation> fromServer = MultiParentHelper.SERVER_PARENTS.get(id);
-            if (fromServer != null && !fromServer.isEmpty()) {
-                if (builder.parentId == null) builder.parentId = fromServer.get(0);
-                List<ResourceLocation> current = MultiParentHelper.getExtraParents(builder);
-                for (int i = 1; i < fromServer.size(); i++) {
-                    ResourceLocation extraId = fromServer.get(i);
-                    if (!current.contains(extraId)) {
-                        MultiParentHelper.addExtraParent(builder, extraId);
-                    }
-                }
-            }
+		for (Map.Entry<ResourceLocation, Advancement.Builder> entry : pAdvancements.entrySet()) {
+			ResourceLocation id = entry.getKey();
+			Advancement.Builder builder = entry.getValue();
 
-            Integer depth = MultiParentHelper.SHOW_DEPTH_IDS.get(id);
-            if (depth != null && !MultiParentHelper.SHOW_DEPTH_BUILDERS.containsKey(builder)) {
-                MultiParentHelper.SHOW_DEPTH_BUILDERS.put(builder, depth);
-            }
 
-            Integer order = MultiParentHelper.DISPLAY_ORDER_IDS.get(id);
-            if (order != null && !MultiParentHelper.DISPLAY_ORDER_BUILDERS.containsKey(builder)) {
-                MultiParentHelper.DISPLAY_ORDER_BUILDERS.put(builder, order);
-            }
+			List<ResourceLocation> fromServer = MultiParentHelper.SERVER_PARENTS.get(id);
+			if (fromServer != null && !fromServer.isEmpty()) {
+				if (builder.parentId == null) builder.parentId = fromServer.get(0);
+				List<ResourceLocation> current = MultiParentHelper.getExtraParents(builder);
+				for (int i = 1; i < fromServer.size(); i++) {
+					ResourceLocation extraId = fromServer.get(i);
+					if (!current.contains(extraId)) {
+						MultiParentHelper.addExtraParent(builder, extraId);
+					}
+				}
+			}
 
-            
-            Boolean greyscale = MultiParentHelper.GREYSCALE_IDS.get(id);
-            if (greyscale != null && !MultiParentHelper.GREYSCALE_BUILDERS.containsKey(builder)) {
-                MultiParentHelper.GREYSCALE_BUILDERS.put(builder, greyscale);
-            }
-        }
+			Integer depth = MultiParentHelper.SHOW_DEPTH_IDS.get(id);
+			if (depth != null && !MultiParentHelper.SHOW_DEPTH_BUILDERS.containsKey(builder)) {
+				MultiParentHelper.SHOW_DEPTH_BUILDERS.put(builder, depth);
+			}
 
-        
-        Map<ResourceLocation, Advancement.Builder> map = new HashMap<>(pAdvancements);
-        while (!map.isEmpty()) {
-            boolean flag = false;
-            Iterator<Map.Entry<ResourceLocation, Advancement.Builder>> iterator = map.entrySet().iterator();
-            while (iterator.hasNext()) {
-                Map.Entry<ResourceLocation, Advancement.Builder> entry = iterator.next();
-                ResourceLocation id = entry.getKey();
-                Advancement.Builder builder = entry.getValue();
+			Integer order = MultiParentHelper.DISPLAY_ORDER_IDS.get(id);
+			if (order != null && !MultiParentHelper.DISPLAY_ORDER_BUILDERS.containsKey(builder)) {
+				MultiParentHelper.DISPLAY_ORDER_BUILDERS.put(builder, order);
+			}
 
-                if (!builder.canBuild(this.advancements::get)) continue;
 
-                Advancement adv = builder.build(id);
-                this.advancements.put(id, adv);
-                flag = true;
-                iterator.remove();
+			Boolean greyscale = MultiParentHelper.GREYSCALE_IDS.get(id);
+			if (greyscale != null && !MultiParentHelper.GREYSCALE_BUILDERS.containsKey(builder)) {
+				MultiParentHelper.GREYSCALE_BUILDERS.put(builder, greyscale);
+			}
+		}
 
-                List<Advancement> parents = new ArrayList<>();
-                Advancement primaryParent = adv.getParent();
-                if (primaryParent != null) parents.add(primaryParent);
-                for (ResourceLocation extraId : MultiParentHelper.getExtraParents(builder)) {
-                    Advancement extra = this.advancements.get(extraId);
-                    if (extra != null && !parents.contains(extra)) parents.add(extra);
-                }
-                MultiParentHelper.PARENTS.put(adv, parents);
 
-                List<ResourceLocation> extraIds = new ArrayList<>();
-                for (Advancement p : parents) {
-                    if (p != primaryParent) extraIds.add(p.getId());
-                }
-                
-                
-                List<ResourceLocation> builderExtras = MultiParentHelper.getExtraParents(builder);
-                if (!builderExtras.isEmpty()) {
-                    MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.put(id, new ArrayList<>(builderExtras));
-                } else if (!extraIds.isEmpty()) {
-                    MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.put(id, extraIds);
-                }
+		Map<ResourceLocation, Advancement.Builder> map = new HashMap<>(pAdvancements);
+		while (!map.isEmpty()) {
+			boolean flag = false;
+			Iterator<Map.Entry<ResourceLocation, Advancement.Builder>> iterator = map.entrySet().iterator();
+			while (iterator.hasNext()) {
+				Map.Entry<ResourceLocation, Advancement.Builder> entry = iterator.next();
+				ResourceLocation id = entry.getKey();
+				Advancement.Builder builder = entry.getValue();
 
-                Integer builderDepth = MultiParentHelper.SHOW_DEPTH_BUILDERS.get(builder);
-                if (builderDepth != null) MultiParentHelper.SHOW_DEPTH_BY_ID.put(id, builderDepth);
+				if (!builder.canBuild(this.advancements::get)) continue;
 
-                Integer builderOrder = MultiParentHelper.DISPLAY_ORDER_BUILDERS.get(builder);
-                if (builderOrder != null) MultiParentHelper.DISPLAY_ORDER_BY_ID.put(id, builderOrder);
+				Advancement adv = builder.build(id);
+				this.advancements.put(id, adv);
+				flag = true;
+				iterator.remove();
 
-                Boolean builderGreyscale = MultiParentHelper.GREYSCALE_BUILDERS.get(builder);
-                if (builderGreyscale != null) MultiParentHelper.GREYSCALE_BY_ID.put(id, builderGreyscale);
+				List<Advancement> parents = new ArrayList<>();
+				Advancement primaryParent = adv.getParent();
+				if (primaryParent != null) parents.add(primaryParent);
+				for (ResourceLocation extraId : MultiParentHelper.getExtraParents(builder)) {
+					Advancement extra = this.advancements.get(extraId);
+					if (extra != null && !parents.contains(extra)) parents.add(extra);
+				}
+				MultiParentHelper.PARENTS.put(adv, parents);
 
-                if (parents.isEmpty()) {
-                    this.roots.add(adv);
-                    if (this.listener != null) this.listener.onAddAdvancementRoot(adv);
-                } else {
-                    this.tasks.add(adv);
-                    if (this.listener != null) this.listener.onAddAdvancementTask(adv);
-                }
-            }
+				List<ResourceLocation> extraIds = new ArrayList<>();
+				for (Advancement p : parents) {
+					if (p != primaryParent) extraIds.add(p.getId());
+				}
 
-            if (!flag) {
-                for (Map.Entry<ResourceLocation, Advancement.Builder> entry : map.entrySet()) {
-                    LOGGER.error("Couldn't load advancement {}: {}", entry.getKey(), entry.getValue());
-                }
-                break;
-            }
-        }
 
-        
-        
-        
-        for (Advancement adv : this.advancements.values()) {
-            List<ResourceLocation> extraIds = MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.get(adv.getId());
-            if (extraIds == null || extraIds.isEmpty()) continue;
+				List<ResourceLocation> builderExtras = MultiParentHelper.getExtraParents(builder);
+				if (!builderExtras.isEmpty()) {
+					MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.put(id, new ArrayList<>(builderExtras));
+				} else if (!extraIds.isEmpty()) {
+					MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.put(id, extraIds);
+				}
 
-            List<Advancement> current = MultiParentHelper.PARENTS.get(adv);
-            if (current == null) {
-                current = new ArrayList<>();
-                if (adv.getParent() != null) current.add(adv.getParent());
-                MultiParentHelper.PARENTS.put(adv, current);
-            }
+				Integer builderDepth = MultiParentHelper.SHOW_DEPTH_BUILDERS.get(builder);
+				if (builderDepth != null) MultiParentHelper.SHOW_DEPTH_BY_ID.put(id, builderDepth);
 
-            for (ResourceLocation extraId : extraIds) {
-                Advancement extra = this.advancements.get(extraId);
-                if (extra != null && !current.contains(extra)) {
-                    current.add(extra);
-                }
-            }
-        }
+				Integer builderOrder = MultiParentHelper.DISPLAY_ORDER_BUILDERS.get(builder);
+				if (builderOrder != null) MultiParentHelper.DISPLAY_ORDER_BY_ID.put(id, builderOrder);
 
-        LOGGER.info("Loaded {} advancements", this.advancements.size());
-        ci.cancel();
-    }
+				Boolean builderGreyscale = MultiParentHelper.GREYSCALE_BUILDERS.get(builder);
+				if (builderGreyscale != null) MultiParentHelper.GREYSCALE_BY_ID.put(id, builderGreyscale);
 
-    @Inject(method = "remove(Lnet/minecraft/advancements/Advancement;)V", at = @At("HEAD"))
-    private void multiparents$removeOne(Advancement adv, CallbackInfo ci) {
-        MultiParentHelper.PARENTS.remove(adv);
-        MultiParentHelper.SHOW_DEPTH_BY_ID.remove(adv.getId());
-        MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.remove(adv.getId());
-        MultiParentHelper.DISPLAY_ORDER_BY_ID.remove(adv.getId());
-        MultiParentHelper.GREYSCALE_BY_ID.remove(adv.getId());
-    }
+				if (parents.isEmpty()) {
+					this.roots.add(adv);
+					if (this.listener != null) this.listener.onAddAdvancementRoot(adv);
+				} else {
+					this.tasks.add(adv);
+					if (this.listener != null) this.listener.onAddAdvancementTask(adv);
+				}
+			}
 
-    @Inject(method = "clear", at = @At("HEAD"))
-    private void multiparents$clear(CallbackInfo ci) {
-        MultiParentHelper.clearRuntime();
-    }
+			if (!flag) {
+				for (Map.Entry<ResourceLocation, Advancement.Builder> entry : map.entrySet()) {
+					LOGGER.error("Couldn't load advancement {}: {}", entry.getKey(), entry.getValue());
+				}
+				break;
+			}
+		}
+
+
+		for (Advancement adv : this.advancements.values()) {
+			List<ResourceLocation> extraIds = MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.get(adv.getId());
+			if (extraIds == null || extraIds.isEmpty()) continue;
+
+			List<Advancement> current = MultiParentHelper.PARENTS.get(adv);
+			if (current == null) {
+				current = new ArrayList<>();
+				if (adv.getParent() != null) current.add(adv.getParent());
+				MultiParentHelper.PARENTS.put(adv, current);
+			}
+
+			for (ResourceLocation extraId : extraIds) {
+				Advancement extra = this.advancements.get(extraId);
+				if (extra != null && !current.contains(extra)) {
+					current.add(extra);
+				}
+			}
+		}
+
+		LOGGER.info("Loaded {} advancements", this.advancements.size());
+		ci.cancel();
+	}
+
+	@Inject(method = "remove(Lnet/minecraft/advancements/Advancement;)V", at = @At("HEAD"))
+	private void multiparents$removeOne(Advancement adv, CallbackInfo ci) {
+		MultiParentHelper.PARENTS.remove(adv);
+		MultiParentHelper.SHOW_DEPTH_BY_ID.remove(adv.getId());
+		MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.remove(adv.getId());
+		MultiParentHelper.DISPLAY_ORDER_BY_ID.remove(adv.getId());
+		MultiParentHelper.GREYSCALE_BY_ID.remove(adv.getId());
+	}
+
+	@Inject(method = "clear", at = @At("HEAD"))
+	private void multiparents$clear(CallbackInfo ci) {
+		MultiParentHelper.clearRuntime();
+	}
 }

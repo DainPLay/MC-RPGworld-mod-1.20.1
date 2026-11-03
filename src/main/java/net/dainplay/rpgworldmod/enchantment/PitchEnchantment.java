@@ -23,6 +23,6 @@ public class PitchEnchantment extends Enchantment {
 	}
 
 	public boolean checkCompatibility(Enchantment pEnch) {
-		return pEnch instanceof CrescendoEnchantment ? false : super.checkCompatibility(pEnch);
+		return !(pEnch instanceof CrescendoEnchantment) && super.checkCompatibility(pEnch);
 	}
 }

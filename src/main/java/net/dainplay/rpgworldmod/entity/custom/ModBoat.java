@@ -41,6 +41,10 @@ public class ModBoat extends Boat {
 		return ModBoat.Type.byId(this.getEntityData().get(BOAT_TYPE));
 	}
 
+	public void setModBoatType(ModBoat.Type boatType) {
+		this.getEntityData().set(BOAT_TYPE, boatType.ordinal());
+	}
+
 	@Override
 	public Item getDropItem() {
 		return switch (this.getModBoatType()) {
@@ -81,10 +85,6 @@ public class ModBoat extends Boat {
 		}
 	}
 
-	public void setModBoatType(ModBoat.Type boatType) {
-		this.getEntityData().set(BOAT_TYPE, boatType.ordinal());
-	}
-
 	@Override
 	protected void defineSynchedData() {
 		super.defineSynchedData();
@@ -123,18 +123,6 @@ public class ModBoat extends Boat {
 			this.name = name;
 		}
 
-		public Block getPlanks() {
-			return this.planks;
-		}
-
-		public String getName() {
-			return this.name;
-		}
-
-		public String toString() {
-			return this.name;
-		}
-
 		public static ModBoat.Type byId(int id) {
 			ModBoat.Type[] types = values();
 			if (id < 0 || id >= types.length) {
@@ -154,6 +142,18 @@ public class ModBoat extends Boat {
 			}
 
 			return types[0];
+		}
+
+		public Block getPlanks() {
+			return this.planks;
+		}
+
+		public String getName() {
+			return this.name;
+		}
+
+		public String toString() {
+			return this.name;
 		}
 	}
 }

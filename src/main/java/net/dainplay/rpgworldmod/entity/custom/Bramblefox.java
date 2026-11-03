@@ -100,17 +100,30 @@ import static net.dainplay.rpgworldmod.entity.custom.Bramblefox.Type.STAGE2;
 import static net.dainplay.rpgworldmod.entity.custom.Bramblefox.Type.STAGE3;
 
 public class Bramblefox extends Animal {
+	static final Predicate<ItemEntity> ALLOWED_ITEMS = (p_28528_) -> !p_28528_.hasPickUpDelay() && p_28528_.isAlive();
 	private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(Bramblefox.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Bramblefox.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Optional<UUID>> DATA_TRUSTED_ID_0 = SynchedEntityData.defineId(Bramblefox.class, EntityDataSerializers.OPTIONAL_UUID);
 	private static final EntityDataAccessor<Optional<UUID>> DATA_TRUSTED_ID_1 = SynchedEntityData.defineId(Bramblefox.class, EntityDataSerializers.OPTIONAL_UUID);
-	static final Predicate<ItemEntity> ALLOWED_ITEMS = (p_28528_) -> !p_28528_.hasPickUpDelay() && p_28528_.isAlive();
 	private static final Predicate<Entity> AVOID_PLAYERS = (player) ->
 			(!player.isDiscrete() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player))
 					|| ((ModItems.BRAMBLEFOX_SCARF.get().isEquippedBy((LivingEntity) player))
 					&& checkVisibility(((LivingEntity) player), ModItems.BRAMBLEFOX_SCARF.get()))
 					|| ((Player) player).getMainHandItem().getItem() == ModItems.BRAMBLEFOX_SCARF.get()
 					|| ((Player) player).getOffhandItem().getItem() == ModItems.BRAMBLEFOX_SCARF.get();
+	float crouchAmount;
+	float crouchAmountO;
+	private float interestedAngle;
+	private float interestedAngleO;
+	private int ticksSinceEaten;
+	public Bramblefox(EntityType<? extends Bramblefox> pEntityType, Level p_28452_) {
+		super(pEntityType, p_28452_);
+		this.lookControl = new Bramblefox.BramblefoxLookControl();
+		this.moveControl = new Bramblefox.BramblefoxMoveControl();
+		this.setPathfindingMalus(BlockPathTypes.DANGER_OTHER, 0.0F);
+		this.setPathfindingMalus(BlockPathTypes.DAMAGE_OTHER, 0.0F);
+		this.setCanPickUpLoot(true);
+	}
 
 	static boolean checkVisibility(LivingEntity entity, Item item) {
 		AtomicBoolean cosmetic = new AtomicBoolean(false);
@@ -133,19 +146,32 @@ public class Bramblefox extends Animal {
 		return cosmetic.get();
 	}
 
-	private float interestedAngle;
-	private float interestedAngleO;
-	float crouchAmount;
-	float crouchAmountO;
-	private int ticksSinceEaten;
+	public static AttributeSupplier.Builder createAttributes() {
+		return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.3F).add(Attributes.MAX_HEALTH, 10.0D).add(Attributes.FOLLOW_RANGE, 32.0D);
+	}
 
-	public Bramblefox(EntityType<? extends Bramblefox> pEntityType, Level p_28452_) {
-		super(pEntityType, p_28452_);
-		this.lookControl = new Bramblefox.BramblefoxLookControl();
-		this.moveControl = new Bramblefox.BramblefoxMoveControl();
-		this.setPathfindingMalus(BlockPathTypes.DANGER_OTHER, 0.0F);
-		this.setPathfindingMalus(BlockPathTypes.DAMAGE_OTHER, 0.0F);
-		this.setCanPickUpLoot(true);
+	public static boolean checkBramblefoxSpawnRules(EntityType<Bramblefox> p_186214_, LevelAccessor p_186215_, MobSpawnType p_186216_, BlockPos p_186217_, RandomSource p_186218_) {
+		return p_186215_.getBlockState(p_186217_.below()).is(BlockTags.FOXES_SPAWNABLE_ON) && isBrightEnoughToSpawn(p_186215_, p_186217_);
+	}
+
+	public static boolean isPathClear(Fox pFox, LivingEntity pLivingEntity) {
+		double d0 = pLivingEntity.getZ() - pFox.getZ();
+		double d1 = pLivingEntity.getX() - pFox.getX();
+		double d2 = d0 / d1;
+		int i = 6;
+
+		for (int j = 0; j < 6; ++j) {
+			double d3 = d2 == 0.0D ? 0.0D : d0 * (double) ((float) j / 6.0F);
+			double d4 = d2 == 0.0D ? d1 * (double) ((float) j / 6.0F) : d3 / d2;
+
+			for (int k = 1; k < 4; ++k) {
+				if (!pFox.level().getBlockState(BlockPos.containing(pFox.getX() + d4, pFox.getY() + (double) k, pFox.getZ() + d3)).canBeReplaced()) {
+					return false;
+				}
+			}
+		}
+
+		return true;
 	}
 
 	@Override
@@ -187,7 +213,7 @@ public class Bramblefox extends Animal {
 		this.goalSelector.addGoal(6, new Bramblefox.SeekShelterGoal(1.25D));
 		this.goalSelector.addGoal(7, new Bramblefox.SleepGoal());
 		this.goalSelector.addGoal(8, new Bramblefox.BramblefoxFollowParentGoal(this, 1.25D));
-		this.goalSelector.addGoal(10, new Bramblefox.BramblefoxEatBerriesGoal((double) 1.2F, 12, 1));
+		this.goalSelector.addGoal(10, new Bramblefox.BramblefoxEatBerriesGoal(1.2F, 12, 1));
 		this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 1.0D));
 		this.goalSelector.addGoal(11, new Bramblefox.BramblefoxSearchForItemsGoal());
 		this.goalSelector.addGoal(12, new Bramblefox.BramblefoxLookAtPlayerGoal(this, Player.class, 24.0F));
@@ -197,7 +223,6 @@ public class Bramblefox extends Animal {
 	public SoundEvent getEatingSound(ItemStack pItemStack) {
 		return RPGSounds.BRAMBLEFOX_EAT.get();
 	}
-
 
 	public void aiStep() {
 		if (!this.level().isClientSide && this.isAlive() && this.isEffectiveAi()) {
@@ -239,7 +264,6 @@ public class Bramblefox extends Animal {
 
 	}
 
-
 	protected boolean isImmobile() {
 		return this.isDeadOrDying();
 	}
@@ -247,7 +271,6 @@ public class Bramblefox extends Animal {
 	private boolean canEat(ItemStack pItemStack) {
 		return isFood(pItemStack) && this.getTarget() == null && this.onGround() && !this.isSleeping();
 	}
-
 
 	protected void populateDefaultEquipmentSlots(DifficultyInstance pDifficulty) {
 		if (this.random.nextFloat() < 0.2F) {
@@ -289,10 +312,6 @@ public class Bramblefox extends Animal {
 
 	}
 
-	public static AttributeSupplier.Builder createAttributes() {
-		return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, (double) 0.3F).add(Attributes.MAX_HEALTH, 10.0D).add(Attributes.FOLLOW_RANGE, 32.0D);
-	}
-
 	public Bramblefox getBreedOffspring(ServerLevel p_148912_, AgeableMob p_148913_) {
 		Bramblefox fox = ModEntities.BRAMBLEFOX.get().create(p_148912_);
 		return fox;
@@ -318,10 +337,6 @@ public class Bramblefox extends Animal {
 				}
 			return super.mobInteract(pPlayer, pHand);
 		}
-	}
-
-	public static boolean checkBramblefoxSpawnRules(EntityType<Bramblefox> p_186214_, LevelAccessor p_186215_, MobSpawnType p_186216_, BlockPos p_186217_, RandomSource p_186218_) {
-		return p_186215_.getBlockState(p_186217_.below()).is(BlockTags.FOXES_SPAWNABLE_ON) && isBrightEnoughToSpawn(p_186215_, p_186217_);
 	}
 
 	@Nullable
@@ -412,8 +427,8 @@ public class Bramblefox extends Animal {
 
 	List<UUID> getTrustedUUIDs() {
 		List<UUID> list = Lists.newArrayList();
-		list.add(this.entityData.get(DATA_TRUSTED_ID_0).orElse((UUID) null));
-		list.add(this.entityData.get(DATA_TRUSTED_ID_1).orElse((UUID) null));
+		list.add(this.entityData.get(DATA_TRUSTED_ID_0).orElse(null));
+		list.add(this.entityData.get(DATA_TRUSTED_ID_1).orElse(null));
 		return list;
 	}
 
@@ -443,7 +458,6 @@ public class Bramblefox extends Animal {
 		pCompound.putBoolean("Sitting", this.isSitting());
 		pCompound.putBoolean("Crouching", this.isCrouching());
 	}
-
 
 	public void readAdditionalSaveData(CompoundTag pCompound) {
 		super.readAdditionalSaveData(pCompound);
@@ -476,17 +490,16 @@ public class Bramblefox extends Animal {
 		this.setFlag(128, p_28623_);
 	}
 
-
 	public boolean isSleeping() {
 		return this.getFlag(32);
 	}
 
-	public boolean canBeAffected(MobEffectInstance pPotioneffect) {
-		return pPotioneffect.getEffect() == ModEffects.MOSSIOSIS.get() ? false : super.canBeAffected(pPotioneffect);
-	}
-
 	void setSleeping(boolean p_28627_) {
 		this.setFlag(32, p_28627_);
+	}
+
+	public boolean canBeAffected(MobEffectInstance pPotioneffect) {
+		return pPotioneffect.getEffect() != ModEffects.MOSSIOSIS.get() && super.canBeAffected(pPotioneffect);
 	}
 
 	private void setFlag(int p_28533_, boolean p_28534_) {
@@ -531,7 +544,6 @@ public class Bramblefox extends Animal {
 		this.level().addFreshEntity(itementity);
 	}
 
-
 	protected void pickUpItem(ItemEntity pItemEntity) {
 		if (this.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(ParalysisEffect.MODIFIER_UUID) != null
 				&& !this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty())
@@ -553,7 +565,6 @@ public class Bramblefox extends Animal {
 		}
 
 	}
-
 
 	public void tick() {
 		super.tick();
@@ -586,7 +597,6 @@ public class Bramblefox extends Animal {
 		}
 
 	}
-
 
 	public boolean isFood(ItemStack pStack) {
 		return pStack.is(ModTags.Items.BRAMBLEFOX_FOOD);
@@ -636,7 +646,6 @@ public class Bramblefox extends Animal {
 		return Mth.lerp(p_28625_, this.crouchAmountO, this.crouchAmount);
 	}
 
-
 	public void setTarget(@Nullable LivingEntity pLivingEntity) {
 		if (this.isDefending() && pLivingEntity == null) {
 			this.setDefending(false);
@@ -664,7 +673,6 @@ public class Bramblefox extends Animal {
 	boolean canMove() {
 		return !this.isSleeping() && !this.isSitting();
 	}
-
 
 	public void playAmbientSound() {
 		SoundEvent soundevent = this.getAmbientSound();
@@ -720,29 +728,59 @@ public class Bramblefox extends Animal {
 
 	}
 
-
-	public static boolean isPathClear(Fox pFox, LivingEntity pLivingEntity) {
-		double d0 = pLivingEntity.getZ() - pFox.getZ();
-		double d1 = pLivingEntity.getX() - pFox.getX();
-		double d2 = d0 / d1;
-		int i = 6;
-
-		for (int j = 0; j < 6; ++j) {
-			double d3 = d2 == 0.0D ? 0.0D : d0 * (double) ((float) j / 6.0F);
-			double d4 = d2 == 0.0D ? d1 * (double) ((float) j / 6.0F) : d3 / d2;
-
-			for (int k = 1; k < 4; ++k) {
-				if (!pFox.level().getBlockState(BlockPos.containing(pFox.getX() + d4, pFox.getY() + (double) k, pFox.getZ() + d3)).canBeReplaced()) {
-					return false;
-				}
-			}
-		}
-
-		return true;
+	public Vec3 getLeashOffset() {
+		return new Vec3(0.0D, 0.55F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
 	}
 
-	public Vec3 getLeashOffset() {
-		return new Vec3(0.0D, (double) (0.55F * this.getEyeHeight()), (double) (this.getBbWidth() * 0.4F));
+	@Override
+	public boolean wantsToPickUp(ItemStack pStack) {
+		return this.canPickUpLoot() && (pStack.getItem() != ModItems.BRAMBLEFOX_SCARF.get()) && (pStack.getItem() != ModItems.BRAMBLEFOX_BERRIES.get());
+	}
+
+	public enum Type {
+		STAGE0(0, "stage0"),
+		STAGE1(1, "stage1"),
+		STAGE2(2, "stage2"),
+		STAGE3(3, "stage3");
+
+		private static final Bramblefox.Type[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Bramblefox.Type::getId)).toArray(Type[]::new);
+		private static final Map<String, Bramblefox.Type> BY_NAME = Arrays.stream(values()).collect(Collectors.toMap(Bramblefox.Type::getName, (p_28815_) -> p_28815_));
+		private final int id;
+		private final String name;
+
+		Type(int p_196658_, String p_196659_) {
+			this.id = p_196658_;
+			this.name = p_196659_;
+		}
+
+		public static Bramblefox.Type byName(String pName) {
+			return BY_NAME.getOrDefault(pName, STAGE3);
+		}
+
+		public static Bramblefox.Type byId(int pIndex) {
+			if (pIndex < 0 || pIndex > BY_ID.length) {
+				pIndex = 0;
+			}
+
+			return BY_ID[pIndex];
+		}
+
+		public String getName() {
+			return this.name;
+		}
+
+		public int getId() {
+			return this.id;
+		}
+	}
+
+	public static class BramblefoxGroupData extends AgeableMob.AgeableMobGroupData {
+		public final Bramblefox.Type type;
+
+		public BramblefoxGroupData(Bramblefox.Type p_28703_) {
+			super(false);
+			this.type = p_28703_;
+		}
 	}
 
 	public class BramblefoxAlertableEntitiesSelector implements Predicate<LivingEntity> {
@@ -944,15 +982,6 @@ public class Bramblefox extends Animal {
 		}
 	}
 
-	public static class BramblefoxGroupData extends AgeableMob.AgeableMobGroupData {
-		public final Bramblefox.Type type;
-
-		public BramblefoxGroupData(Bramblefox.Type p_28703_) {
-			super(false);
-			this.type = p_28703_;
-		}
-	}
-
 	class BramblefoxLookAtPlayerGoal extends LookAtPlayerGoal {
 		public BramblefoxLookAtPlayerGoal(Mob p_28707_, Class<? extends LivingEntity> p_28708_, float p_28709_) {
 			super(p_28707_, p_28708_, p_28709_);
@@ -1016,7 +1045,6 @@ public class Bramblefox extends Animal {
 		}
 	}
 
-
 	class BramblefoxSearchForItemsGoal extends Goal {
 		public BramblefoxSearchForItemsGoal() {
 			this.setFlags(EnumSet.of(Goal.Flag.MOVE));
@@ -1045,7 +1073,7 @@ public class Bramblefox extends Animal {
 			List<ItemEntity> list = Bramblefox.this.level().getEntitiesOfClass(ItemEntity.class, Bramblefox.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Bramblefox.ALLOWED_ITEMS);
 			ItemStack itemstack = Bramblefox.this.getItemBySlot(EquipmentSlot.MAINHAND);
 			if (itemstack.isEmpty() && !list.isEmpty()) {
-				Bramblefox.this.getNavigation().moveTo(list.get(0), (double) 1.2F);
+				Bramblefox.this.getNavigation().moveTo(list.get(0), 1.2F);
 			}
 
 		}
@@ -1054,12 +1082,11 @@ public class Bramblefox extends Animal {
 		public void start() {
 			List<ItemEntity> list = Bramblefox.this.level().getEntitiesOfClass(ItemEntity.class, Bramblefox.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Bramblefox.ALLOWED_ITEMS);
 			if (!list.isEmpty()) {
-				Bramblefox.this.getNavigation().moveTo(list.get(0), (double) 1.2F);
+				Bramblefox.this.getNavigation().moveTo(list.get(0), 1.2F);
 			}
 
 		}
 	}
-
 
 	class PerchAndSearchGoal extends Bramblefox.BramblefoxBehaviorGoal {
 		private double relX;
@@ -1191,49 +1218,6 @@ public class Bramblefox extends Animal {
 			Bramblefox.this.setSleeping(true);
 			Bramblefox.this.getNavigation().stop();
 			Bramblefox.this.getMoveControl().setWantedPosition(Bramblefox.this.getX(), Bramblefox.this.getY(), Bramblefox.this.getZ(), 0.0D);
-		}
-	}
-
-	@Override
-	public boolean wantsToPickUp(ItemStack pStack) {
-		return this.canPickUpLoot() && (pStack.getItem() != ModItems.BRAMBLEFOX_SCARF.get()) && (pStack.getItem() != ModItems.BRAMBLEFOX_BERRIES.get());
-	}
-
-
-	public static enum Type {
-		STAGE0(0, "stage0"),
-		STAGE1(1, "stage1"),
-		STAGE2(2, "stage2"),
-		STAGE3(3, "stage3");
-
-		private static final Bramblefox.Type[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Bramblefox.Type::getId)).toArray(Type[]::new);
-		private static final Map<String, Bramblefox.Type> BY_NAME = Arrays.stream(values()).collect(Collectors.toMap(Bramblefox.Type::getName, (p_28815_) -> p_28815_));
-		private final int id;
-		private final String name;
-
-		private Type(int p_196658_, String p_196659_) {
-			this.id = p_196658_;
-			this.name = p_196659_;
-		}
-
-		public String getName() {
-			return this.name;
-		}
-
-		public int getId() {
-			return this.id;
-		}
-
-		public static Bramblefox.Type byName(String pName) {
-			return BY_NAME.getOrDefault(pName, STAGE3);
-		}
-
-		public static Bramblefox.Type byId(int pIndex) {
-			if (pIndex < 0 || pIndex > BY_ID.length) {
-				pIndex = 0;
-			}
-
-			return BY_ID[pIndex];
 		}
 	}
 }

@@ -23,13 +23,58 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 public class TireSwingRenderer extends EntityRenderer<TireSwingEntity> {
-	private final TireSwingModel<TireSwingEntity> model;
 	private static final ResourceLocation TEXTURE = new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/tire_swing/tire_swing.png");
+	private final TireSwingModel<TireSwingEntity> model;
 
 	public TireSwingRenderer(EntityRendererProvider.Context context) {
 		super(context);
 		this.model = new TireSwingModel<>(context.bakeLayer(TireSwingModel.LAYER_LOCATION));
 		this.shadowRadius = 0F;
+	}
+
+	private static void addStraightVertexPair(VertexConsumer pConsumer, Matrix4f pMatrix,
+											  float dirX, float dirY, float dirZ,
+											  int seatBlockLightLevel, int holderBlockLightLevel,
+											  int seatSkyLightLevel, int holderSkyLightLevel,
+											  float thickness, float offset,
+											  float perpAX, float perpAY, float perpAZ,
+											  float perpBX, float perpBY, float perpBZ,
+											  int pIndex, int segments, boolean reverse) {
+		float f = (float) pIndex / segments;
+
+
+		int blockLight = (int) Mth.lerp(f, (float) seatBlockLightLevel, (float) holderBlockLightLevel);
+		int skyLight = (int) Mth.lerp(f, (float) seatSkyLightLevel, (float) holderSkyLightLevel);
+		int packedLight = net.minecraft.client.renderer.LightTexture.pack(blockLight, skyLight);
+
+
+		float colorMultiplier = pIndex % 2 == (reverse ? 1 : 0) ? 0.7F : 1.0F;
+		float r = 0.5F * colorMultiplier;
+		float g = 0.4F * colorMultiplier;
+		float b = 0.3F * colorMultiplier;
+
+
+		float posX = dirX * f;
+		float posY = dirY * f;
+		float posZ = dirZ * f;
+
+
+		pConsumer.vertex(pMatrix,
+						posX - perpAX + perpBX * offset,
+						posY - perpAY + perpBY * offset,
+						posZ - perpAZ + perpBZ * offset)
+				.color(r, g, b, 1.0F)
+				.uv2(packedLight)
+				.endVertex();
+
+
+		pConsumer.vertex(pMatrix,
+						posX + perpAX + (perpBX * (thickness - offset)),
+						posY + perpAY + (perpBY * (thickness - offset)),
+						posZ + perpAZ + (perpBZ * (thickness - offset)))
+				.color(r, g, b, 1.0F)
+				.uv2(packedLight)
+				.endVertex();
 	}
 
 	@Override
@@ -132,7 +177,6 @@ public class TireSwingRenderer extends EntityRenderer<TireSwingEntity> {
 		renderStraightLeash(entity, partialTicks, poseStack, buffer, leashHolderPosition, seatPosition);
 	}
 
-
 	private Vec3 getSeatPosition(TireSwingEntity entity, float partialTicks) {
 		double x = Mth.lerp(partialTicks, entity.xo, entity.getX());
 		double y = Mth.lerp(partialTicks, entity.yo, entity.getY());
@@ -182,7 +226,6 @@ public class TireSwingRenderer extends EntityRenderer<TireSwingEntity> {
 
 		return new Vec3(x + rotatedX, y + yOffset + verticalOffset, z + rotatedZ);
 	}
-
 
 	private void renderStraightLeash(TireSwingEntity entity, float partialTicks,
 									 PoseStack poseStack, MultiBufferSource buffer,
@@ -310,52 +353,6 @@ public class TireSwingRenderer extends EntityRenderer<TireSwingEntity> {
 		}
 
 		poseStack.popPose();
-	}
-
-
-	private static void addStraightVertexPair(VertexConsumer pConsumer, Matrix4f pMatrix,
-											  float dirX, float dirY, float dirZ,
-											  int seatBlockLightLevel, int holderBlockLightLevel,
-											  int seatSkyLightLevel, int holderSkyLightLevel,
-											  float thickness, float offset,
-											  float perpAX, float perpAY, float perpAZ,
-											  float perpBX, float perpBY, float perpBZ,
-											  int pIndex, int segments, boolean reverse) {
-		float f = (float) pIndex / segments;
-
-
-		int blockLight = (int) Mth.lerp(f, (float) seatBlockLightLevel, (float) holderBlockLightLevel);
-		int skyLight = (int) Mth.lerp(f, (float) seatSkyLightLevel, (float) holderSkyLightLevel);
-		int packedLight = net.minecraft.client.renderer.LightTexture.pack(blockLight, skyLight);
-
-
-		float colorMultiplier = pIndex % 2 == (reverse ? 1 : 0) ? 0.7F : 1.0F;
-		float r = 0.5F * colorMultiplier;
-		float g = 0.4F * colorMultiplier;
-		float b = 0.3F * colorMultiplier;
-
-
-		float posX = dirX * f;
-		float posY = dirY * f;
-		float posZ = dirZ * f;
-
-
-		pConsumer.vertex(pMatrix,
-						posX - perpAX + perpBX * offset,
-						posY - perpAY + perpBY * offset,
-						posZ - perpAZ + perpBZ * offset)
-				.color(r, g, b, 1.0F)
-				.uv2(packedLight)
-				.endVertex();
-
-
-		pConsumer.vertex(pMatrix,
-						posX + perpAX + (perpBX * (thickness - offset)),
-						posY + perpAY + (perpBY * (thickness - offset)),
-						posZ + perpAZ + (perpBZ * (thickness - offset)))
-				.color(r, g, b, 1.0F)
-				.uv2(packedLight)
-				.endVertex();
 	}
 
 	@Override

@@ -40,9 +40,6 @@ import static net.minecraft.world.item.alchemy.PotionUtils.getMobEffects;
 @Mixin(Gui.class)
 public abstract class GuiMixin {
 	@Shadow
-	public abstract Font getFont();
-
-	@Shadow
 	protected ItemStack lastToolHighlight;
 	@Shadow
 	protected int toolHighlightTimer;
@@ -50,6 +47,9 @@ public abstract class GuiMixin {
 	protected int screenWidth;
 	@Shadow
 	protected int screenHeight;
+
+	@Shadow
+	public abstract Font getFont();
 
 	@Inject(method = "renderSelectedItemName(Lnet/minecraft/client/gui/GuiGraphics;I)V",
 			at = @At("HEAD"),

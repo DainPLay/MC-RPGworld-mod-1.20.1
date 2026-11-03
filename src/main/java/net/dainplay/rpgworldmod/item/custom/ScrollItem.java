@@ -24,6 +24,15 @@ public class ScrollItem extends Item implements RPGtooltip, ManaCostItem, Orbiti
 		super(pProperties);
 	}
 
+	private static boolean hasScrollEnchantment(ItemStack stack) {
+		return stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0
+				|| stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0
+				|| stack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0
+				|| stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0
+				|| stack.getEnchantmentLevel(ModEnchantments.CONJURATION.get()) > 0
+				|| stack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0;
+	}
+
 	@Override
 	public boolean isFoil(ItemStack stack) {
 		if (stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0
@@ -51,7 +60,6 @@ public class ScrollItem extends Item implements RPGtooltip, ManaCostItem, Orbiti
 			pTooltip.add(this.getDisplayName(pStack).withStyle(ChatFormatting.WHITE));
 		}
 	}
-
 
 	@Override
 	public boolean shouldOrbit(ItemStack stack, Entity entity) {
@@ -113,14 +121,5 @@ public class ScrollItem extends Item implements RPGtooltip, ManaCostItem, Orbiti
 	@Override
 	public int getMaxStackSize(ItemStack stack) {
 		return hasScrollEnchantment(stack) ? 1 : 16;
-	}
-
-	private static boolean hasScrollEnchantment(ItemStack stack) {
-		return stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get())   > 0
-				|| stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get())  > 0
-				|| stack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get())  > 0
-				|| stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get())     > 0
-				|| stack.getEnchantmentLevel(ModEnchantments.CONJURATION.get())  > 0
-				|| stack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get())   > 0;
 	}
 }

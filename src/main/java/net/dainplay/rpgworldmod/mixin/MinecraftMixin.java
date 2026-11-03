@@ -47,6 +47,12 @@ public abstract class MinecraftMixin {
 	@Shadow
 	public HitResult hitResult;
 
+	private static boolean isInRieWealdDuringFog() {
+		return Minecraft.getInstance().level != null && Minecraft.getInstance().player != null &&
+				Minecraft.getInstance().level.getBiome(Minecraft.getInstance().player.blockPosition()).is(BiomeRegistry.RIE_WEALD)
+				&& (Minecraft.getInstance().player.level().isRaining() || Minecraft.getInstance().player.level().isThundering());
+	}
+
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void onStartAttack(CallbackInfoReturnable<Boolean> cir) {
 		if (ClientEyeViewHandler.isActive()) {
@@ -73,12 +79,6 @@ public abstract class MinecraftMixin {
 		if (isInRieWealdDuringFog()) cir.setReturnValue(ModConfiguredFeatures.RIE_WEALD_MUSIC_FOG);
 	}
 
-	private static boolean isInRieWealdDuringFog() {
-		return Minecraft.getInstance().level != null && Minecraft.getInstance().player != null &&
-				Minecraft.getInstance().level.getBiome(Minecraft.getInstance().player.blockPosition()).is(BiomeRegistry.RIE_WEALD)
-				&& (Minecraft.getInstance().player.level().isRaining() || Minecraft.getInstance().player.level().isThundering());
-	}
-
 	@Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
 	private void onShouldEntityAppearGlowing(Entity entity, CallbackInfoReturnable<Boolean> cir) {
 		if (this.player == null || this.level == null) {
@@ -87,8 +87,7 @@ public abstract class MinecraftMixin {
 
 		if (this.player.isUsingItem() &&
 				this.player.getUseItemRemainingTicks() > 0 &&
-				this.player.getUseItem().getItem() instanceof ChooseTargetItem) {
-			ChooseTargetItem catItem = (ChooseTargetItem) this.player.getUseItem().getItem();
+				this.player.getUseItem().getItem() instanceof ChooseTargetItem catItem) {
 
 			if (catItem.highlightAnimateTarget(this.player.getUseItem(), this.player)) {
 				LivingEntity target = null;
@@ -197,7 +196,6 @@ public abstract class MinecraftMixin {
 				if (ClientStorageTargetData.getEntityTarget() != null && ClientStorageTargetData.getEntityTarget().getId() == entity.getId()) {
 					cir.setReturnValue(true);
 					cir.cancel();
-					return;
 				}
 			}
 		}
@@ -281,8 +279,7 @@ public abstract class MinecraftMixin {
 		if (entity.isInvisible() || entity.isSpectator()) {
 			return false;
 		}
-		if (entity instanceof net.minecraft.world.entity.player.Player) {
-			net.minecraft.world.entity.player.Player targetPlayer = (net.minecraft.world.entity.player.Player) entity;
+		if (entity instanceof Player targetPlayer) {
 			if (!targetPlayer.canBeSeenByAnyone()) {
 				return false;
 			}
@@ -293,10 +290,7 @@ public abstract class MinecraftMixin {
 		if (entity.level() != player.level()) {
 			return false;
 		}
-		if (!isInCameraFrustum(entity, player)) {
-			return false;
-		}
-		return true;
+		return isInCameraFrustum(entity, player);
 	}
 
 	private boolean isInCameraFrustum(Entity entity, Player player) {
@@ -307,9 +301,7 @@ public abstract class MinecraftMixin {
 		if (toEntity.length() > 0) {
 			toEntity = toEntity.normalize();
 			double dot = lookVec.dot(toEntity);
-			if (dot < 0) {
-				return false;
-			}
+			return !(dot < 0);
 		}
 		return true;
 	}
@@ -383,9 +375,7 @@ public abstract class MinecraftMixin {
 		if (blockHit.getType() != HitResult.Type.MISS) {
 			double blockDist = blockHit.getLocation().distanceTo(start);
 			double pointDist = distance;
-			if (blockDist < pointDist - 0.3) {
-				return false;
-			}
+			return !(blockDist < pointDist - 0.3);
 		}
 		return true;
 	}

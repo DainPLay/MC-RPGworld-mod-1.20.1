@@ -37,7 +37,7 @@ public class FairapierSwordItem extends SwordItem implements RPGtooltip {
 		} else if (pAttacker instanceof Player && !((Player) pAttacker).getAbilities().instabuild) {
 			ItemStack wilted_item = ModItems.FAIRAPIER_SWORD_WILTED.get().getDefaultInstance();
 			wilted_item.setTag(pStack.getTag());
-			pAttacker.level().playSound((Player) null, pAttacker.getX(), pAttacker.getY(), pAttacker.getZ(), RPGSounds.FAIRAPIER_WILTS.get(), SoundSource.NEUTRAL, 0.5F, 0.4F / (pAttacker.getRandom().nextFloat() * 0.4F + 0.8F));
+			pAttacker.level().playSound(null, pAttacker.getX(), pAttacker.getY(), pAttacker.getZ(), RPGSounds.FAIRAPIER_WILTS.get(), SoundSource.NEUTRAL, 0.5F, 0.4F / (pAttacker.getRandom().nextFloat() * 0.4F + 0.8F));
 			pAttacker.setItemSlot(EquipmentSlot.MAINHAND, wilted_item);
 		}
 		return true;
@@ -55,7 +55,7 @@ public class FairapierSwordItem extends SwordItem implements RPGtooltip {
 			ItemStack wilted_item = ModItems.FAIRAPIER_SWORD_WILTED.get().getDefaultInstance();
 			wilted_item.setTag(pStack.getTag());
 
-			pLevel.playSound((Player) null, pEntityLiving.getX(), pEntityLiving.getY(), pEntityLiving.getZ(), RPGSounds.FAIRAPIER_WILTS.get(), SoundSource.NEUTRAL, 0.5F, 0.4F / (pEntityLiving.getRandom().nextFloat() * 0.4F + 0.8F));
+			pLevel.playSound(null, pEntityLiving.getX(), pEntityLiving.getY(), pEntityLiving.getZ(), RPGSounds.FAIRAPIER_WILTS.get(), SoundSource.NEUTRAL, 0.5F, 0.4F / (pEntityLiving.getRandom().nextFloat() * 0.4F + 0.8F));
 			pEntityLiving.setItemSlot(EquipmentSlot.MAINHAND, wilted_item);
 
 		}

@@ -3,7 +3,6 @@ package net.dainplay.rpgworldmod.util;
 import net.dainplay.rpgworldmod.RPGworldMod;
 import net.dainplay.rpgworldmod.item.ModCreativeModeTab;
 import net.dainplay.rpgworldmod.mixin.CreativeModeInventoryScreenAccessor;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -27,14 +26,7 @@ public class SubCreativeTabSelector {
 	private static final ResourceLocation SELECTOR_BAR = new ResourceLocation(RPGworldMod.MOD_ID, "textures/gui/creative_tabs.png");
 
 	private static SubCreativeTabSelector instance;
-
-	public static SubCreativeTabSelector bootstrap() {
-		if (instance == null) {
-			instance = new SubCreativeTabSelector();
-		}
-		return instance;
-	}
-
+	private final CreativeModeTab targetTab;
 	private int guiLeft;
 	private int guiTop;
 
@@ -42,10 +34,15 @@ public class SubCreativeTabSelector {
 	private CreativeModeTab lastTab;
 	private int itemCount;
 
-	private final CreativeModeTab targetTab;
-
 	private SubCreativeTabSelector() {
 		this.targetTab = ModCreativeModeTab.RPGWORLD_EQUIPMENT_TAB.get();
+	}
+
+	public static SubCreativeTabSelector bootstrap() {
+		if (instance == null) {
+			instance = new SubCreativeTabSelector();
+		}
+		return instance;
 	}
 
 	public void initScreen(Screen screen, Consumer<AbstractWidget> addWidget) {
@@ -156,7 +153,7 @@ public class SubCreativeTabSelector {
 		private final SubCreativeTabs subtab;
 
 		protected Tab(int x, int y, SubCreativeTabs subtab, OnPress onPress) {
-			super(x+9, y, 18, 16, Component.empty(), onPress, DEFAULT_NARRATION);
+			super(x + 9, y, 18, 16, Component.empty(), onPress, DEFAULT_NARRATION);
 			this.subtab = subtab;
 			subtab.setContentTab(this);
 			this.setTooltip(Tooltip.create(subtab.getTooltip()));
@@ -171,7 +168,7 @@ public class SubCreativeTabSelector {
 			if (this.subtab.isSelected()) {
 				graphics.pose().pushPose();
 				graphics.pose().translate(0, 0, 1);
-				graphics.blit(SELECTOR_BAR, this.getX(), this.getY(), 17, this.subtab.getIndex()*15, 18, 16);
+				graphics.blit(SELECTOR_BAR, this.getX(), this.getY(), 17, this.subtab.getIndex() * 15, 18, 16);
 				graphics.pose().popPose();
 			}
 		}

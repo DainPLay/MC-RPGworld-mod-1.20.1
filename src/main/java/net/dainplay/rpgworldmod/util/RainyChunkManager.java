@@ -37,26 +37,6 @@ public class RainyChunkManager extends SavedData {
 		return storage.computeIfAbsent(RainyChunkManager::load, RainyChunkManager::new, DATA_NAME);
 	}
 
-
-	public void addRainyChunk(ResourceKey<Level> dimension, int chunkX, int chunkZ, long expiryTime) {
-		long chunkKey = getChunkKey(chunkX, chunkZ);
-		rainyChunks.computeIfAbsent(dimension, k -> new HashMap<>()).put(chunkKey, expiryTime);
-		setDirty();
-	}
-
-
-	public boolean isRainyChunk(ResourceKey<Level> dimension, int chunkX, int chunkZ, long currentGameTime) {
-		Map<Long, Long> dimMap = rainyChunks.get(dimension);
-		if (dimMap == null) return false;
-		Long expiry = dimMap.get(getChunkKey(chunkX, chunkZ));
-		return expiry != null && expiry > currentGameTime;
-	}
-
-	private long getChunkKey(int chunkX, int chunkZ) {
-		return ((long) chunkX << 32) | (chunkZ & 0xFFFFFFFFL);
-	}
-
-
 	public static RainyChunkManager load(CompoundTag tag) {
 		RainyChunkManager manager = new RainyChunkManager();
 		CompoundTag dimensionsTag = tag.getCompound("Dimensions");
@@ -74,6 +54,23 @@ public class RainyChunkManager extends SavedData {
 			manager.rainyChunks.put(dimension, map);
 		}
 		return manager;
+	}
+
+	public void addRainyChunk(ResourceKey<Level> dimension, int chunkX, int chunkZ, long expiryTime) {
+		long chunkKey = getChunkKey(chunkX, chunkZ);
+		rainyChunks.computeIfAbsent(dimension, k -> new HashMap<>()).put(chunkKey, expiryTime);
+		setDirty();
+	}
+
+	public boolean isRainyChunk(ResourceKey<Level> dimension, int chunkX, int chunkZ, long currentGameTime) {
+		Map<Long, Long> dimMap = rainyChunks.get(dimension);
+		if (dimMap == null) return false;
+		Long expiry = dimMap.get(getChunkKey(chunkX, chunkZ));
+		return expiry != null && expiry > currentGameTime;
+	}
+
+	private long getChunkKey(int chunkX, int chunkZ) {
+		return ((long) chunkX << 32) | (chunkZ & 0xFFFFFFFFL);
 	}
 
 	@Override

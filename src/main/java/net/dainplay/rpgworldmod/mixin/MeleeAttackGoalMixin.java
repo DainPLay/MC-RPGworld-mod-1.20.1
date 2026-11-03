@@ -35,7 +35,6 @@ public abstract class MeleeAttackGoalMixin {
 					mob.startUsingItem(InteractionHand.MAIN_HAND);
 				}
 				ci.cancel();
-				return;
 			}
 		}
 	}

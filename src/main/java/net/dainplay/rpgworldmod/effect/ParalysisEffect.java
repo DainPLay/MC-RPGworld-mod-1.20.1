@@ -22,7 +22,7 @@ public class ParalysisEffect extends MobEffect {
 	@Override
 	public void applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
 		if (!pLivingEntity.level().isClientSide() && pLivingEntity instanceof AbstractVillager) {
-			((AbstractVillager) pLivingEntity).setTradingPlayer((Player) null);
+			((AbstractVillager) pLivingEntity).setTradingPlayer(null);
 		}
 
 		super.applyEffectTick(pLivingEntity, pAmplifier);

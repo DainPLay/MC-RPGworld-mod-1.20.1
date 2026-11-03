@@ -8,8 +8,6 @@ import net.dainplay.rpgworldmod.block.custom.RazorleafBudBlock;
 import net.dainplay.rpgworldmod.block.custom.RieLeavesBlock;
 import net.dainplay.rpgworldmod.block.custom.YoungRazorleafBlock;
 import net.dainplay.rpgworldmod.block.entity.custom.EntFaceBlockEntity;
-import net.dainplay.rpgworldmod.block.entity.custom.RazorleafBudBlockEntity;
-import net.dainplay.rpgworldmod.damage.ModDamageTypes;
 import net.dainplay.rpgworldmod.data.tags.DepressionDeathCheck;
 import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
 import net.dainplay.rpgworldmod.effect.ModEffects;
@@ -257,7 +255,7 @@ public class ModEvents {
 	public static void onPlayerJoinWorld(EntityJoinLevelEvent event) {
 		if (event.getEntity() instanceof ServerPlayer player) {
 			player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-				mana.recalculateMaxMana((ServerPlayer) player);
+				mana.recalculateMaxMana(player);
 				ModMessages.sendToPlayer(new ManaDataSyncS2CPacket(mana.getMana()), player);
 				ModMessages.sendToPlayer(new MaxManaDataSyncS2CPacket(mana.getMaxMana()), player);
 				ModMessages.sendToPlayer(new IsManaRegenBlockedDataSyncS2CPacket(mana.getManaRegenBlocked()), player);
@@ -282,7 +280,7 @@ public class ModEvents {
 	public static void onPlayerJoinWorld(PlayerEvent.PlayerLoggedInEvent event) {
 		if (event.getEntity() instanceof ServerPlayer player) {
 			player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-				mana.recalculateMaxMana((ServerPlayer) player);
+				mana.recalculateMaxMana(player);
 				ModMessages.sendToPlayer(new ManaDataSyncS2CPacket(mana.getMana()), player);
 				ModMessages.sendToPlayer(new MaxManaDataSyncS2CPacket(mana.getMaxMana()), player);
 				ModMessages.sendToPlayer(new IsManaRegenBlockedDataSyncS2CPacket(mana.getManaRegenBlocked()), player);
@@ -621,125 +619,6 @@ public class ModEvents {
 	}
 
 	@SubscribeEvent
-	public void onLivingBreathe(LivingBreatheEvent event) {
-		LivingEntity entity = event.getEntity();
-
-		if (entity.hasEffect(ModEffects.AMPHIBIOSIS.get())) {
-			if (entity.isEyeInFluid(FluidTags.WATER)) {
-				event.setCanBreathe(true);
-				event.setCanRefillAir(true);
-				event.setConsumeAirAmount(0);
-				event.setRefillAirAmount(4);
-			} else {
-				event.setCanBreathe(false);
-				event.setCanRefillAir(false);
-				event.setConsumeAirAmount(1);
-				event.setRefillAirAmount(0);
-			}
-		}
-	}
-
-	@SubscribeEvent
-	public void onEnderManDrown(LivingDropsEvent event) {
-		if (!(event.getEntity() instanceof EnderMan enderMan)) return;
-
-
-		if (enderMan.level().dimension() != Level.END) return;
-
-
-		if (!enderMan.level().isRainingAt(enderMan.blockPosition())) return;
-
-
-		if (!event.getSource().is(DamageTypes.DROWN)) return;
-
-
-		ItemStack specialItem = new ItemStack(ModItems.MUSIC_DISC_RAIN_A_SIDE.get(), 1);
-		ItemEntity drop = new ItemEntity(
-				enderMan.level(),
-				enderMan.getX(), enderMan.getY(), enderMan.getZ(),
-				specialItem
-		);
-		event.getDrops().add(drop);
-	}
-
-	@SubscribeEvent
-	public void onServerTick(TickEvent.ServerTickEvent event) {
-		if (event.phase == TickEvent.Phase.END) {
-			int counter = event.getServer().getTickCount() % 20;
-			if (counter == 0) {
-				for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
-					if (player.level().isClientSide) continue;
-
-					boolean hasContainerOpen = player.containerMenu != player.inventoryMenu;
-
-					if (!hasContainerOpen) {
-						HornCoralStaffItem.removeStaffReachModifier(player);
-					}
-					if (!(player.getMainHandItem().getItem() instanceof DaggerItem) && !(player.isUsingItem() && player.getUseItem().getItem() instanceof DaggerItem)) {
-						DaggerItem.removeDaggerReachModifier(player);
-					}
-				}
-			}
-		}
-	}
-
-	@SubscribeEvent
-	public void onContainerClose(PlayerContainerEvent.Close event) {
-		Player player = event.getEntity();
-		AbstractContainerMenu menu = event.getContainer();
-		Level level = player.level();
-
-		if (!player.level().isClientSide) {
-			HornCoralStaffItem.removeStaffReachModifier(player);
-
-		}
-
-		if (level.isClientSide) return;
-
-
-		BlockPos pos = null;
-		BlockPos pos2 = null;
-
-		if (menu instanceof ChestMenu chestMenu) {
-			Container container = chestMenu.getContainer();
-			if (container instanceof BaseContainerBlockEntity blockEntity) {
-				pos = blockEntity.getBlockPos();
-			} else if (container instanceof PlayerEnderChestContainer) {
-				long savedPos = player.getPersistentData().getLong("RPGLastEnderChestPos");
-				if (savedPos != 0L) {
-					pos = BlockPos.of(savedPos);
-					player.getPersistentData().remove("RPGLastEnderChestPos");
-				}
-			} else if (container instanceof CompoundContainer compoundContainer) {
-				Container container1 = compoundContainer.container1;
-				if (container1 instanceof BaseContainerBlockEntity blockEntity) {
-					pos = blockEntity.getBlockPos();
-				}
-				Container container2 = compoundContainer.container2;
-				if (container2 instanceof BaseContainerBlockEntity blockEntity) {
-					pos2 = blockEntity.getBlockPos();
-				}
-			}
-		}
-
-		if (pos != null) {
-			RemoteOpenContainerRegistry.removeOpener(level, pos, player);
-		}
-
-		if (pos2 != null) {
-			RemoteOpenContainerRegistry.removeOpener(level, pos2, player);
-		}
-	}
-
-	@SubscribeEvent
-	public void onLevelUnload(LevelEvent.Unload event) {
-		Level level = (Level) event.getLevel();
-		if (!level.isClientSide()) {
-			RemoteOpenContainerRegistry.removeAllForLevel(level);
-		}
-	}
-
-	@SubscribeEvent
 	public static void onLivingDeath(LivingDeathEvent event) {
 		if (event.getEntity() instanceof ServerPlayer player) {
 			player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
@@ -918,8 +797,8 @@ public class ModEvents {
 
 		LevelChunkSection[] sections = chunk.getSections();
 		int minSection = chunk.getMinSection();
-		int chunkMinX  = chunk.getPos().getMinBlockX();
-		int chunkMinZ  = chunk.getPos().getMinBlockZ();
+		int chunkMinX = chunk.getPos().getMinBlockX();
+		int chunkMinZ = chunk.getPos().getMinBlockZ();
 
 		for (int secIdx = 0; secIdx < sections.length; secIdx++) {
 			LevelChunkSection section = sections[secIdx];
@@ -964,6 +843,125 @@ public class ModEvents {
 		int looting = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MOB_LOOTING, stack);
 		if (looting > 0) {
 			event.setLootingLevel(event.getLootingLevel() + looting);
+		}
+	}
+
+	@SubscribeEvent
+	public void onLivingBreathe(LivingBreatheEvent event) {
+		LivingEntity entity = event.getEntity();
+
+		if (entity.hasEffect(ModEffects.AMPHIBIOSIS.get())) {
+			if (entity.isEyeInFluid(FluidTags.WATER)) {
+				event.setCanBreathe(true);
+				event.setCanRefillAir(true);
+				event.setConsumeAirAmount(0);
+				event.setRefillAirAmount(4);
+			} else {
+				event.setCanBreathe(false);
+				event.setCanRefillAir(false);
+				event.setConsumeAirAmount(1);
+				event.setRefillAirAmount(0);
+			}
+		}
+	}
+
+	@SubscribeEvent
+	public void onEnderManDrown(LivingDropsEvent event) {
+		if (!(event.getEntity() instanceof EnderMan enderMan)) return;
+
+
+		if (enderMan.level().dimension() != Level.END) return;
+
+
+		if (!enderMan.level().isRainingAt(enderMan.blockPosition())) return;
+
+
+		if (!event.getSource().is(DamageTypes.DROWN)) return;
+
+
+		ItemStack specialItem = new ItemStack(ModItems.MUSIC_DISC_RAIN_A_SIDE.get(), 1);
+		ItemEntity drop = new ItemEntity(
+				enderMan.level(),
+				enderMan.getX(), enderMan.getY(), enderMan.getZ(),
+				specialItem
+		);
+		event.getDrops().add(drop);
+	}
+
+	@SubscribeEvent
+	public void onServerTick(TickEvent.ServerTickEvent event) {
+		if (event.phase == TickEvent.Phase.END) {
+			int counter = event.getServer().getTickCount() % 20;
+			if (counter == 0) {
+				for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+					if (player.level().isClientSide) continue;
+
+					boolean hasContainerOpen = player.containerMenu != player.inventoryMenu;
+
+					if (!hasContainerOpen) {
+						HornCoralStaffItem.removeStaffReachModifier(player);
+					}
+					if (!(player.getMainHandItem().getItem() instanceof DaggerItem) && !(player.isUsingItem() && player.getUseItem().getItem() instanceof DaggerItem)) {
+						DaggerItem.removeDaggerReachModifier(player);
+					}
+				}
+			}
+		}
+	}
+
+	@SubscribeEvent
+	public void onContainerClose(PlayerContainerEvent.Close event) {
+		Player player = event.getEntity();
+		AbstractContainerMenu menu = event.getContainer();
+		Level level = player.level();
+
+		if (!player.level().isClientSide) {
+			HornCoralStaffItem.removeStaffReachModifier(player);
+
+		}
+
+		if (level.isClientSide) return;
+
+
+		BlockPos pos = null;
+		BlockPos pos2 = null;
+
+		if (menu instanceof ChestMenu chestMenu) {
+			Container container = chestMenu.getContainer();
+			if (container instanceof BaseContainerBlockEntity blockEntity) {
+				pos = blockEntity.getBlockPos();
+			} else if (container instanceof PlayerEnderChestContainer) {
+				long savedPos = player.getPersistentData().getLong("RPGLastEnderChestPos");
+				if (savedPos != 0L) {
+					pos = BlockPos.of(savedPos);
+					player.getPersistentData().remove("RPGLastEnderChestPos");
+				}
+			} else if (container instanceof CompoundContainer compoundContainer) {
+				Container container1 = compoundContainer.container1;
+				if (container1 instanceof BaseContainerBlockEntity blockEntity) {
+					pos = blockEntity.getBlockPos();
+				}
+				Container container2 = compoundContainer.container2;
+				if (container2 instanceof BaseContainerBlockEntity blockEntity) {
+					pos2 = blockEntity.getBlockPos();
+				}
+			}
+		}
+
+		if (pos != null) {
+			RemoteOpenContainerRegistry.removeOpener(level, pos, player);
+		}
+
+		if (pos2 != null) {
+			RemoteOpenContainerRegistry.removeOpener(level, pos2, player);
+		}
+	}
+
+	@SubscribeEvent
+	public void onLevelUnload(LevelEvent.Unload event) {
+		Level level = (Level) event.getLevel();
+		if (!level.isClientSide()) {
+			RemoteOpenContainerRegistry.removeAllForLevel(level);
 		}
 	}
 

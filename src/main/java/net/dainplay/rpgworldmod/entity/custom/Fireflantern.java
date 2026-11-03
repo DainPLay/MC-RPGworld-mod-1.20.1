@@ -75,6 +75,15 @@ public class Fireflantern extends Monster {
 		return level.canSeeSky(blockPos.above()) && checkMonsterSpawnRules(fireflantern, level, type, blockPos, random) && level.isEmptyBlock(blockPos) && (level.dayTime() % 24000) >= 13000 && (level.dayTime() % 24000) < 23000;
 	}
 
+	public static AttributeSupplier.Builder createAttributes() {
+		return Monster.createMonsterAttributes().add(Attributes.ATTACK_DAMAGE, 6.0D).add(Attributes.FLYING_SPEED, 0.4F).add(Attributes.MOVEMENT_SPEED, 0.4F).add(Attributes.FOLLOW_RANGE, 16.0D);
+	}
+
+	public static boolean isEyeInAnyFluid(Entity entity) {
+		FluidType fluidState = entity.getEyeInFluidType();
+		return fluidState != net.minecraftforge.common.ForgeMod.EMPTY_TYPE.get();
+	}
+
 	protected PathNavigation createNavigation(Level pLevel) {
 		FlyingPathNavigation flyingpathnavigation = new FlyingPathNavigation(this, pLevel);
 		flyingpathnavigation.setCanOpenDoors(false);
@@ -88,15 +97,10 @@ public class Fireflantern extends Monster {
 		this.goalSelector.addGoal(7, new WaterAvoidingRandomFlyingGoal(this, 1.0D));
 	}
 
-
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData, @Nullable CompoundTag pDataTag) {
 		this.setDeltaMovement(this.getDeltaMovement().add(0, 2, 0));
 		return super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData, pDataTag);
-	}
-
-	public static AttributeSupplier.Builder createAttributes() {
-		return Monster.createMonsterAttributes().add(Attributes.ATTACK_DAMAGE, 6.0D).add(Attributes.FLYING_SPEED, (double) 0.4F).add(Attributes.MOVEMENT_SPEED, (double) 0.4F).add(Attributes.FOLLOW_RANGE, 16.0D);
 	}
 
 	protected void defineSynchedData() {
@@ -143,7 +147,6 @@ public class Fireflantern extends Monster {
 		}
 	}
 
-
 	@Override
 	public void die(net.minecraft.world.damagesource.@NotNull DamageSource damageSource) {
 		if (damageSource.getEntity() instanceof ServerPlayer player && player.getLastDamageSource() == null && !this.entityData.get(DATA_DEALT_DAMAGE))
@@ -169,7 +172,6 @@ public class Fireflantern extends Monster {
 		return currentPos;
 	}
 
-
 	private void spawnFuel(BlockPos pos) {
 		if (level().getBlockState(pos).getFluidState().isEmpty()) {
 			level().setBlock(pos, level().dimensionType().ultraWarm() ? Blocks.FIRE.defaultBlockState() : ModBlocks.ARBOR_FUEL_BLOCK.get().defaultBlockState(), 3);
@@ -184,7 +186,7 @@ public class Fireflantern extends Monster {
 		if (this.isInWater()) {
 			this.moveRelative(0.02F, pTravelVector);
 			this.move(MoverType.SELF, this.getDeltaMovement());
-			this.setDeltaMovement(this.getDeltaMovement().scale((double) 0.8F));
+			this.setDeltaMovement(this.getDeltaMovement().scale(0.8F));
 		} else if (this.isInLava()) {
 			this.moveRelative(0.02F, pTravelVector);
 			this.move(MoverType.SELF, this.getDeltaMovement());
@@ -204,7 +206,7 @@ public class Fireflantern extends Monster {
 
 			this.moveRelative(this.onGround() ? 0.1F * f1 : 0.02F, pTravelVector);
 			this.move(MoverType.SELF, this.getDeltaMovement());
-			this.setDeltaMovement(this.getDeltaMovement().scale((double) f));
+			this.setDeltaMovement(this.getDeltaMovement().scale(f));
 		}
 
 		this.calculateEntityAnimation(false);
@@ -221,7 +223,6 @@ public class Fireflantern extends Monster {
 	protected SoundEvent getDeathSound() {
 		return RPGSounds.FIREFLANTERN_DEATH.get();
 	}
-
 
 	public boolean causeFallDamage(float pFallDistance, float pMultiplier, DamageSource pSource) {
 		return false;
@@ -242,7 +243,6 @@ public class Fireflantern extends Monster {
 		setXRot(0.0F);
 		spawnFallingParticles();
 	}
-
 
 	private void spawnFallingParticles() {
 		if (entityData.get(DATA_IS_FALLING)) {
@@ -276,7 +276,6 @@ public class Fireflantern extends Monster {
 		}
 	}
 
-
 	private void updateFallingBehavior() {
 		if ((entityData.get(DATA_AIRBLOCKSBELOW) > 50 && !entityData.get(DATA_IS_LIT)) || entityData.get(DATA_IS_FALLING)) {
 			if (!entityData.get(DATA_IS_FALLING)) this.playSound(RPGSounds.FIREFLANTERN_FALL.get(), 3.0F, 1.0F);
@@ -306,7 +305,7 @@ public class Fireflantern extends Monster {
 		if (this.onGround() && entityData.get(DATA_IS_FALLING)) {
 			entityData.set(DATA_IS_FALLING, false);
 
-			float damageAmount = (float) (entityData.get(DATA_FALLSPEED) * 5);
+			float damageAmount = entityData.get(DATA_FALLSPEED) * 5;
 			if (damageAmount > 0) {
 				Level level = this.level();
 				if (!level.isClientSide) {
@@ -337,7 +336,6 @@ public class Fireflantern extends Monster {
 			}
 		}
 	}
-
 
 	public boolean hasGoldenKill(ServerPlayer player) {
 		PlayerAdvancements advancements = player.getAdvancements();
@@ -389,11 +387,6 @@ public class Fireflantern extends Monster {
 	@Override
 	public boolean canBeCollidedWith() {
 		return true;
-	}
-
-	public static boolean isEyeInAnyFluid(Entity entity) {
-		FluidType fluidState = entity.getEyeInFluidType();
-		return fluidState != net.minecraftforge.common.ForgeMod.EMPTY_TYPE.get();
 	}
 
 }

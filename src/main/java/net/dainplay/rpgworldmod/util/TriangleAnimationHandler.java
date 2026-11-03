@@ -35,8 +35,7 @@ public class TriangleAnimationHandler {
 
 	@SubscribeEvent
 	public static void onEntityJoinWorld(EntityJoinLevelEvent event) {
-		if (event.getEntity() instanceof ItemEntity) {
-			ItemEntity itemEntity = (ItemEntity) event.getEntity();
+		if (event.getEntity() instanceof ItemEntity itemEntity) {
 			ItemStack itemStack = itemEntity.getItem();
 
 

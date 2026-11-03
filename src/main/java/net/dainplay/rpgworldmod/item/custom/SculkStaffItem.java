@@ -287,6 +287,19 @@ public class SculkStaffItem extends StaffItem {
 		registry.unregister(system.getListener());
 	}
 
+	@Override
+	public float getZ(ItemStack stack, Entity entity, boolean rightHand) {
+		if (getGemType(stack) == GemType.EMBER_GEM)
+			return -1.025F;
+		else if (getGemType(stack) == GemType.HEART_OF_THE_SEA)
+			return -0.925F;
+		else if (getGemType(stack) == GemType.NETHER_STAR)
+			return -0.925F;
+		else if (getGemType(stack) == GemType.ENDER_EYE)
+			return -0.925F;
+		else
+			return -0.925F;
+	}
 
 	private static class SculkStaffVibrationSystem {
 		private final Player owner;
@@ -307,12 +320,12 @@ public class SculkStaffItem extends StaffItem {
 			return owner;
 		}
 
-		public void setRegisteredPos(BlockPos pos) {
-			this.registeredPos = pos;
-		}
-
 		public BlockPos getRegisteredPos() {
 			return registeredPos;
+		}
+
+		public void setRegisteredPos(BlockPos pos) {
+			this.registeredPos = pos;
 		}
 
 		public GameEventListener getListener() {
@@ -373,8 +386,8 @@ public class SculkStaffItem extends StaffItem {
 
 		private static class ActiveVibration {
 			private final VibrationInfo info;
-			private int ticksLeft;
 			private final int totalTicks;
+			private int ticksLeft;
 
 			public ActiveVibration(VibrationInfo info, int totalTicks) {
 				this.info = info;
@@ -400,6 +413,46 @@ public class SculkStaffItem extends StaffItem {
 
 			public int getTotalTicks() {
 				return totalTicks;
+			}
+		}
+
+		private static class CustomListener implements GameEventListener {
+			private final SculkStaffVibrationSystem system;
+
+			public CustomListener(SculkStaffVibrationSystem system) {
+				this.system = system;
+			}
+
+			@Override
+			public PositionSource getListenerSource() {
+				return system.vibrationUser.getPositionSource();
+			}
+
+			@Override
+			public int getListenerRadius() {
+				return system.vibrationUser.getListenerRadius();
+			}
+
+			@Override
+			public boolean handleGameEvent(ServerLevel level, GameEvent event, GameEvent.Context context, Vec3 pos) {
+				VibrationSystem.User user = system.vibrationUser;
+				if (!user.isValidVibration(event, context)) return false;
+
+				Optional<Vec3> userPosOpt = user.getPositionSource().getPosition(level);
+				if (userPosOpt.isEmpty()) return false;
+				Vec3 userPos = userPosOpt.get();
+
+				if (!user.canReceiveVibration(level, BlockPos.containing(pos), event, context))
+					return false;
+
+
+				if (VibrationSystem.Listener.isOccluded(level, pos, userPos))
+					return false;
+
+				float distance = (float) pos.distanceTo(userPos);
+				VibrationInfo info = new VibrationInfo(event, distance, pos, context.sourceEntity());
+				system.addVibration(info, level);
+				return true;
 			}
 		}
 
@@ -431,9 +484,7 @@ public class SculkStaffItem extends StaffItem {
 				if (context != null && context.sourceEntity() == owner) {
 					return false;
 				}
-				if (context != null && context.sourceEntity() instanceof Player player && player.getAbilities().instabuild)
-					return false;
-				return true;
+				return context == null || !(context.sourceEntity() instanceof Player player) || !player.getAbilities().instabuild;
 			}
 
 			@Override
@@ -508,59 +559,5 @@ public class SculkStaffItem extends StaffItem {
 				return false;
 			}
 		}
-
-		private static class CustomListener implements GameEventListener {
-			private final SculkStaffVibrationSystem system;
-
-			public CustomListener(SculkStaffVibrationSystem system) {
-				this.system = system;
-			}
-
-			@Override
-			public PositionSource getListenerSource() {
-				return system.vibrationUser.getPositionSource();
-			}
-
-			@Override
-			public int getListenerRadius() {
-				return system.vibrationUser.getListenerRadius();
-			}
-
-			@Override
-			public boolean handleGameEvent(ServerLevel level, GameEvent event, GameEvent.Context context, Vec3 pos) {
-				VibrationSystem.User user = system.vibrationUser;
-				if (!user.isValidVibration(event, context)) return false;
-
-				Optional<Vec3> userPosOpt = user.getPositionSource().getPosition(level);
-				if (userPosOpt.isEmpty()) return false;
-				Vec3 userPos = userPosOpt.get();
-
-				if (!user.canReceiveVibration(level, BlockPos.containing(pos), event, context))
-					return false;
-
-
-				if (VibrationSystem.Listener.isOccluded(level, pos, userPos))
-					return false;
-
-				float distance = (float) pos.distanceTo(userPos);
-				VibrationInfo info = new VibrationInfo(event, distance, pos, context.sourceEntity());
-				system.addVibration(info, level);
-				return true;
-			}
-		}
-	}
-
-	@Override
-	public float getZ(ItemStack stack, Entity entity, boolean rightHand) {
-		if (getGemType(stack) == GemType.EMBER_GEM)
-			return -1.025F;
-		else if (getGemType(stack) == GemType.HEART_OF_THE_SEA)
-			return -0.925F;
-		else if (getGemType(stack) == GemType.NETHER_STAR)
-			return -0.925F;
-		else if (getGemType(stack) == GemType.ENDER_EYE)
-			return -0.925F;
-		else
-			return -0.925F;
 	}
 }

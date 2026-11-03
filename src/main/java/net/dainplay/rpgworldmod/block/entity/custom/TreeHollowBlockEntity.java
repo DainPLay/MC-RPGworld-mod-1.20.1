@@ -59,7 +59,7 @@ public class TreeHollowBlockEntity extends BlockEntity implements Clearable, Con
 		ItemStack itemstack = Objects.requireNonNullElse(this.items.get(pSlot), ItemStack.EMPTY);
 		this.items.set(pSlot, ItemStack.EMPTY);
 		if (!itemstack.isEmpty()) {
-			this.setHasContentBlockState((Entity) null, false);
+			this.setHasContentBlockState(null, false);
 		}
 
 		return itemstack;
@@ -68,8 +68,8 @@ public class TreeHollowBlockEntity extends BlockEntity implements Clearable, Con
 	public void setItem(int pSlot, ItemStack pStack) {
 		if (this.level != null) {
 			this.items.set(pSlot, pStack);
-			this.level.playSound((Player) null, this.getBlockPos(), RPGSounds.TREE_HOLLOW_PUT.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-			this.setHasContentBlockState((Entity) null, true);
+			this.level.playSound(null, this.getBlockPos(), RPGSounds.TREE_HOLLOW_PUT.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+			this.setHasContentBlockState(null, true);
 		}
 
 	}

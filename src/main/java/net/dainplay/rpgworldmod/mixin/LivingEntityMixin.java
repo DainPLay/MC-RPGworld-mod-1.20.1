@@ -33,7 +33,7 @@ public abstract class LivingEntityMixin {
 		if (!(entity instanceof AbstractSkeleton) && !(entity instanceof SkeletonHorse)
 				&& entity.hasEffect(ModEffects.PARALYSIS.get()) && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity) && entity.getEffect(ModEffects.PARALYSIS.get()).getAmplifier() >= 1)
 			cir.setReturnValue(p_21261_);
-		if (entity instanceof LivingEntity && !(entity instanceof Player) && ((LivingEntity) entity).hasEffect(ModEffects.MOB_BECKON.get()) && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity))
+		if (entity instanceof LivingEntity && !(entity instanceof Player) && entity.hasEffect(ModEffects.MOB_BECKON.get()) && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity))
 			cir.setReturnValue(p_21261_);
 	}
 }

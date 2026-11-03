@@ -25,11 +25,6 @@ public class UseBeaconSpellPacket {
 		this.effectId = buf.readInt();
 	}
 
-	public void toBytes(FriendlyByteBuf buf) {
-		buf.writeInt(playerId);
-		buf.writeInt(effectId);
-	}
-
 	public static void handle(UseBeaconSpellPacket msg, Supplier<NetworkEvent.Context> ctx) {
 		ctx.get().enqueueWork(() -> {
 			ServerPlayer player = ctx.get().getSender();
@@ -54,5 +49,10 @@ public class UseBeaconSpellPacket {
 			}
 		});
 		ctx.get().setPacketHandled(true);
+	}
+
+	public void toBytes(FriendlyByteBuf buf) {
+		buf.writeInt(playerId);
+		buf.writeInt(effectId);
 	}
 }

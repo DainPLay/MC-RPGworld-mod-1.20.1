@@ -60,24 +60,23 @@ public class EnderEyeViewEntity extends Entity implements ItemSupplier {
 		this.getEntityData().define(DATA_PITCH, 0.0f);
 	}
 
-	public void setYaw(float yaw) {
-		this.getEntityData().set(DATA_YAW, yaw);
-		this.setYRot(yaw);
-	}
-
 	public float getYaw() {
 		return this.getEntityData().get(DATA_YAW);
 	}
 
-	public void setPitch(float pitch) {
-		this.getEntityData().set(DATA_PITCH, pitch);
-		this.setXRot(pitch);
+	public void setYaw(float yaw) {
+		this.getEntityData().set(DATA_YAW, yaw);
+		this.setYRot(yaw);
 	}
 
 	public float getPitch() {
 		return this.getEntityData().get(DATA_PITCH);
 	}
 
+	public void setPitch(float pitch) {
+		this.getEntityData().set(DATA_PITCH, pitch);
+		this.setXRot(pitch);
+	}
 
 	public float getViewYRot(float partialTicks) {
 		return Mth.lerp(partialTicks, prevYaw, getYaw());
@@ -164,8 +163,8 @@ public class EnderEyeViewEntity extends Entity implements ItemSupplier {
 			double zLeft = this.tz - d2;
 			float horizontalDistanceLeft = (float) Math.sqrt(xLeft * xLeft + zLeft * zLeft);
 			float f1 = (float) Mth.atan2(zLeft, xLeft);
-			double d6 = Mth.lerp(0.0025D, motion.horizontalDistance(), (double) horizontalDistanceLeft);
-			double d7 = Mth.lerp(0.0025D, motion.y, (double) yLeft);
+			double d6 = Mth.lerp(0.0025D, motion.horizontalDistance(), horizontalDistanceLeft);
+			double d7 = Mth.lerp(0.0025D, motion.y, yLeft);
 			if (this.horizontalDistance > 0)
 				d6 *= Math.max(0, horizontalDistanceLeft / this.horizontalDistance);
 			else
@@ -189,7 +188,7 @@ public class EnderEyeViewEntity extends Entity implements ItemSupplier {
 				amplitude = Mth.clamp(amplitude, 0.0f, MAX_AMPLITUDE);
 				sinValue = Mth.sin(time * FREQUENCY);
 			}
-			motion = new Vec3(Math.cos((double) f1) * d6, d7 + amplitude * sinValue, Math.sin((double) f1) * d6);
+			motion = new Vec3(Math.cos(f1) * d6, d7 + amplitude * sinValue, Math.sin(f1) * d6);
 
 			this.setDeltaMovement(motion);
 		}

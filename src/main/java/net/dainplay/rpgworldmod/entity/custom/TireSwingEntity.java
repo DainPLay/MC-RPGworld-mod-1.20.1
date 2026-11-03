@@ -43,6 +43,9 @@ import java.util.Optional;
 import java.util.Random;
 
 public class TireSwingEntity extends Entity {
+	public static final byte LEASH_TYPE_NONE = 0;
+	public static final byte LEASH_TYPE_PLAYER = 1;
+	public static final byte LEASH_TYPE_FENCE_KNOT = 2;
 	private static final EntityDataAccessor<Float> DATA_SWING_ANGLE = SynchedEntityData.defineId(TireSwingEntity.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Float> DATA_SWING_VELOCITY = SynchedEntityData.defineId(TireSwingEntity.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Boolean> DATA_OCCUPIED = SynchedEntityData.defineId(TireSwingEntity.class, EntityDataSerializers.BOOLEAN);
@@ -53,8 +56,6 @@ public class TireSwingEntity extends Entity {
 	private static final EntityDataAccessor<Byte> DATA_LEASH_TYPE = SynchedEntityData.defineId(TireSwingEntity.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Optional<BlockPos>> DATA_FENCE_POS = SynchedEntityData.defineId(TireSwingEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
 	private static final EntityDataAccessor<Float> DATA_ROPE_LENGTH = SynchedEntityData.defineId(TireSwingEntity.class, EntityDataSerializers.FLOAT);
-
-
 	private static final float MAX_SWING_ANGLE = 90.0F;
 	private static final float SWING_DAMPING = 0.995F;
 	private static final float SWING_GRAVITY = 0.3F;
@@ -62,13 +63,6 @@ public class TireSwingEntity extends Entity {
 	private static final float STOP_THRESHOLD = 0.01F;
 	private static final float COLLISION_LOOKAHEAD_FACTOR = 1.2F;
 	private static final float MIN_VELOCITY_FOR_SOUND = 0.1F;
-
-
-	public static final byte LEASH_TYPE_NONE = 0;
-	public static final byte LEASH_TYPE_PLAYER = 1;
-	public static final byte LEASH_TYPE_FENCE_KNOT = 2;
-
-
 	private static final float MAX_LEASH_DISTANCE = 10.0F;
 	private static final int MAX_FENCE_HEIGHT = 7;
 
@@ -99,15 +93,13 @@ public class TireSwingEntity extends Entity {
 	private static final int MAX_HAPPINESS_DURATION = 3600;
 	private static final float HAPPINESS_VELOCITY_THRESHOLD = 1.0F;
 	private static final int HAPPINESS_COOLDOWN = 20;
+	private final Random random = new Random();
+	private final TireSwingSeatPart seatPart;
 	private int happinessCooldown = 0;
-
-
 	private boolean hasCrossedZeroRecently = false;
 	private boolean wasAboveSwooshAngle = false;
 	private int zeroCrossCooldown = 0;
 	private int swooshCooldown = 0;
-
-
 	private float swingProgress = 0.0F;
 	private float lastSwingProgress = 0.0F;
 	private float renderSwingAngle = 0.0F;
@@ -117,33 +109,19 @@ public class TireSwingEntity extends Entity {
 	private float swingYaw = 0.0F;
 	private float lastSwingYaw = 0.0F;
 	private float targetSwingYaw = 0.0F;
-
-
 	private float currentRotationSpeed = 0.0F;
 	private float randomRotationOffset = 0.0F;
 	private int randomRotationTimer = 0;
-
-
 	private float clientSwingAngle = 0.0F;
 	private float clientSwingVelocity = 0.0F;
 	private float prevClientSwingAngle = 0.0F;
 	private float prevClientSwingVelocity = 0.0F;
 	private float clientSwingYaw = 0.0F;
 	private float prevClientSwingYaw = 0.0F;
-
-
 	private int pushDirection = 0;
 	private int swingUpdateTimer = 0;
 	private int rotationInput = 0;
 	private int ticksSeatInsideBlock = 0;
-
-
-	private final Random random = new Random();
-
-
-	private final TireSwingSeatPart seatPart;
-
-
 	private boolean seatInteraction = false;
 
 
@@ -355,12 +333,7 @@ public class TireSwingEntity extends Entity {
 		}
 
 		Entity holder = getLeashHolder();
-		if (!(holder instanceof LeashFenceKnotEntity)) {
-			return false;
-		}
-
-
-		return true;
+		return holder instanceof LeashFenceKnotEntity;
 	}
 
 	public Vec3 getLeashRopePosition(float partialTicks) {

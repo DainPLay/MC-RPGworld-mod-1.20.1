@@ -31,20 +31,6 @@ public class BlowerBlockEntity extends BlockEntity {
 		super(ModBlockEntities.BLOWER_BLOCK_ENTITY.get(), blockPos, blockState);
 	}
 
-	protected double getBlowerSpeed() {
-		return 0.1;
-	}
-
-
-	protected AABB getScan(int boxLength) {
-		return switch (getBlockState().getValue(BlockStateProperties.FACING)) {
-			case DOWN, NORTH, WEST ->
-					new AABB(worldPosition, worldPosition.relative(getBlockState().getValue(BlockStateProperties.FACING), boxLength + 1).offset(1, 1, 1));
-			default ->
-					new AABB(worldPosition, worldPosition.relative(getBlockState().getValue(BlockStateProperties.FACING), boxLength).offset(1, 1, 1));
-		};
-	}
-
 	public static void tick(Level pLevel, BlockPos pPos, BlockState pState, BlowerBlockEntity blowerBlockEntity) {
 		for (int i = 1; i <= pState.getValue(BlockStateProperties.POWER); ++i) {
 			BlockPos scanPos = pPos.relative(pState.getValue(BlockStateProperties.FACING), i);
@@ -139,5 +125,18 @@ public class BlowerBlockEntity extends BlockEntity {
 			case WEST -> entity.setDeltaMovement(motion.x - speed, motion.y, motion.z);
 			case EAST -> entity.setDeltaMovement(motion.x + speed, motion.y, motion.z);
 		}
+	}
+
+	protected double getBlowerSpeed() {
+		return 0.1;
+	}
+
+	protected AABB getScan(int boxLength) {
+		return switch (getBlockState().getValue(BlockStateProperties.FACING)) {
+			case DOWN, NORTH, WEST ->
+					new AABB(worldPosition, worldPosition.relative(getBlockState().getValue(BlockStateProperties.FACING), boxLength + 1).offset(1, 1, 1));
+			default ->
+					new AABB(worldPosition, worldPosition.relative(getBlockState().getValue(BlockStateProperties.FACING), boxLength).offset(1, 1, 1));
+		};
 	}
 }

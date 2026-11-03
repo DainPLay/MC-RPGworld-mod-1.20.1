@@ -27,24 +27,24 @@ public class BramblefoxHeldItemLayer extends RenderLayer<Bramblefox, BramblefoxM
 		if (flag1) {
 			float f = 0.75F;
 			pMatrixStack.scale(0.75F, 0.75F, 0.75F);
-			pMatrixStack.translate(0.0D, 0.5D, (double) 0.209375F);
+			pMatrixStack.translate(0.0D, 0.5D, 0.209375F);
 		}
 
-		pMatrixStack.translate((double) ((this.getParentModel()).head.x / 16.0F), (double) ((this.getParentModel()).head.y / 16.0F), (double) ((this.getParentModel()).head.z / 16.0F));
+		pMatrixStack.translate((this.getParentModel()).head.x / 16.0F, (this.getParentModel()).head.y / 16.0F, (double) ((this.getParentModel()).head.z / 16.0F));
 		float f1 = pLivingEntity.getHeadRollAngle(pPartialTicks);
 		pMatrixStack.mulPose(Axis.ZP.rotation(f1));
 		pMatrixStack.mulPose(Axis.YP.rotationDegrees(pNetHeadYaw));
 		pMatrixStack.mulPose(Axis.XP.rotationDegrees(pHeadPitch));
 		if (pLivingEntity.isBaby()) {
 			if (flag) {
-				pMatrixStack.translate((double) 0.4F, (double) 0.26F, (double) 0.15F);
+				pMatrixStack.translate(0.4F, 0.26F, (double) 0.15F);
 			} else {
-				pMatrixStack.translate((double) 0.06F, (double) 0.26F, -0.5D);
+				pMatrixStack.translate(0.06F, 0.26F, -0.5D);
 			}
 		} else if (flag) {
-			pMatrixStack.translate((double) 0.46F, (double) 0.26F, (double) 0.22F);
+			pMatrixStack.translate(0.46F, 0.26F, (double) 0.22F);
 		} else {
-			pMatrixStack.translate((double) 0.06F, (double) 0.27F, -0.5D);
+			pMatrixStack.translate(0.06F, 0.27F, -0.5D);
 		}
 
 		pMatrixStack.mulPose(Axis.XP.rotationDegrees(90.0F));

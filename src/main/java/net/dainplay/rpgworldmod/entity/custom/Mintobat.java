@@ -90,6 +90,43 @@ public class Mintobat extends Monster {
 		return false;
 	}
 
+	public static AttributeSupplier.Builder createAttributes() {
+		return Monster.createMonsterAttributes().add(Attributes.ATTACK_DAMAGE, 6.0D).add(Attributes.FLYING_SPEED, 0.4F).add(Attributes.MOVEMENT_SPEED, 0.4F).add(Attributes.FOLLOW_RANGE, 16.0D);
+	}
+
+	public static boolean hasGoldenKill(ServerPlayer player) {
+		PlayerAdvancements advancements = player.getAdvancements();
+
+		Advancement silverAdvancement = player.server.getAdvancements().getAdvancement(RPGworldMod.prefix("kill_all_rie_weald_mobs"));
+		AdvancementProgress silverProgress = advancements.getOrStartProgress(silverAdvancement);
+
+		if (!silverProgress.isDone()) {
+			return true;
+		}
+
+		Advancement advancement = player.server.getAdvancements().getAdvancement(RPGworldMod.prefix("golden_kill_all_rie_weald_mobs"));
+		AdvancementProgress progress = advancements.getOrStartProgress(advancement);
+
+		if (progress.isDone()) {
+			return true;
+		}
+
+		Iterable<String> completedCriteria = progress.getCompletedCriteria();
+
+		for (String criterionId : completedCriteria) {
+			if (criterionId.equals("golden_kill_mintobat")) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public static boolean isEyeInAnyFluid(Entity entity) {
+		FluidType fluidState = entity.getEyeInFluidType();
+		return fluidState != net.minecraftforge.common.ForgeMod.EMPTY_TYPE.get();
+	}
+
 	protected PathNavigation createNavigation(Level pLevel) {
 		FlyingPathNavigation flyingpathnavigation = new FlyingPathNavigation(this, pLevel);
 		flyingpathnavigation.setCanOpenDoors(false);
@@ -108,10 +145,6 @@ public class Mintobat extends Monster {
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
 		this.goalSelector.addGoal(9, new AvoidEntityGoal<>(this, Ocelot.class, 6.0F, 1.0D, 1.2D));
 		this.goalSelector.addGoal(9, new AvoidEntityGoal<>(this, Cat.class, 6.0F, 1.0D, 1.2D));
-	}
-
-	public static AttributeSupplier.Builder createAttributes() {
-		return Monster.createMonsterAttributes().add(Attributes.ATTACK_DAMAGE, 6.0D).add(Attributes.FLYING_SPEED, (double) 0.4F).add(Attributes.MOVEMENT_SPEED, (double) 0.4F).add(Attributes.FOLLOW_RANGE, 16.0D);
 	}
 
 	protected void defineSynchedData() {
@@ -150,7 +183,7 @@ public class Mintobat extends Monster {
 		if (this.isInWater()) {
 			this.moveRelative(0.02F, pTravelVector);
 			this.move(MoverType.SELF, this.getDeltaMovement());
-			this.setDeltaMovement(this.getDeltaMovement().scale((double) 0.8F));
+			this.setDeltaMovement(this.getDeltaMovement().scale(0.8F));
 		} else if (this.isInLava()) {
 			this.moveRelative(0.02F, pTravelVector);
 			this.move(MoverType.SELF, this.getDeltaMovement());
@@ -170,14 +203,14 @@ public class Mintobat extends Monster {
 
 			this.moveRelative(this.onGround() ? 0.1F * f1 : 0.02F, pTravelVector);
 			this.move(MoverType.SELF, this.getDeltaMovement());
-			this.setDeltaMovement(this.getDeltaMovement().scale((double) f));
+			this.setDeltaMovement(this.getDeltaMovement().scale(f));
 		}
 
 		this.calculateEntityAnimation(false);
 	}
 
 	public boolean canBeAffected(MobEffectInstance pPotioneffect) {
-		return pPotioneffect.getEffect() == ModEffects.MOSSIOSIS.get() ? false : super.canBeAffected(pPotioneffect);
+		return pPotioneffect.getEffect() != ModEffects.MOSSIOSIS.get() && super.canBeAffected(pPotioneffect);
 	}
 
 	protected SoundEvent getAmbientSound() {
@@ -192,14 +225,12 @@ public class Mintobat extends Monster {
 		return RPGSounds.MINTOBAT_DEATH.get();
 	}
 
-
 	public boolean causeFallDamage(float pFallDistance, float pMultiplier, DamageSource pSource) {
 		return false;
 	}
 
 	protected void checkFallDamage(double pY, boolean pOnGround, BlockState pState, BlockPos pPos) {
 	}
-
 
 	public void die(@NotNull DamageSource damageSource) {
 		if (damageSource.getEntity() instanceof ServerPlayer player && player.getLastDamageSource() == null && !this.entityData.get(DATA_DEALT_DAMAGE))
@@ -220,35 +251,6 @@ public class Mintobat extends Monster {
 		}
 
 		this.entityData.set(DATA_FLAGS_ID, b0);
-	}
-
-
-	public static boolean hasGoldenKill(ServerPlayer player) {
-		PlayerAdvancements advancements = player.getAdvancements();
-
-		Advancement silverAdvancement = player.server.getAdvancements().getAdvancement(RPGworldMod.prefix("kill_all_rie_weald_mobs"));
-		AdvancementProgress silverProgress = advancements.getOrStartProgress(silverAdvancement);
-
-		if (!silverProgress.isDone()) {
-			return true;
-		}
-
-		Advancement advancement = player.server.getAdvancements().getAdvancement(RPGworldMod.prefix("golden_kill_all_rie_weald_mobs"));
-		AdvancementProgress progress = advancements.getOrStartProgress(advancement);
-
-		if (progress.isDone()) {
-			return true;
-		}
-
-		Iterable<String> completedCriteria = progress.getCompletedCriteria();
-
-		for (String criterionId : completedCriteria) {
-			if (criterionId.equals("golden_kill_mintobat")) {
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	@Override
@@ -376,11 +378,6 @@ public class Mintobat extends Monster {
 		private double getFollowDistance() {
 			return this.mintobat.getAttributeValue(Attributes.FOLLOW_RANGE);
 		}
-	}
-
-	public static boolean isEyeInAnyFluid(Entity entity) {
-		FluidType fluidState = entity.getEyeInFluidType();
-		return fluidState != net.minecraftforge.common.ForgeMod.EMPTY_TYPE.get();
 	}
 
 }

@@ -35,6 +35,17 @@ public class FireproofSkirtItem extends Item implements Equipable, RPGtooltip {
 		return skirt.getDamageValue() < skirt.getMaxDamage() - 1;
 	}
 
+	public static boolean isWornBy(Entity entity) {
+		if (!(entity instanceof LivingEntity livingEntity)) {
+			return false;
+		}
+		return livingEntity.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof FireproofSkirtItem item;
+	}
+
+	public static ResourceLocation getTextureLocation() {
+		return new ResourceLocation(RPGworldMod.MOD_ID, "textures/models/armor/fireproof_skirt.png");
+	}
+
 	@Override
 	public boolean isValidRepairItem(ItemStack pToRepair, ItemStack pRepair) {
 		return pRepair.is(ModItems.FIREPROOF_PETALS.get());
@@ -59,20 +70,6 @@ public class FireproofSkirtItem extends Item implements Equipable, RPGtooltip {
 	@Override
 	public EquipmentSlot getEquipmentSlot() {
 		return EquipmentSlot.LEGS;
-	}
-
-	public static boolean isWornBy(Entity entity) {
-		if (!(entity instanceof LivingEntity livingEntity)) {
-			return false;
-		}
-		if (!(livingEntity.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof FireproofSkirtItem item)) {
-			return false;
-		}
-		return true;
-	}
-
-	public static ResourceLocation getTextureLocation() {
-		return new ResourceLocation(RPGworldMod.MOD_ID, "textures/models/armor/fireproof_skirt.png");
 	}
 
 }

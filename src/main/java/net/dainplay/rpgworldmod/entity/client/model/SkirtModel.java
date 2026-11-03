@@ -30,10 +30,6 @@ public class SkirtModel extends HumanoidModel<LivingEntity> {
 	private static final float SIT_ANGLE = 0.8f;
 	private static final float ANIMATION_SMOOTHING = 0.1f;
 	private static final float CROUCH_Y_OFFSET = -1.5f;
-
-
-	private final Map<Integer, SkirtAnimationState> animationStates = new HashMap<>();
-
 	public final ModelPart petal_1;
 	public final ModelPart petal_2;
 	public final ModelPart petal_3;
@@ -41,8 +37,7 @@ public class SkirtModel extends HumanoidModel<LivingEntity> {
 	public final ModelPart petal_5;
 	public final ModelPart petal_6;
 	public final ModelPart bb_main;
-
-
+	private final Map<Integer, SkirtAnimationState> animationStates = new HashMap<>();
 	private final float petal1OriginalY;
 	private final float petal2OriginalY;
 

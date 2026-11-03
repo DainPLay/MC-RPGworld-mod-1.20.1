@@ -30,12 +30,12 @@ public class MirroringEffectRenderer {
 
 	private static final ThreadLocal<Boolean> RENDERING_MIRROR = ThreadLocal.withInitial(() -> false);
 	private static final Map<Integer, MirrorData> MIRROR_DATA = new HashMap<>();
+	private static final Map<RenderType, RenderType> TRANSLUCENT_CACHE = new HashMap<>();
 
 	public static void updateSeed(int entityId, long newSeed, long gameTime) {
 		MirrorData data = MIRROR_DATA.computeIfAbsent(entityId, id -> new MirrorData());
 		data.setSeed(newSeed, gameTime);
 	}
-
 
 	@SubscribeEvent
 	public static void onRenderLivingPost(RenderLivingEvent.Post<?, ?> event) {
@@ -79,7 +79,6 @@ public class MirroringEffectRenderer {
 			RENDERING_MIRROR.set(false);
 		}
 	}
-
 
 	@SubscribeEvent
 	public static void onRenderLevelStage(RenderLevelStageEvent event) {
@@ -192,9 +191,6 @@ public class MirroringEffectRenderer {
 		}
 	}
 
-
-	private static final Map<RenderType, RenderType> TRANSLUCENT_CACHE = new HashMap<>();
-
 	private static RenderType makeTranslucent(RenderType original) {
 		if (TRANSLUCENT_CACHE.containsKey(original)) return TRANSLUCENT_CACHE.get(original);
 		RenderType result = original;
@@ -262,6 +258,14 @@ public class MirroringEffectRenderer {
 		private long prevSeed, currentSeed, lastTransitionGameTime;
 		private boolean initialized;
 
+		private static Vec3 offsetFromSeed(long seed, int entityId, int index) {
+			RandomSource random = RandomSource.create(seed ^ ((long) entityId << 32) + index * 7162381L);
+			double x = (-6.0F + random.nextInt(13)) * 0.5D;
+			double y = Math.max(0, random.nextInt(6) - 4);
+			double z = (-6.0F + random.nextInt(13)) * 0.5D;
+			return new Vec3(x, y, z);
+		}
+
 		boolean isInitialized() {
 			return initialized;
 		}
@@ -289,14 +293,6 @@ public class MirroringEffectRenderer {
 					Mth.cos(index + bob * 0.75F) * 0.0125,
 					Mth.cos(index + bob * 0.7F) * 0.025
 			);
-		}
-
-		private static Vec3 offsetFromSeed(long seed, int entityId, int index) {
-			RandomSource random = RandomSource.create(seed ^ ((long) entityId << 32) + index * 7162381L);
-			double x = (-6.0F + random.nextInt(13)) * 0.5D;
-			double y = Math.max(0, random.nextInt(6) - 4);
-			double z = (-6.0F + random.nextInt(13)) * 0.5D;
-			return new Vec3(x, y, z);
 		}
 	}
 }

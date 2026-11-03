@@ -20,15 +20,31 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 public class RazorleafRenderer extends MobRenderer<Razorleaf, RazorleafModel> {
-	private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0D) / 2.0D);
 	public static final ResourceLocation TEXTURE = new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/razorleaf/razorleaf.png");
 	public static final ResourceLocation TEXTURE_LOW_HEALTH_1 = new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/razorleaf/razorleaf_low_health_1.png");
 	public static final ResourceLocation TEXTURE_LOW_HEALTH_2 = new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/razorleaf/razorleaf_low_health_2.png");
+	private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0D) / 2.0D);
 
 	public RazorleafRenderer(EntityRendererProvider.Context context) {
 		super(context, new RazorleafModel(context.bakeLayer(RazorleafModel.LAYER_LOCATION)), 0.5f);
 		this.addLayer(new RazorleafTongueLayer<>(this));
 		this.addLayer(new RazorleafHeartLayer<>(this));
+	}
+
+	private static void vertex01(VertexConsumer pConsumer, Matrix4f pMatrix, int pAlpha) {
+		pConsumer.vertex(pMatrix, 0.0F, 0.0F, 0.0F).color(255, 255, 255, pAlpha).endVertex();
+	}
+
+	private static void vertex2(VertexConsumer pConsumer, Matrix4f pMatrix, float p_253704_, float p_253701_) {
+		pConsumer.vertex(pMatrix, -HALF_SQRT_3 * p_253701_, p_253704_, -0.5F * p_253701_).color(255, 216, 0, 0).endVertex();
+	}
+
+	private static void vertex3(VertexConsumer pConsumer, Matrix4f pMatrix, float p_253729_, float p_254030_) {
+		pConsumer.vertex(pMatrix, HALF_SQRT_3 * p_254030_, p_253729_, -0.5F * p_254030_).color(255, 216, 0, 0).endVertex();
+	}
+
+	private static void vertex4(VertexConsumer pConsumer, Matrix4f pMatrix, float p_253649_, float p_253694_) {
+		pConsumer.vertex(pMatrix, 0.0F, p_253649_, p_253694_).color(255, 216, 0, 0).endVertex();
 	}
 
 	@Override
@@ -99,22 +115,6 @@ public class RazorleafRenderer extends MobRenderer<Razorleaf, RazorleafModel> {
 			pPoseStack.popPose();
 		}
 		pPoseStack.popPose();
-	}
-
-	private static void vertex01(VertexConsumer pConsumer, Matrix4f pMatrix, int pAlpha) {
-		pConsumer.vertex(pMatrix, 0.0F, 0.0F, 0.0F).color(255, 255, 255, pAlpha).endVertex();
-	}
-
-	private static void vertex2(VertexConsumer pConsumer, Matrix4f pMatrix, float p_253704_, float p_253701_) {
-		pConsumer.vertex(pMatrix, -HALF_SQRT_3 * p_253701_, p_253704_, -0.5F * p_253701_).color(255, 216, 0, 0).endVertex();
-	}
-
-	private static void vertex3(VertexConsumer pConsumer, Matrix4f pMatrix, float p_253729_, float p_254030_) {
-		pConsumer.vertex(pMatrix, HALF_SQRT_3 * p_254030_, p_253729_, -0.5F * p_254030_).color(255, 216, 0, 0).endVertex();
-	}
-
-	private static void vertex4(VertexConsumer pConsumer, Matrix4f pMatrix, float p_253649_, float p_253694_) {
-		pConsumer.vertex(pMatrix, 0.0F, p_253649_, 1.0F * p_253694_).color(255, 216, 0, 0).endVertex();
 	}
 
 	protected void setupRotations(Razorleaf pEntityLiving, PoseStack pMatrixStack, float pAgeInTicks, float pRotationYaw, float pPartialTicks) {

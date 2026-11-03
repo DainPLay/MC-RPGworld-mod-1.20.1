@@ -35,6 +35,8 @@ import java.util.List;
 
 @Mod.EventBusSubscriber(modid = RPGworldMod.MOD_ID, value = Dist.CLIENT)
 public class ClientModEvents {
+	private static SubCreativeTabSelector selector;
+
 	@SubscribeEvent
 	public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
 		if (event.player instanceof LocalPlayer player) {
@@ -56,8 +58,7 @@ public class ClientModEvents {
 
 			if (player.isUsingItem() &&
 					player.getUseItemRemainingTicks() > 0 &&
-					player.getUseItem().getItem() instanceof ChooseTargetItem) {
-				ChooseTargetItem catItem = (ChooseTargetItem) player.getUseItem().getItem();
+					player.getUseItem().getItem() instanceof ChooseTargetItem catItem) {
 				ClientAnimateTargetData.set(null);
 				if (catItem.highlightAnimateTarget(player.getUseItem(), player) && catItem.canHighlightYourself(player.getUseItem(), player)) {
 					LivingEntity target = null;
@@ -157,8 +158,6 @@ public class ClientModEvents {
 			}
 		}
 	}
-
-	private static SubCreativeTabSelector selector;
 
 	public static void initSelector() {
 		selector = SubCreativeTabSelector.bootstrap();

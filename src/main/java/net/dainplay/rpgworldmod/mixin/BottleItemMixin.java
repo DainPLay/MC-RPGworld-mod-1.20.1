@@ -36,7 +36,6 @@ public abstract class BottleItemMixin {
 		ItemStack itemstack = pPlayer.getItemInHand(pHand);
 
 		if (blockhitresult.getType() == HitResult.Type.MISS) {
-			return;
 		} else if (blockhitresult.getType() == HitResult.Type.BLOCK) {
 			BlockPos blockpos = blockhitresult.getBlockPos();
 			if (!pLevel.mayInteract(pPlayer, blockpos)) {

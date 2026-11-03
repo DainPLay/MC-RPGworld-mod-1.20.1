@@ -69,9 +69,344 @@ import java.util.function.Consumer;
 
 public class HeartOfTheSeaScrollItem extends ScrollItem {
 	private static final Map<Level, Map<UUID, PlayerUseData>> playerUseData = new HashMap<>();
+	private static final double ATTACK_RANGE = 64.0D;
+	private static final double CONE_ANGLE_DEGREES = 15.0D;
+	private static final int ATTACK_DURATION = 80;
+	private static final float ATTACK_DAMAGE = 10.0F;
 
 	public HeartOfTheSeaScrollItem(Properties pProperties) {
 		super(pProperties);
+	}
+
+	public static ItemStack createForEnchantment(EnchantmentInstance pInstance) {
+		ItemStack itemstack = new ItemStack(ModItems.HEART_OF_THE_SEA_SCROLL.get());
+		itemstack.enchant(pInstance.enchantment, pInstance.level);
+		return itemstack;
+	}
+
+	public static void setUseTime(ItemStack stack, int useTime) {
+		CompoundTag tag = stack.getOrCreateTag();
+		tag.putInt("PrevUseTime", getUseTime(stack));
+		tag.putInt("UseTime", useTime);
+	}
+
+	public static int getUseTime(ItemStack stack) {
+		CompoundTag tag = stack.getTag();
+		return tag != null ? tag.getInt("UseTime") : 0;
+	}
+
+	public static Map<UUID, PlayerUseData> getPlayerUseData(Level level) {
+		return playerUseData.computeIfAbsent(level, k -> new HashMap<>());
+	}
+
+	private static void stopPlayerUse(ServerLevel level, Player player, ItemStack usingItem, boolean damageDealt) {
+		if (player == null) return;
+		player.stopUsingItem();
+		getPlayerUseData(level).remove(player.getUUID());
+
+
+		if (usingItem.getItem() instanceof HeartOfTheSeaScrollItem scroll) {
+			scroll.stopEnchantmentSounds(level, player, usingItem);
+		}
+
+
+		ModMessages.sendToNearbyPlayers(
+				new S2CGuardianAttackData(player.getId(), 0, 0, false, damageDealt),
+				level, player.blockPosition(), 64.0
+		);
+
+
+		player.getCooldowns().addCooldown(usingItem.getItem(), 15);
+	}
+
+	public static void processPlayerUsageStatic(ServerLevel level) {
+		Map<UUID, PlayerUseData> levelPlayerUseData = getPlayerUseData(level);
+		Map<UUID, PlayerUseData> copy = new HashMap<>(levelPlayerUseData);
+
+		for (Map.Entry<UUID, PlayerUseData> entry : copy.entrySet()) {
+			UUID playerId = entry.getKey();
+			PlayerUseData useData = entry.getValue();
+
+			Player player = level.getPlayerByUUID(playerId);
+			if (player == null) {
+				levelPlayerUseData.remove(playerId);
+				continue;
+			}
+
+			if (!player.isUsingItem()) {
+				levelPlayerUseData.remove(playerId);
+				continue;
+			}
+
+			ItemStack usingItem = player.getUseItem();
+			if (!(usingItem.getItem() instanceof HeartOfTheSeaScrollItem)) {
+				levelPlayerUseData.remove(playerId);
+				player.stopUsingItem();
+				continue;
+			}
+
+
+			if (!hasAnyEnchantForContinuation(usingItem)) {
+				levelPlayerUseData.remove(playerId);
+				stopPlayerUse(level, player, usingItem, false);
+				continue;
+			}
+
+			useData.tick();
+
+
+			if (useData.shouldConsumeMana(usingItem, useData.currentTargetUUID)) {
+				if (!player.getAbilities().instabuild) {
+					AtomicBoolean hasMana = new AtomicBoolean(true);
+					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+						if (usingItem.getItem() instanceof ManaCostItem manaCostItem) {
+							if (mana.getMana() < manaCostItem.getManaCost(usingItem, player)) {
+								hasMana.set(false);
+							} else {
+								int cost = manaCostItem.getManaCost(usingItem, player);
+								if (usingItem.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
+									cost = 1;
+								}
+								mana.reduceMana((ServerPlayer) player, cost);
+							}
+						}
+					});
+					if (!hasMana.get()) {
+						levelPlayerUseData.remove(playerId);
+						stopPlayerUse(level, player, usingItem, false);
+						continue;
+					}
+				}
+			}
+
+
+			if (!player.isShiftKeyDown() && EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), usingItem) > 0) {
+				processWaterAlteration(level, player);
+			}
+			if (player.isShiftKeyDown() && EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), usingItem) > 0) {
+				removeNearestWater(level, player);
+			}
+
+
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), usingItem) > 0) {
+				processDestructionAttack(level, player, useData, usingItem);
+			}
+		}
+	}
+
+	private static boolean hasAnyEnchantForContinuation(ItemStack stack) {
+		return EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), stack) > 0 ||
+				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), stack) > 0 ||
+				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), stack) > 0;
+	}
+
+	private static boolean isTargetValid(ServerLevel level, Player player, LivingEntity target) {
+		if (target == null || !target.isAlive()) return false;
+		double distSq = player.distanceToSqr(target);
+		if (distSq > ATTACK_RANGE * ATTACK_RANGE) return false;
+
+
+		double minAngle = TargetHelper.getMinAngleToBoundingBox(player, target, ATTACK_RANGE);
+		if (minAngle > CONE_ANGLE_DEGREES) return false;
+
+
+		return TargetHelper.hasLineOfSightToBoundingBox(player, target, player.getEyePosition(1.0F), ATTACK_RANGE);
+	}
+
+	private static void processDestructionAttack(ServerLevel level, Player player, PlayerUseData useData, ItemStack stack) {
+		if (useData.currentTargetUUID == null) return;
+
+		LivingEntity target = (LivingEntity) level.getEntity(useData.currentTargetUUID);
+		if (!isTargetValid(level, player, target)) {
+			useData.resetAttack();
+			stopPlayerUse(level, player, stack, false);
+			return;
+		}
+
+		useData.attackTime++;
+
+
+		ModMessages.sendToNearbyPlayers(
+				new S2CGuardianAttackData(player.getId(), target.getId(), useData.attackTime, true, false),
+				level, player.blockPosition(), 64.0
+		);
+
+		if (useData.attackTime >= ATTACK_DURATION) {
+			AtomicBoolean hasMana = new AtomicBoolean(true);
+			if (!player.getAbilities().instabuild) {
+				player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+					if (stack.getItem() instanceof ManaCostItem manaCostItem) {
+						if (mana.getMana() < manaCostItem.getManaCost(stack, player)) {
+							hasMana.set(false);
+						} else {
+							mana.reduceMana((ServerPlayer) player, manaCostItem.getManaCost(stack, player));
+						}
+					}
+				});
+			}
+			if (hasMana.get()) {
+				target.hurt(player.damageSources().indirectMagic(player, player), ATTACK_DAMAGE);
+				if (player instanceof ServerPlayer serverPlayer) {
+					ModAdvancements.SPELL_DESTRUCTION_HEART_OF_THE_SEA_TRIGGER.trigger(serverPlayer);
+				}
+				player.swing(player.getUsedItemHand());
+				level.playSound(null, player.blockPosition(),
+						RPGSounds.SPELL_DESTRUCTION_HEART_OF_THE_SEA_CAST.get(),
+						SoundSource.PLAYERS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F
+				);
+				level.playSound(null, target.blockPosition(),
+						RPGSounds.SPELL_DESTRUCTION_HEART_OF_THE_SEA_CAST.get(),
+						SoundSource.PLAYERS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F
+				);
+				player.gameEvent(GameEvent.ENTITY_INTERACT, player);
+				stopPlayerUse(level, player, stack, true);
+			} else
+				stopPlayerUse(level, player, stack, false);
+		}
+	}
+
+	private static void removeNearestWater(ServerLevel level, Player player) {
+		BlockPos playerPos = player.blockPosition();
+		int radius = 8;
+		int radiusSquared = radius * radius;
+
+		List<BlockPos> waterSources = new ArrayList<>();
+		List<BlockPos> flowingWaters = new ArrayList<>();
+
+		for (int x = -radius; x <= radius; x++) {
+			for (int y = -radius; y <= radius; y++) {
+				for (int z = -radius; z <= radius; z++) {
+					BlockPos checkPos = playerPos.offset(x, y, z);
+					if (playerPos.distSqr(checkPos) <= radiusSquared) {
+						FluidState fluidState = level.getFluidState(checkPos);
+						if (fluidState.is(FluidTags.WATER)) {
+							if (fluidState.isSource()) {
+								waterSources.add(checkPos);
+							} else {
+								flowingWaters.add(checkPos);
+							}
+						}
+					}
+				}
+			}
+		}
+
+		waterSources.sort(Comparator.comparingDouble(pos -> playerPos.distSqr(pos)));
+		flowingWaters.sort(Comparator.comparingDouble(pos -> playerPos.distSqr(pos)));
+
+		int sourcesToRemove = Math.min(waterSources.size(), 4);
+		for (int i = 0; i < sourcesToRemove; i++) {
+			removeWaterAt(level, waterSources.get(i));
+		}
+
+		int flowingToRemove = Math.min(flowingWaters.size(), 4);
+		for (int i = 0; i < flowingToRemove; i++) {
+			removeWaterAt(level, flowingWaters.get(i));
+		}
+
+		if (sourcesToRemove > 0 || flowingToRemove > 0) {
+			if (player instanceof ServerPlayer serverPlayer)
+				ModAdvancements.SPELL_ALTERATION_HEART_OF_THE_SEA_TRIGGER.trigger(serverPlayer);
+		}
+	}
+
+	private static void removeWaterAt(ServerLevel level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+
+		if (state.is(Blocks.WATER)) {
+			level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+		} else {
+			if (state.getBlock() instanceof SimpleWaterloggedBlock) {
+				if (state.hasProperty(BlockStateProperties.WATERLOGGED))
+					level.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.WATERLOGGED, false));
+			} else if (state.getBlock() instanceof LiquidBlockContainer) {
+				level.destroyBlock(pos, true);
+				level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+			} else if (state.getBlock() instanceof BubbleColumnBlock) {
+				level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+			}
+		}
+
+
+		level.sendParticles(ParticleTypes.BUBBLE_POP,
+				pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+				5, 0.2, 0.2, 0.2, 0.05);
+	}
+
+	private static void processWaterAlteration(ServerLevel level, Player player) {
+		BlockPos playerPos = player.blockPosition();
+		int radius = 8;
+
+		BlockPos nearestWaterPos = null;
+		double nearestDistance = Double.MAX_VALUE;
+
+		for (int x = -radius; x <= radius; x++) {
+			for (int y = -radius; y <= radius; y++) {
+				for (int z = -radius; z <= radius; z++) {
+					BlockPos checkPos = playerPos.offset(x, y, z);
+					double distance = playerPos.distSqr(checkPos);
+
+					if (distance <= radius * radius) {
+						BlockState state = level.getBlockState(checkPos);
+						FluidState fluidState = level.getFluidState(checkPos);
+
+						boolean isWaterSource = state.is(Blocks.WATER) && fluidState.isSource();
+						boolean isFlowingWater = fluidState.is(FluidTags.WATER) && !fluidState.isSource();
+
+						boolean proceedWaterSource = false;
+						if (isWaterSource) {
+							for (Direction direction : Direction.values()) {
+								if (direction == Direction.UP) {
+									BlockPos neighborPos = checkPos.relative(direction);
+
+									if (canWaterSpreadTo(level, neighborPos, playerPos)) {
+										proceedWaterSource = true;
+									}
+								}
+							}
+						}
+
+						if ((proceedWaterSource || isFlowingWater) && distance < nearestDistance) {
+							nearestWaterPos = checkPos;
+							nearestDistance = distance;
+						}
+					}
+				}
+			}
+		}
+
+		if (nearestWaterPos != null) {
+			BlockState state = level.getBlockState(nearestWaterPos);
+			FluidState fluidState = level.getFluidState(nearestWaterPos);
+
+			if (fluidState.is(FluidTags.WATER) && !fluidState.isSource()) {
+				level.setBlockAndUpdate(nearestWaterPos, Fluids.WATER.getSource().defaultFluidState().createLegacyBlock());
+				if (player instanceof ServerPlayer serverPlayer)
+					ModAdvancements.SPELL_ALTERATION_HEART_OF_THE_SEA_TRIGGER.trigger(serverPlayer);
+			} else if (state.is(Blocks.WATER) && fluidState.isSource()) {
+				spreadWaterUp(level, nearestWaterPos, playerPos);
+				if (player instanceof ServerPlayer serverPlayer)
+					ModAdvancements.SPELL_ALTERATION_HEART_OF_THE_SEA_TRIGGER.trigger(serverPlayer);
+			}
+		}
+	}
+
+	private static void spreadWaterUp(ServerLevel level, BlockPos sourcePos, BlockPos playerPos) {
+		Direction direction = Direction.UP;
+		BlockPos neighborPos = sourcePos.relative(direction);
+		if (canWaterSpreadTo(level, neighborPos, playerPos)) {
+			if (level.getFluidState(sourcePos).getType() instanceof WaterFluid water)
+				water.spreadTo(level, neighborPos, level.getBlockState(neighborPos), direction, water.getFlowing(6, false));
+		}
+	}
+
+	private static boolean canWaterSpreadTo(ServerLevel level, BlockPos pos, BlockPos playerPos) {
+		BlockState state = level.getBlockState(pos);
+		if (level.getBlockState(pos).is(Blocks.WATER)) {
+			return false;
+		}
+		if (playerPos.getY() <= pos.getY()) return false;
+		return state.isAir();
 	}
 
 	@Override
@@ -329,23 +664,6 @@ public class HeartOfTheSeaScrollItem extends ScrollItem {
 		return Component.literal("");
 	}
 
-	public static ItemStack createForEnchantment(EnchantmentInstance pInstance) {
-		ItemStack itemstack = new ItemStack(ModItems.HEART_OF_THE_SEA_SCROLL.get());
-		itemstack.enchant(pInstance.enchantment, pInstance.level);
-		return itemstack;
-	}
-
-	public static void setUseTime(ItemStack stack, int useTime) {
-		CompoundTag tag = stack.getOrCreateTag();
-		tag.putInt("PrevUseTime", getUseTime(stack));
-		tag.putInt("UseTime", useTime);
-	}
-
-	public static int getUseTime(ItemStack stack) {
-		CompoundTag tag = stack.getTag();
-		return tag != null ? tag.getInt("UseTime") : 0;
-	}
-
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack itemstack = player.getItemInHand(hand);
@@ -585,7 +903,6 @@ public class HeartOfTheSeaScrollItem extends ScrollItem {
 		return InteractionResult.CONSUME;
 	}
 
-	
 	private InteractionResultHolder<ItemStack> handleConjurationAtPlayer(Level level, Player player, ItemStack stack) {
 		if (level.isClientSide) {
 			if (player != null && !player.getAbilities().instabuild && ClientManaData.get() < getManaCost(stack, player)) {
@@ -623,7 +940,6 @@ public class HeartOfTheSeaScrollItem extends ScrollItem {
 		return InteractionResultHolder.success(stack);
 	}
 
-	
 	private void spawnConjuredDolphin(ServerLevel serverLevel, Player player, double x, double y, double z) {
 		Entity dolphin = new ConjuredDolphin(ModEntities.CONJURED_DOLPHIN.get(), serverLevel);
 		dolphin.setPos(x, y, z);
@@ -672,7 +988,7 @@ public class HeartOfTheSeaScrollItem extends ScrollItem {
 				if (useData != null && useData.currentTargetUUID != null) {
 					ModMessages.sendToNearbyPlayers(
 							new S2CGuardianAttackData(playerIdInt, 0, 0, false, false),
-							(ServerLevel) level, player.blockPosition(), 64.0
+							level, player.blockPosition(), 64.0
 					);
 				}
 
@@ -727,30 +1043,6 @@ public class HeartOfTheSeaScrollItem extends ScrollItem {
 		}
 	}
 
-	public static Map<UUID, PlayerUseData> getPlayerUseData(Level level) {
-		return playerUseData.computeIfAbsent(level, k -> new HashMap<>());
-	}
-
-	private static void stopPlayerUse(ServerLevel level, Player player, ItemStack usingItem, boolean damageDealt) {
-		if (player == null) return;
-		player.stopUsingItem();
-		getPlayerUseData(level).remove(player.getUUID());
-
-
-		if (usingItem.getItem() instanceof HeartOfTheSeaScrollItem scroll) {
-			scroll.stopEnchantmentSounds(level, player, usingItem);
-		}
-
-
-		ModMessages.sendToNearbyPlayers(
-				new S2CGuardianAttackData(player.getId(), 0, 0, false, damageDealt),
-				level, player.blockPosition(), 64.0
-		);
-
-
-		player.getCooldowns().addCooldown(usingItem.getItem(), 15);
-	}
-
 	@Override
 	public void onUseTick(Level pLevel, LivingEntity pLivingEntity, ItemStack pStack, int pRemainingUseDuration) {
 		super.onUseTick(pLevel, pLivingEntity, pStack, pRemainingUseDuration);
@@ -759,101 +1051,26 @@ public class HeartOfTheSeaScrollItem extends ScrollItem {
 		}
 	}
 
-	public static void processPlayerUsageStatic(ServerLevel level) {
-		Map<UUID, PlayerUseData> levelPlayerUseData = getPlayerUseData(level);
-		Map<UUID, PlayerUseData> copy = new HashMap<>(levelPlayerUseData);
-
-		for (Map.Entry<UUID, PlayerUseData> entry : copy.entrySet()) {
-			UUID playerId = entry.getKey();
-			PlayerUseData useData = entry.getValue();
-
-			Player player = level.getPlayerByUUID(playerId);
-			if (player == null) {
-				levelPlayerUseData.remove(playerId);
-				continue;
-			}
-
-			if (!player.isUsingItem()) {
-				levelPlayerUseData.remove(playerId);
-				continue;
-			}
-
-			ItemStack usingItem = player.getUseItem();
-			if (!(usingItem.getItem() instanceof HeartOfTheSeaScrollItem)) {
-				levelPlayerUseData.remove(playerId);
-				player.stopUsingItem();
-				continue;
-			}
-
-
-			if (!hasAnyEnchantForContinuation(usingItem)) {
-				levelPlayerUseData.remove(playerId);
-				stopPlayerUse(level, player, usingItem, false);
-				continue;
-			}
-
-			useData.tick();
-
-
-			if (useData.shouldConsumeMana(usingItem, useData.currentTargetUUID)) {
-				if (!player.getAbilities().instabuild) {
-					AtomicBoolean hasMana = new AtomicBoolean(true);
-					player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-						if (usingItem.getItem() instanceof ManaCostItem manaCostItem) {
-							if (mana.getMana() < manaCostItem.getManaCost(usingItem, player)) {
-								hasMana.set(false);
-							} else {
-								int cost = manaCostItem.getManaCost(usingItem, player);
-								if (usingItem.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
-									cost = 1;
-								}
-								mana.reduceMana((ServerPlayer) player, cost);
-							}
-						}
-					});
-					if (!hasMana.get()) {
-						levelPlayerUseData.remove(playerId);
-						stopPlayerUse(level, player, usingItem, false);
-						continue;
-					}
-				}
-			}
-
-
-			if (!player.isShiftKeyDown() && EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), usingItem) > 0) {
-				processWaterAlteration(level, player);
-			}
-			if (player.isShiftKeyDown() && EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), usingItem) > 0) {
-				removeNearestWater(level, player);
-			}
-
-
-			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), usingItem) > 0) {
-				processDestructionAttack(level, player, useData, usingItem);
-			}
-		}
+	public String getFirstPredicate(ItemStack item) {
+		return Minecraft.getInstance().options.keyShift.getKey().getDisplayName().getString();
 	}
 
-	private static boolean hasAnyEnchantForContinuation(ItemStack stack) {
-		return EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), stack) > 0 ||
-				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), stack) > 0 ||
-				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), stack) > 0;
+	public String getSecondPredicate(ItemStack item) {
+		return Minecraft.getInstance().options.keyAttack.getKey().getDisplayName().getString();
 	}
 
-
-	private static final double ATTACK_RANGE = 64.0D;
-	private static final double CONE_ANGLE_DEGREES = 15.0D;
-	private static final int ATTACK_DURATION = 80;
-	private static final float ATTACK_DAMAGE = 10.0F;
+	public boolean hasControls(ItemStack item) {
+		return item.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0
+				|| item.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0;
+	}
 
 	public static class PlayerUseData {
 		private final UUID playerId;
-		private long startTime;
-		private int useTicks;
-		private int lastManaTick;
-
 		public UUID currentTargetUUID = null;
 		public int attackTime = 0;
+		private final long startTime;
+		private int useTicks;
+		private int lastManaTick;
 
 		public PlayerUseData(UUID playerId, long startTime) {
 			this.playerId = playerId;
@@ -886,230 +1103,5 @@ public class HeartOfTheSeaScrollItem extends ScrollItem {
 			currentTargetUUID = null;
 			attackTime = 0;
 		}
-	}
-
-
-	private static boolean isTargetValid(ServerLevel level, Player player, LivingEntity target) {
-		if (target == null || !target.isAlive()) return false;
-		double distSq = player.distanceToSqr(target);
-		if (distSq > ATTACK_RANGE * ATTACK_RANGE) return false;
-
-
-		double minAngle = TargetHelper.getMinAngleToBoundingBox(player, target, ATTACK_RANGE);
-		if (minAngle > CONE_ANGLE_DEGREES) return false;
-
-
-		return TargetHelper.hasLineOfSightToBoundingBox(player, target, player.getEyePosition(1.0F), ATTACK_RANGE);
-	}
-
-
-	private static void processDestructionAttack(ServerLevel level, Player player, PlayerUseData useData, ItemStack stack) {
-		if (useData.currentTargetUUID == null) return;
-
-		LivingEntity target = (LivingEntity) level.getEntity(useData.currentTargetUUID);
-		if (!isTargetValid(level, player, target)) {
-			useData.resetAttack();
-			stopPlayerUse(level, player, stack, false);
-			return;
-		}
-
-		useData.attackTime++;
-
-
-		ModMessages.sendToNearbyPlayers(
-				new S2CGuardianAttackData(player.getId(), target.getId(), useData.attackTime, true, false),
-				level, player.blockPosition(), 64.0
-		);
-
-		if (useData.attackTime >= ATTACK_DURATION) {
-			AtomicBoolean hasMana = new AtomicBoolean(true);
-			if (!player.getAbilities().instabuild) {
-				player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
-					if (stack.getItem() instanceof ManaCostItem manaCostItem) {
-						if (mana.getMana() < manaCostItem.getManaCost(stack, player)) {
-							hasMana.set(false);
-						} else {
-							mana.reduceMana((ServerPlayer) player, manaCostItem.getManaCost(stack, player));
-						}
-					}
-				});
-			}
-			if (hasMana.get()) {
-				target.hurt(player.damageSources().indirectMagic(player, player), ATTACK_DAMAGE);
-				if (player instanceof ServerPlayer serverPlayer) {
-					ModAdvancements.SPELL_DESTRUCTION_HEART_OF_THE_SEA_TRIGGER.trigger(serverPlayer);
-				}
-				player.swing(player.getUsedItemHand());
-				level.playSound(null, player.blockPosition(),
-						RPGSounds.SPELL_DESTRUCTION_HEART_OF_THE_SEA_CAST.get(),
-						SoundSource.PLAYERS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F
-				);
-				level.playSound(null, target.blockPosition(),
-						RPGSounds.SPELL_DESTRUCTION_HEART_OF_THE_SEA_CAST.get(),
-						SoundSource.PLAYERS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F
-				);
-				player.gameEvent(GameEvent.ENTITY_INTERACT, player);
-				stopPlayerUse(level, player, stack, true);
-			} else
-				stopPlayerUse(level, player, stack, false);
-		}
-	}
-
-
-	private static void removeNearestWater(ServerLevel level, Player player) {
-		BlockPos playerPos = player.blockPosition();
-		int radius = 8;
-		int radiusSquared = radius * radius;
-
-		List<BlockPos> waterSources = new ArrayList<>();
-		List<BlockPos> flowingWaters = new ArrayList<>();
-
-		for (int x = -radius; x <= radius; x++) {
-			for (int y = -radius; y <= radius; y++) {
-				for (int z = -radius; z <= radius; z++) {
-					BlockPos checkPos = playerPos.offset(x, y, z);
-					if (playerPos.distSqr(checkPos) <= radiusSquared) {
-						FluidState fluidState = level.getFluidState(checkPos);
-						if (fluidState.is(FluidTags.WATER)) {
-							if (fluidState.isSource()) {
-								waterSources.add(checkPos);
-							} else {
-								flowingWaters.add(checkPos);
-							}
-						}
-					}
-				}
-			}
-		}
-
-		waterSources.sort(Comparator.comparingDouble(pos -> playerPos.distSqr(pos)));
-		flowingWaters.sort(Comparator.comparingDouble(pos -> playerPos.distSqr(pos)));
-
-		int sourcesToRemove = Math.min(waterSources.size(), 4);
-		for (int i = 0; i < sourcesToRemove; i++) {
-			removeWaterAt(level, waterSources.get(i));
-		}
-
-		int flowingToRemove = Math.min(flowingWaters.size(), 4);
-		for (int i = 0; i < flowingToRemove; i++) {
-			removeWaterAt(level, flowingWaters.get(i));
-		}
-
-		if (sourcesToRemove > 0 || flowingToRemove > 0) {
-			if (player instanceof ServerPlayer serverPlayer)
-				ModAdvancements.SPELL_ALTERATION_HEART_OF_THE_SEA_TRIGGER.trigger(serverPlayer);
-		}
-	}
-
-	private static void removeWaterAt(ServerLevel level, BlockPos pos) {
-		BlockState state = level.getBlockState(pos);
-
-		if (state.is(Blocks.WATER)) {
-			level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-		} else {
-			if (state.getBlock() instanceof SimpleWaterloggedBlock) {
-				if (state.hasProperty(BlockStateProperties.WATERLOGGED))
-					level.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.WATERLOGGED, false));
-			} else if (state.getBlock() instanceof LiquidBlockContainer) {
-				level.destroyBlock(pos, true);
-				level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-			} else if (state.getBlock() instanceof BubbleColumnBlock) {
-				level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-			}
-		}
-
-
-		level.sendParticles(ParticleTypes.BUBBLE_POP,
-				pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-				5, 0.2, 0.2, 0.2, 0.05);
-	}
-
-	private static void processWaterAlteration(ServerLevel level, Player player) {
-		BlockPos playerPos = player.blockPosition();
-		int radius = 8;
-
-		BlockPos nearestWaterPos = null;
-		double nearestDistance = Double.MAX_VALUE;
-
-		for (int x = -radius; x <= radius; x++) {
-			for (int y = -radius; y <= radius; y++) {
-				for (int z = -radius; z <= radius; z++) {
-					BlockPos checkPos = playerPos.offset(x, y, z);
-					double distance = playerPos.distSqr(checkPos);
-
-					if (distance <= radius * radius) {
-						BlockState state = level.getBlockState(checkPos);
-						FluidState fluidState = level.getFluidState(checkPos);
-
-						boolean isWaterSource = state.is(Blocks.WATER) && fluidState.isSource();
-						boolean isFlowingWater = fluidState.is(FluidTags.WATER) && !fluidState.isSource();
-
-						boolean proceedWaterSource = false;
-						if (isWaterSource) {
-							for (Direction direction : Direction.values()) {
-								if (direction == Direction.UP) {
-									BlockPos neighborPos = checkPos.relative(direction);
-
-									if (canWaterSpreadTo(level, neighborPos, playerPos)) {
-										proceedWaterSource = true;
-									}
-								}
-							}
-						}
-
-						if ((proceedWaterSource || isFlowingWater) && distance < nearestDistance) {
-							nearestWaterPos = checkPos;
-							nearestDistance = distance;
-						}
-					}
-				}
-			}
-		}
-
-		if (nearestWaterPos != null) {
-			BlockState state = level.getBlockState(nearestWaterPos);
-			FluidState fluidState = level.getFluidState(nearestWaterPos);
-
-			if (fluidState.is(FluidTags.WATER) && !fluidState.isSource()) {
-				level.setBlockAndUpdate(nearestWaterPos, Fluids.WATER.getSource().defaultFluidState().createLegacyBlock());
-				if (player instanceof ServerPlayer serverPlayer)
-					ModAdvancements.SPELL_ALTERATION_HEART_OF_THE_SEA_TRIGGER.trigger(serverPlayer);
-			} else if (state.is(Blocks.WATER) && fluidState.isSource()) {
-				spreadWaterUp(level, nearestWaterPos, playerPos);
-				if (player instanceof ServerPlayer serverPlayer)
-					ModAdvancements.SPELL_ALTERATION_HEART_OF_THE_SEA_TRIGGER.trigger(serverPlayer);
-			}
-		}
-	}
-
-	private static void spreadWaterUp(ServerLevel level, BlockPos sourcePos, BlockPos playerPos) {
-		Direction direction = Direction.UP;
-		BlockPos neighborPos = sourcePos.relative(direction);
-		if (canWaterSpreadTo(level, neighborPos, playerPos)) {
-			if (level.getFluidState(sourcePos).getType() instanceof WaterFluid water)
-				water.spreadTo(level, neighborPos, level.getBlockState(neighborPos), direction, water.getFlowing(6, false));
-		}
-	}
-
-	private static boolean canWaterSpreadTo(ServerLevel level, BlockPos pos, BlockPos playerPos) {
-		BlockState state = level.getBlockState(pos);
-		if (level.getBlockState(pos).is(Blocks.WATER)) {
-			return false;
-		}
-		if (playerPos.getY() <= pos.getY()) return false;
-		return state.isAir();
-	}
-
-	public String getFirstPredicate(ItemStack item) {
-		return Minecraft.getInstance().options.keyShift.getKey().getDisplayName().getString();
-	}
-
-	public String getSecondPredicate(ItemStack item) {
-		return Minecraft.getInstance().options.keyAttack.getKey().getDisplayName().getString();
-	}
-
-	public boolean hasControls(ItemStack item) {
-		return item.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0
-				|| item.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0;
 	}
 }

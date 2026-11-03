@@ -30,10 +30,7 @@ public abstract class CreeperMixin {
 					if (effect.getEffect().equals(ModEffects.BURN_ILLUSION.get())) {
 						return false;
 					}
-					if (effect.getEffect().equals(ModEffects.NETHER_PORTAL_ILLUSION.get())) {
-						return false;
-					}
-					return true;
+					return !effect.getEffect().equals(ModEffects.NETHER_PORTAL_ILLUSION.get());
 				})
 				.collect(Collectors.toList());
 	}

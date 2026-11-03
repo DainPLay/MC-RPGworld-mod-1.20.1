@@ -1,4 +1,3 @@
-
 package net.dainplay.rpgworldmod.entity.projectile;
 
 import net.dainplay.rpgworldmod.block.entity.custom.EntFaceBlockEntity;
@@ -19,10 +18,10 @@ import net.minecraft.world.phys.AABB;
 
 public class EntRootsEntity extends Entity {
 	private static final EntityDataAccessor<Integer> WARMUP = SynchedEntityData.defineId(EntRootsEntity.class, EntityDataSerializers.INT);
+	protected BlockPos entPos;
 	private int warmupDelay;
 	private boolean startedAttack;
 	private int ticksActive;
-	protected BlockPos entPos;
 
 	public EntRootsEntity(EntityType<? extends EntRootsEntity> type, Level level) {
 		super(type, level);

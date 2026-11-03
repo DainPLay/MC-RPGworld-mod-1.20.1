@@ -15,7 +15,6 @@ import net.dainplay.rpgworldmod.sounds.RPGSounds;
 import net.dainplay.rpgworldmod.util.ModTags;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -84,20 +83,6 @@ import java.util.OptionalInt;
 import java.util.UUID;
 
 public class Razorleaf extends Monster {
-	public static boolean checkRazorleafSpawnRules(EntityType<Razorleaf> razorleafEntityType, ServerLevelAccessor serverLevelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
-		return true;
-	}
-
-	public enum State {
-		IDLE,
-		ATTACKING,
-		EXTINGUISHED
-	}
-
-	private static final int ATTACK_TONGUE = 1;
-	private static final int ATTACK_FIRE = 2;
-	private static final int ATTACK_SPIN = 3;
-
 	public static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(Razorleaf.class, EntityDataSerializers.INT);
 	public static final EntityDataAccessor<Integer> DATA_ATTACK_TYPE = SynchedEntityData.defineId(Razorleaf.class, EntityDataSerializers.INT);
 	public static final EntityDataAccessor<Integer> DATA_EXTINGUISH_TIME = SynchedEntityData.defineId(Razorleaf.class, EntityDataSerializers.INT);
@@ -112,18 +97,19 @@ public class Razorleaf extends Monster {
 	public static final EntityDataAccessor<Float> DATA_PULL_DIRECTION_X = SynchedEntityData.defineId(Razorleaf.class, EntityDataSerializers.FLOAT);
 	public static final EntityDataAccessor<Float> DATA_PULL_DIRECTION_Y = SynchedEntityData.defineId(Razorleaf.class, EntityDataSerializers.FLOAT);
 	public static final EntityDataAccessor<Float> DATA_PULL_DIRECTION_Z = SynchedEntityData.defineId(Razorleaf.class, EntityDataSerializers.FLOAT);
+	private static final int ATTACK_TONGUE = 1;
+	private static final int ATTACK_FIRE = 2;
+	private static final int ATTACK_SPIN = 3;
 	private static final EntityDataAccessor<Boolean> DATA_DEALT_DAMAGE = SynchedEntityData.defineId(Razorleaf.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_CAN_SEE_TARGET = SynchedEntityData.defineId(Razorleaf.class, EntityDataSerializers.BOOLEAN);
-
+	private static final int VISIBILITY_CHECK_INTERVAL = 5;
+	private final List<FireProjectileData> fireProjectiles = new ArrayList<>();
 	private int tongueCooldown = 0;
 	private int fireCooldown = 0;
 	private int randomSeed = 0;
 	private int lastVisibilityCheckTick = 0;
-	private static final int VISIBILITY_CHECK_INTERVAL = 5;
-
 	private ItemStack heldItem = ItemStack.EMPTY;
 	private int tongueRetractTimer = 0;
-
 	private float currentPetal1XRot = 0;
 	private float currentPetal1ZRot = 0;
 	private float currentPetal2XRot = 0;
@@ -147,7 +133,6 @@ public class Razorleaf extends Monster {
 	private float currentTongueXRot = 0;
 	private float currentTongueExtension = 0;
 	private float currentHeadXRot = 0;
-
 	private float targetPetal1XRot = 0;
 	private float targetPetal1ZRot = 0;
 	private float targetPetal2XRot = 0;
@@ -169,14 +154,10 @@ public class Razorleaf extends Monster {
 	private float targetTongueYRot = 0;
 	private float targetTongueZRot = 0;
 	private float targetTongueXRot = 0;
-	private float targetTongueExtension = 0;
+	private final float targetTongueExtension = 0;
 	private float targetHeadXRot = 0;
-
 	private State prevState = State.IDLE;
 	private int prevAttackType = 0;
-
-	private final List<FireProjectileData> fireProjectiles = new ArrayList<>();
-
 	public Razorleaf(EntityType<? extends Monster> entityType, Level level) {
 		super(entityType, level);
 		this.lookControl = new RazorleafLookControl(this);
@@ -188,30 +169,45 @@ public class Razorleaf extends Monster {
 		}
 	}
 
-	private static class RazorleafLookControl extends LookControl {
-		private final Razorleaf razorleaf;
+	public static boolean checkRazorleafSpawnRules(EntityType<Razorleaf> razorleafEntityType, ServerLevelAccessor serverLevelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+		return true;
+	}
 
-		public RazorleafLookControl(Razorleaf razorleaf) {
-			super(razorleaf);
-			this.razorleaf = razorleaf;
+	public static AttributeSupplier.Builder createAttributes() {
+		return Monster.createMonsterAttributes()
+				.add(Attributes.MAX_HEALTH, 100.0D)
+				.add(Attributes.ARMOR, 10.0D)
+				.add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
+				.add(Attributes.MOVEMENT_SPEED, 0.0D)
+				.add(Attributes.FOLLOW_RANGE, 16.0D);
+	}
+
+	public static boolean hasGoldenKill(ServerPlayer player) {
+		PlayerAdvancements advancements = player.getAdvancements();
+
+		Advancement silverAdvancement = player.server.getAdvancements().getAdvancement(RPGworldMod.prefix("kill_all_rie_weald_mobs"));
+		AdvancementProgress silverProgress = advancements.getOrStartProgress(silverAdvancement);
+
+		if (!silverProgress.isDone()) {
+			return true;
 		}
 
-		@Override
-		public void tick() {
-			if (razorleaf.shouldForceLook()) {
-				Vec3 lookTarget = razorleaf.getForcedLookTarget();
-				if (lookTarget != null) {
-					this.mob.getLookControl().setLookAt(
-							lookTarget.x,
-							lookTarget.y,
-							lookTarget.z,
-							1800F,
-							1800F
-					);
-				}
+		Advancement advancement = player.server.getAdvancements().getAdvancement(RPGworldMod.prefix("golden_kill_all_rie_weald_mobs"));
+		AdvancementProgress progress = advancements.getOrStartProgress(advancement);
+
+		if (progress.isDone()) {
+			return true;
+		}
+
+		Iterable<String> completedCriteria = progress.getCompletedCriteria();
+
+		for (String criterionId : completedCriteria) {
+			if (criterionId.equals("golden_kill_razorleaf")) {
+				return true;
 			}
-			super.tick();
 		}
+
+		return false;
 	}
 
 	@Override
@@ -233,15 +229,6 @@ public class Razorleaf extends Monster {
 		this.entityData.define(DATA_PULL_DIRECTION_Z, 0f);
 		this.entityData.define(DATA_DEALT_DAMAGE, false);
 		this.entityData.define(DATA_CAN_SEE_TARGET, false);
-	}
-
-	public static AttributeSupplier.Builder createAttributes() {
-		return Monster.createMonsterAttributes()
-				.add(Attributes.MAX_HEALTH, 100.0D)
-				.add(Attributes.ARMOR, 10.0D)
-				.add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
-				.add(Attributes.MOVEMENT_SPEED, 0.0D)
-				.add(Attributes.FOLLOW_RANGE, 16.0D);
 	}
 
 	public boolean isDay(LevelAccessor level) {
@@ -420,7 +407,6 @@ public class Razorleaf extends Monster {
 		}
 	}
 
-
 	private boolean canSeeTarget(Entity target) {
 		if (target == null) return false;
 
@@ -433,7 +419,7 @@ public class Razorleaf extends Monster {
 		boolean canSee = false;
 
 		if (target instanceof LivingEntity) {
-			canSee = this.hasLineOfSight((LivingEntity) target);
+			canSee = this.hasLineOfSight(target);
 		} else {
 			Vec3 eyePos = this.getEyePosition();
 			Vec3 targetPos = target.getBoundingBox().getCenter();
@@ -455,7 +441,7 @@ public class Razorleaf extends Monster {
 	}
 
 	private void tongueAttack(Entity entity) {
-		if (entity == null || !canSeeTarget(entity)) {
+		if (!canSeeTarget(entity)) {
 			setState(State.IDLE);
 			return;
 		}
@@ -475,7 +461,7 @@ public class Razorleaf extends Monster {
 	}
 
 	private void startAttack(Player player) {
-		if (player == null || !canSeeTarget(player)) {
+		if (!canSeeTarget(player)) {
 			setState(State.IDLE);
 			return;
 		}
@@ -500,7 +486,7 @@ public class Razorleaf extends Monster {
 	}
 
 	private void startFireBreath(Player player) {
-		if (player == null || !canSeeTarget(player)) {
+		if (!canSeeTarget(player)) {
 			setState(State.IDLE);
 			return;
 		}
@@ -535,7 +521,7 @@ public class Razorleaf extends Monster {
 			this.playSound(RPGSounds.RAZORLEAF_ATTACK.get(), 1.0F, 0.8F + getRandom().nextFloat() * 0.4F);
 			this.gameEvent(GameEvent.ENTITY_ROAR);
 			this.playSound(RPGSounds.RAZORLEAF_EAT.get(), 1.0F, 0.8F + getRandom().nextFloat() * 0.4F);
-			if (entity != null && canSeeTarget(entity)) {
+			if (canSeeTarget(entity)) {
 				setTongueTarget(entity);
 			} else {
 				List<ItemEntity> items = this.level().getEntitiesOfClass(ItemEntity.class,
@@ -557,7 +543,7 @@ public class Razorleaf extends Monster {
 			}
 		} else if (attackTimer < 22) {
 			Entity target = getTongueTargetEntity();
-			if (target != null && canSeeTarget(target)) {
+			if (canSeeTarget(target)) {
 				setForcedLookTarget(target.position());
 			} else {
 				clearTongueTarget();
@@ -565,7 +551,7 @@ public class Razorleaf extends Monster {
 			}
 		} else if (attackTimer <= 30) {
 			Entity target = getTongueTargetEntity();
-			if (target != null && canSeeTarget(target)) {
+			if (canSeeTarget(target)) {
 				Vec3 targetPos = target.position();
 				Vec3 pullDirection = targetPos.vectorTo(this.position()).normalize();
 
@@ -635,35 +621,6 @@ public class Razorleaf extends Monster {
 		} else if (attackTimer >= 40) {
 			setState(State.IDLE);
 		}
-	}
-
-
-	public static boolean hasGoldenKill(ServerPlayer player) {
-		PlayerAdvancements advancements = player.getAdvancements();
-
-		Advancement silverAdvancement = player.server.getAdvancements().getAdvancement(RPGworldMod.prefix("kill_all_rie_weald_mobs"));
-		AdvancementProgress silverProgress = advancements.getOrStartProgress(silverAdvancement);
-
-		if (!silverProgress.isDone()) {
-			return true;
-		}
-
-		Advancement advancement = player.server.getAdvancements().getAdvancement(RPGworldMod.prefix("golden_kill_all_rie_weald_mobs"));
-		AdvancementProgress progress = advancements.getOrStartProgress(advancement);
-
-		if (progress.isDone()) {
-			return true;
-		}
-
-		Iterable<String> completedCriteria = progress.getCompletedCriteria();
-
-		for (String criterionId : completedCriteria) {
-			if (criterionId.equals("golden_kill_razorleaf")) {
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	private void handleItemIngestion(ItemEntity item) {
@@ -818,7 +775,7 @@ public class Razorleaf extends Monster {
 		int attackTimer = getAttackTimer();
 
 
-		if ((attackTimer == 1 || attackTimer % 10 == 0) && (entity == null || !canSeeTarget(entity))) {
+		if ((attackTimer == 1 || attackTimer % 10 == 0) && (!canSeeTarget(entity))) {
 			setState(State.IDLE);
 			setAttackTimer(0);
 			return;
@@ -829,7 +786,7 @@ public class Razorleaf extends Monster {
 				this.playSound(RPGSounds.RAZORLEAF_ATTACK.get(), 1.0F, 0.8F + getRandom().nextFloat() * 0.4F);
 				this.gameEvent(GameEvent.ENTITY_ROAR);
 			}
-			if (entity != null && canSeeTarget(entity)) {
+			if (canSeeTarget(entity)) {
 				setForcedLookTarget(entity.position().add(0, entity.getEyeHeight() * 0.5, 0));
 			}
 		} else if (attackTimer < 60) {
@@ -844,11 +801,11 @@ public class Razorleaf extends Monster {
 				this.playSound(RPGSounds.RAZORLEAF_FIRE.get(), 1.0F, 1F);
 				this.gameEvent(GameEvent.ENTITY_ROAR);
 			}
-			if (entity != null && canSeeTarget(entity)) {
+			if (canSeeTarget(entity)) {
 				setForcedLookTarget(entity.position().add(0, entity.getEyeHeight() * 0.5, 0));
 			}
 			if (attackTimer % 3 == 0) {
-				if (entity != null && canSeeTarget(entity)) {
+				if (canSeeTarget(entity)) {
 					createFireProjectile(entity);
 				}
 			}
@@ -917,7 +874,6 @@ public class Razorleaf extends Monster {
 			if (!hitAnyPlayer && attackTimer > 10) {
 				setState(State.IDLE);
 				setAttackTimer(0);
-				return;
 			}
 		} else if (attackTimer >= 20) {
 			setState(State.IDLE);
@@ -926,7 +882,7 @@ public class Razorleaf extends Monster {
 	}
 
 	private void createFireProjectile(LivingEntity target) {
-		if (target == null || !canSeeTarget(target)) {
+		if (!canSeeTarget(target)) {
 			return;
 		}
 
@@ -1005,7 +961,6 @@ public class Razorleaf extends Monster {
 		}
 	}
 
-
 	private boolean checkWaterContact(Level level, Vec3 position) {
 		BlockPos pos = new BlockPos(
 				(int) Math.floor(position.x),
@@ -1039,7 +994,6 @@ public class Razorleaf extends Monster {
 
 		return false;
 	}
-
 
 	private boolean checkCollisions(Level level, FireProjectileData projectile) {
 		Vec3 startPos = projectile.position.subtract(projectile.velocity);
@@ -1295,14 +1249,6 @@ public class Razorleaf extends Monster {
 		}
 	}
 
-	public void setSpitDirection(Vec3 direction) {
-		if (!this.level().isClientSide) {
-			this.entityData.set(DATA_SPIT_DIRECTION_X, (float) direction.x);
-			this.entityData.set(DATA_SPIT_DIRECTION_Y, (float) direction.y);
-			this.entityData.set(DATA_SPIT_DIRECTION_Z, (float) direction.z);
-		}
-	}
-
 	public Vec3 getSpitDirection() {
 		return new Vec3(
 				this.entityData.get(DATA_SPIT_DIRECTION_X),
@@ -1311,11 +1257,11 @@ public class Razorleaf extends Monster {
 		);
 	}
 
-	public void setPullDirection(Vec3 direction) {
+	public void setSpitDirection(Vec3 direction) {
 		if (!this.level().isClientSide) {
-			this.entityData.set(DATA_PULL_DIRECTION_X, (float) direction.x);
-			this.entityData.set(DATA_PULL_DIRECTION_Y, (float) direction.y);
-			this.entityData.set(DATA_PULL_DIRECTION_Z, (float) direction.z);
+			this.entityData.set(DATA_SPIT_DIRECTION_X, (float) direction.x);
+			this.entityData.set(DATA_SPIT_DIRECTION_Y, (float) direction.y);
+			this.entityData.set(DATA_SPIT_DIRECTION_Z, (float) direction.z);
 		}
 	}
 
@@ -1325,6 +1271,14 @@ public class Razorleaf extends Monster {
 				this.entityData.get(DATA_PULL_DIRECTION_Y),
 				this.entityData.get(DATA_PULL_DIRECTION_Z)
 		);
+	}
+
+	public void setPullDirection(Vec3 direction) {
+		if (!this.level().isClientSide) {
+			this.entityData.set(DATA_PULL_DIRECTION_X, (float) direction.x);
+			this.entityData.set(DATA_PULL_DIRECTION_Y, (float) direction.y);
+			this.entityData.set(DATA_PULL_DIRECTION_Z, (float) direction.z);
+		}
 	}
 
 	public boolean hasItemInMouth() {
@@ -1337,14 +1291,14 @@ public class Razorleaf extends Monster {
 		}
 	}
 
+	public Vec3 getForcedLookTarget() {
+		return new Vec3(this.getLookControl().getWantedX(), this.getLookControl().getWantedY(), this.getLookControl().getWantedZ());
+	}
+
 	public void setForcedLookTarget(Vec3 target) {
 		if (target != null) {
 			this.getLookControl().setLookAt(target.x, target.y, target.z, 1800F, 1800F);
 		}
-	}
-
-	public Vec3 getForcedLookTarget() {
-		return new Vec3(this.getLookControl().getWantedX(), this.getLookControl().getWantedY(), this.getLookControl().getWantedZ());
 	}
 
 	public boolean shouldForceLook() {
@@ -1864,6 +1818,38 @@ public class Razorleaf extends Monster {
 
 	public void setPrevAttackType(int value) {
 		this.prevAttackType = value;
+	}
+
+	public enum State {
+		IDLE,
+		ATTACKING,
+		EXTINGUISHED
+	}
+
+	private static class RazorleafLookControl extends LookControl {
+		private final Razorleaf razorleaf;
+
+		public RazorleafLookControl(Razorleaf razorleaf) {
+			super(razorleaf);
+			this.razorleaf = razorleaf;
+		}
+
+		@Override
+		public void tick() {
+			if (razorleaf.shouldForceLook()) {
+				Vec3 lookTarget = razorleaf.getForcedLookTarget();
+				if (lookTarget != null) {
+					this.mob.getLookControl().setLookAt(
+							lookTarget.x,
+							lookTarget.y,
+							lookTarget.z,
+							1800F,
+							1800F
+					);
+				}
+			}
+			super.tick();
+		}
 	}
 
 	private static class FireProjectileData {

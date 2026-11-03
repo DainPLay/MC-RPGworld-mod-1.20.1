@@ -32,8 +32,8 @@ public abstract class MixinContainerOpenersCounter {
 		int j = pos.getY();
 		int k = pos.getZ();
 		AABB aabb = new AABB(
-				(double) ((float) i - 5.0F), (double) ((float) j - 5.0F), (double) ((float) k - 5.0F),
-				(double) ((float) (i + 1) + 5.0F), (double) ((float) (j + 1) + 5.0F), (double) ((float) (k + 1) + 5.0F)
+				(float) i - 5.0F, (float) j - 5.0F, (float) k - 5.0F,
+				(float) (i + 1) + 5.0F, (float) (j + 1) + 5.0F, (float) (k + 1) + 5.0F
 		);
 		return level.getEntities(EntityTypeTest.forClass(Player.class), aabb, this::isOwnContainer).size();
 	}

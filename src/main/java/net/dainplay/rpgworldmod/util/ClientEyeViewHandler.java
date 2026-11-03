@@ -51,7 +51,6 @@ public class ClientEyeViewHandler {
 
 		if (!activeEye.isAlive()) {
 			clear();
-			return;
 		}
 	}
 }

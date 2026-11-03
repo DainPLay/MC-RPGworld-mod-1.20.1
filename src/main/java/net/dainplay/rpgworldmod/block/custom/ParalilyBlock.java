@@ -78,7 +78,7 @@ public class ParalilyBlock extends WaterlilyBlock implements BonemealableBlock, 
 			return InteractionResult.PASS;
 		} else if (i == 1) {
 			popResource(pLevel, pPos, new ItemStack(ModItems.PARALILY_BERRY.get(), 1));
-			pLevel.playSound((Player) null, pPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + pLevel.random.nextFloat() * 0.4F);
+			pLevel.playSound(null, pPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + pLevel.random.nextFloat() * 0.4F);
 			pLevel.setBlock(pPos, pState.setValue(AGE, Integer.valueOf(0)), 2);
 			return InteractionResult.sidedSuccess(pLevel.isClientSide);
 		} else {

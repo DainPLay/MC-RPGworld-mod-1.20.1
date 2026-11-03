@@ -12,7 +12,7 @@ import java.util.UUID;
 
 
 public class LeashableEntity {
-	private Entity entity;
+	private final Entity entity;
 	@Nullable
 	private Entity leashHolder;
 	private int delayedLeashHolderId;
@@ -51,8 +51,7 @@ public class LeashableEntity {
 	}
 
 	private void restoreLeashFromSave() {
-		if (this.leashInfoTag != null && this.entity.level() instanceof net.minecraft.server.level.ServerLevel) {
-			net.minecraft.server.level.ServerLevel serverLevel = (net.minecraft.server.level.ServerLevel) this.entity.level();
+		if (this.leashInfoTag != null && this.entity.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
 
 			if (this.leashInfoTag.hasUUID("UUID")) {
 				UUID uuid = this.leashInfoTag.getUUID("UUID");

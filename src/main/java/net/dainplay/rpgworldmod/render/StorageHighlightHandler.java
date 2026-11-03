@@ -38,23 +38,6 @@ public class StorageHighlightHandler {
 	private static final double SEARCH_RADIUS = 64.0;
 	private static final double ANGLE_THRESHOLD = 15.0;
 
-
-	private static class Candidate {
-		enum Type {BLOCK, ENTITY}
-
-		Type type;
-		Object target;
-		double angle;
-		double distanceToPlayer;
-
-		Candidate(Type type, Object target, double angle, double distanceToPlayer) {
-			this.type = type;
-			this.target = target;
-			this.angle = angle;
-			this.distanceToPlayer = distanceToPlayer;
-		}
-	}
-
 	@SubscribeEvent
 	public static void onHighlightBlock(RenderHighlightEvent.Block event) {
 		Player player = Minecraft.getInstance().player;
@@ -153,7 +136,6 @@ public class StorageHighlightHandler {
 		}
 	}
 
-
 	private static List<BlockEntity> getStoragesInAABB(Level level, AABB area) {
 		List<BlockEntity> storages = new ArrayList<>();
 		int minX = (int) Math.floor(area.minX) >> 4;
@@ -179,13 +161,10 @@ public class StorageHighlightHandler {
 		return storages;
 	}
 
-
 	private static boolean isContainerEntityVisible(Player player, Entity entity) {
 		if (entity.isInvisible() || entity.isSpectator()) return false;
-		if (entity.level() != player.level()) return false;
-		return true;
+		return entity.level() == player.level();
 	}
-
 
 	private static void renderBlockOutline(RenderLevelStageEvent event, Level level, BlockPos pos,
 										   PoseStack poseStack, MultiBufferSource bufferSource, Camera camera) {
@@ -208,7 +187,6 @@ public class StorageHighlightHandler {
 				1.0f, 1.0f, 1.0f, 1.0f
 		);
 	}
-
 
 	private static AABB getBlockAABB(Level level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
@@ -264,9 +242,7 @@ public class StorageHighlightHandler {
 		if (blockHit.getType() != HitResult.Type.MISS) {
 			double blockDist = blockHit.getLocation().distanceTo(start);
 			double pointDist = distance;
-			if (blockDist < pointDist - 0.3) {
-				return false;
-			}
+			return !(blockDist < pointDist - 0.3);
 		}
 		return true;
 	}
@@ -289,5 +265,20 @@ public class StorageHighlightHandler {
 		points.add(new Vec3((box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2, box.maxZ));
 		points.add(new Vec3((box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2, (box.minZ + box.maxZ) / 2));
 		return points;
+	}
+
+	private static class Candidate {
+		Type type;
+		Object target;
+		double angle;
+		double distanceToPlayer;
+		Candidate(Type type, Object target, double angle, double distanceToPlayer) {
+			this.type = type;
+			this.target = target;
+			this.angle = angle;
+			this.distanceToPlayer = distanceToPlayer;
+		}
+
+		enum Type {BLOCK, ENTITY}
 	}
 }
