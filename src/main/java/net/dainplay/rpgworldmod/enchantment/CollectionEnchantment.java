@@ -24,6 +24,6 @@ public class CollectionEnchantment extends Enchantment {
 	}
 
 	public boolean checkCompatibility(Enchantment pEnch) {
-		return pEnch instanceof DiggingEnchantment ? false : super.checkCompatibility(pEnch);
+		return (pEnch instanceof DiggingEnchantment || pEnch instanceof AppetiteEnchantment) ? false : super.checkCompatibility(pEnch);
 	}
 }

@@ -11,11 +11,11 @@ public class StereoEnchantment extends Enchantment {
 	}
 
 	public int getMinCost(int pEnchantmentLevel) {
-		return 1;
+		return 8;
 	}
 
 	public int getMaxCost(int pEnchantmentLevel) {
-		return this.getMinCost(pEnchantmentLevel) + 40;
+		return 21;
 	}
 
 	public boolean checkCompatibility(Enchantment pEnch) {

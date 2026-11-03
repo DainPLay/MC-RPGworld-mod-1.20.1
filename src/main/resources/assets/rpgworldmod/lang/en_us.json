@@ -3,6 +3,9 @@
   "item.rpgworldmod.weald_blade.desc": "Evergreen",
   "item.rpgworldmod.drill_spear": "Drill Spear",
   "item.rpgworldmod.drill_spear.desc": "The worst neighbor",
+  "item.rpgworldmod.hurricarrot": "Hurricarrot",
+  "item.rpgworldmod.hurricarrot.desc": "Bite me",
+  "item.rpgworldmod.hurricarrot.features": "A throwing weapon that deviates toward potential enemies during flight. Bites them several times and returns back.",
   "item.rpgworldmod.maskonite_sword": "Maskonite Sword",
   "item.rpgworldmod.maskonite_pickaxe": "Maskonite Pickaxe",
   "item.rpgworldmod.maskonite_axe": "Maskonite Axe",
@@ -587,6 +590,7 @@
   "block.rpgworldmod.potted_holts_reflection": "Potted Holt's Reflection",
   "block.rpgworldmod.potted_silicina": "Potted Silicina",
   "block.rpgworldmod.potted_glossom": "Potted Glossom",
+  "block.rpgworldmod.coilcarrots": "Coilcarrot",
   "block.rpgworldmod.arbor_fuel_cauldron": "Arbor Fuel Cauldron",
 
   "entity.rpgworldmod.projectruffle_arrow": "Projectruffle",
@@ -596,6 +600,7 @@
   "entity.rpgworldmod.prismarine_shard_projectile": "Prismarine Shard",
   "entity.rpgworldmod.fairapier_seed_projectile": "Thrown Fairapier Seed",
   "entity.rpgworldmod.drill_spear_projectile": "Drill Spear",
+  "entity.rpgworldmod.hurricarrot_projectile": "Hurricarrot",
   "entity.rpgworldmod.bramblefox": "Bramblefox",
   "entity.rpgworldmod.bibbit": "Bibbit",
   "entity.rpgworldmod.mintobat": "Mintobat",
@@ -722,6 +727,8 @@
   "death.attack.corrupted_beacon.item": "%1$s got smote by %2$s's Corrupted Beacon, shot from  %3$s",
   "death.attack.stab": "%1$s got stabbed",
   "death.attack.stab.item": "%1$s got stabbed",
+  "death.attack.bite": "%1$s became a snack for %2$s's Hurricarrot",
+  "death.attack.bite.item": "%1$s became a snack for %2$s's %3$s",
 
   "upgrade.minecraft.maskonite_upgrade": "Maskonite Upgrade",
   "trim_pattern.rpgworldmod.leaves": "Leaves Armor Trim",
@@ -872,13 +879,15 @@
   "enchantment.rpgworldmod.conjuration": "Conjuration",
   "enchantment.rpgworldmod.alteration": "Alteration",
   "enchantment.rpgworldmod.necromancy": "Necromancy",
+  "enchantment.rpgworldmod.targeting": "Targeting",
+  "enchantment.rpgworldmod.appetite": "Appetite",
 
   "enchantment.rpgworldmod.pitch.desc": "Increases damage and pitch of sonic weapons.",
   "enchantment.rpgworldmod.crescendo.desc": "Increases range and volume of sonic weapons.",
   "enchantment.rpgworldmod.stereo.desc": "Filters damage dealt by sonic weapons to only harm hostile targets.",
   "enchantment.rpgworldmod.tempo.desc": "Speeds up reload time for sonic weapons.",
   "enchantment.rpgworldmod.soundproof.desc": "Significantly reduces incoming sonic damage.",
-  "enchantment.rpgworldmod.collection.desc": "Sends mined resources directly to owner's inventory.",
+  "enchantment.rpgworldmod.collection.desc": "Sends gathered resources directly to owner's inventory.",
   "enchantment.rpgworldmod.blowing.desc": "Replaces blocking with generating a strong stream of air that blows away everyone in its path.",
   "enchantment.rpgworldmod.stretch.desc": "Increases maximum length of vines bound to arrows.",
   "enchantment.rpgworldmod.active_recharge.desc": "Using a staff while it is on cooldown speeds up the cooldown.",
@@ -890,6 +899,8 @@
   "enchantment.rpgworldmod.conjuration.desc": "One of the six types of magic. Anything that is capable of creating something material or imaginary, or complementing something that already exists.",
   "enchantment.rpgworldmod.destruction.desc": "One of the six types of magic. Anything that is aimed at causing damage to the environment or can be used as a weapon.",
   "enchantment.rpgworldmod.necromancy.desc": "One of the six types of magic. Anything that cannot be used at the cost of mana, but can be used at the cost of health.",
+  "enchantment.rpgworldmod.targeting.desc": "Hurricarrot will target those with the lowest health.",
+  "enchantment.rpgworldmod.appetite.desc": "Increases the number of bites Hurricarrot does in a flight.",
 
   "gamerule.disableGasbassPvpCooldown": "Disable Gasbass cooldown in combat",
 
@@ -973,11 +984,17 @@
   "subtitles.rpgworldmod.fairapier_wilts": "Fairapier wilts",
   "subtitles.rpgworldmod.mossiosis_converted": "Mossiosis converts",
   "subtitles.rpgworldmod.arbor_fuel_emulsion": "Arbor Fuel Emulsifies",
+  "subtitles.rpgworldmod.coilcarrot_dig": "Coilcarrot unscrews",
+  "subtitles.rpgworldmod.coilcarrot_pull": "Coilcarrot unscrewed",
 
   "subtitles.rpgworldmod.drill_spear_hit": "Drill Spear wobbles",
   "subtitles.rpgworldmod.drill_spear_hit_ground": "Drill Spear wobbles",
   "subtitles.rpgworldmod.drill_spear_throw": "Drill Spear accelerates",
   "subtitles.rpgworldmod.drill_spear_return": "Drill Spear returns",
+
+  "subtitles.rpgworldmod.hurricarrot_throw": "Hurricarrot accelerates",
+  "subtitles.rpgworldmod.hurricarrot_hiss": "Hurricarrot pounces",
+  "subtitles.rpgworldmod.inacarrot_hiss": "Inacarrot pounces",
 
   "subtitles.rpgworldmod.armor_equip_living_wood": "Living Wood armor thunks",
   "subtitles.rpgworldmod.armor_equip_fireproof_skirt": "Fireproof Skirt rustle",

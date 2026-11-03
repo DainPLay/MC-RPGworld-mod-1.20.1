@@ -46,6 +46,7 @@ import net.dainplay.rpgworldmod.entity.client.render.ProjectruffleArrowRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.RazorleafRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.SheentroutRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.ThrownDrillSpearRenderer;
+import net.dainplay.rpgworldmod.entity.client.render.ThrownHurricarrotRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.TireSwingRenderer;
 import net.dainplay.rpgworldmod.entity.custom.ModBoat;
 import net.minecraft.client.model.BoatModel;
@@ -68,6 +69,7 @@ public class EntityRendererHandler {
 		EntityRenderers.register(ModEntities.BURR_SPIKE_PROJECTILE.get(), BurrSpikeRenderer::new);
 		EntityRenderers.register(ModEntities.PRISMARINE_SHARD_PROJECTILE.get(), PrismarineShardRenderer::new);
 		EntityRenderers.register(ModEntities.DRILL_SPEAR_PROJECTILE.get(), ThrownDrillSpearRenderer::new);
+		EntityRenderers.register(ModEntities.HURRICARROT_PROJECTILE.get(), ThrownHurricarrotRenderer::new);
 		EntityRenderers.register(ModEntities.ENT_ROOTS.get(), EntRootsRenderer::new);
 		EntityRenderers.register(ModEntities.ENT_RIE_FRUIT_PROJECTILE.get(), EntRieFruitProjectileRenderer::new);
 		EntityRenderers.register(ModEntities.ENDER_EYE_VIEW.get(), EnderEyeViewRenderer::new);

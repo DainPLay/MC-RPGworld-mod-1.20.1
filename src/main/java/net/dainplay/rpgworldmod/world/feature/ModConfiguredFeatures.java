@@ -79,6 +79,7 @@ public class ModConfiguredFeatures {
 	public static final ResourceKey<ConfiguredFeature<?, ?>> CHEESE_CAP_KEY = registerKey("cheese_cap");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> MOSSHROOM_KEY = registerKey("mosshroom");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> PROJECTRUFFLE_KEY = registerKey("projectruffle");
+	public static final ResourceKey<ConfiguredFeature<?, ?>> COILCARROTS_KEY = registerKey("coilcarrots");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> SILICINA_KEY = registerKey("silicina");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_PARALILY_KEY = registerKey("patch_paralily");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> HOLTS_REFLECTION_KEY = registerKey("holts_reflection");
@@ -200,6 +201,7 @@ public class ModConfiguredFeatures {
 				new RandomPatchConfiguration(96, 6, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder()
 						.add(ModBlocks.RPGIROLLE.get().defaultBlockState(), 8)
 						.add(ModBlocks.PROJECTRUFFLE.get().defaultBlockState(), 8)
+						.add(ModBlocks.COILCARROTS.get().defaultBlockState(), 12)
 						.add(ModBlocks.SILICINA.get().defaultBlockState(), 8)
 						.add(ModBlocks.MIMOSSA.get().defaultBlockState(), 6)
 						.add(ModBlocks.TYPHON.get().defaultBlockState(), 6)
@@ -274,6 +276,9 @@ public class ModConfiguredFeatures {
 		register(context, PROJECTRUFFLE_KEY, Feature.NO_BONEMEAL_FLOWER,
 				new RandomPatchConfiguration(14, 3, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK,
 						new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.PROJECTRUFFLE.get())))));
+		register(context, COILCARROTS_KEY, Feature.NO_BONEMEAL_FLOWER,
+				new RandomPatchConfiguration(20, 3, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK,
+						new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.COILCARROTS.get())))));
 		register(context, SILICINA_KEY, Feature.NO_BONEMEAL_FLOWER,
 				new RandomPatchConfiguration(14, 3, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK,
 						new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.SILICINA.get())))));

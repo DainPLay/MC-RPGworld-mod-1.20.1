@@ -3,6 +3,9 @@
   "item.rpgworldmod.weald_blade.desc": "Зимой и летом одним цветом",
   "item.rpgworldmod.drill_spear": "Бур-копьё",
   "item.rpgworldmod.drill_spear.desc": "Худший сосед",
+  "item.rpgworldmod.hurricarrot": "Штурморковь",
+  "item.rpgworldmod.hurricarrot.desc": "Морковь бывает кусачей",
+  "item.rpgworldmod.hurricarrot.features": "Метательное оружие, которое отклоняется во время полёта в сторону потенциальных противников. Кусает их несколько раз и возвращается обратно.",
   "item.rpgworldmod.maskonite_sword": "Масконитовый меч",
   "item.rpgworldmod.maskonite_pickaxe": "Масконитовая кирка",
   "item.rpgworldmod.maskonite_axe": "Масконитовый топор",
@@ -587,6 +590,7 @@
   "block.rpgworldmod.potted_holts_reflection": "Лесное зеркало в горшке",
   "block.rpgworldmod.potted_silicina": "Силицина в горшке",
   "block.rpgworldmod.potted_glossom": "Люмоцвет в горшке",
+  "block.rpgworldmod.coilcarrots": "Штопорковь",
   "block.rpgworldmod.arbor_fuel_cauldron": "Котёл с древесным горючим",
 
   "entity.rpgworldmod.projectruffle_arrow": "Стрюфель",
@@ -596,6 +600,7 @@
   "entity.rpgworldmod.prismarine_shard_projectile": "Осколок призмарина",
   "entity.rpgworldmod.fairapier_seed_projectile": "Брошенное семя клинкофея",
   "entity.rpgworldmod.drill_spear_projectile": "Бур-копьё",
+  "entity.rpgworldmod.hurricarrot_projectile": "Штурморковь",
   "entity.rpgworldmod.bramblefox": "Лисника",
   "entity.rpgworldmod.bibbit": "Бибит",
   "entity.rpgworldmod.mintobat": "Летучий мятлик",
@@ -722,6 +727,8 @@
   "death.attack.corrupted_beacon.item": "%1$s был поражён нечистым маяком %2$s, выпущенным из %3$s",
   "death.attack.stab": "%1$s был заколот досмерти",
   "death.attack.stab.item": "%1$s был заколот досмерти",
+  "death.attack.bite": "%1$s стал закуской для штурморкови %2$s",
+  "death.attack.bite.item": "%1$s стал закуской для %3$s %2$s",
 
   "upgrade.minecraft.maskonite_upgrade": "Масконитовое улучшение",
   "trim_pattern.rpgworldmod.leaves": "Отделка «Листва»",
@@ -872,6 +879,8 @@
   "enchantment.rpgworldmod.conjuration": "Колдовство",
   "enchantment.rpgworldmod.alteration": "Изменение",
   "enchantment.rpgworldmod.necromancy": "Некромантия",
+  "enchantment.rpgworldmod.targeting": "Добивание",
+  "enchantment.rpgworldmod.appetite": "Аппетит",
 
   "enchantment.rpgworldmod.pitch.desc": "Увеличивает урон и высоту тона звукового оружия.",
   "enchantment.rpgworldmod.crescendo.desc": "Увеличивает дальность поражения и громкость звукового оружия.",
@@ -890,6 +899,8 @@
   "enchantment.rpgworldmod.conjuration.desc": "Один из шести типов магии. Всё, что способно создать что-либо материальное или мнимое, или дополнить существующее.",
   "enchantment.rpgworldmod.destruction.desc": "Один из шести типов магии. Всё, что нацелено на нанесение урона окружающей среде или может быть использовано в роли оружия.",
   "enchantment.rpgworldmod.necromancy.desc": "Один из шести типов магии. Всё, что недоступно в использовании ценой маны, но доступно в использовании ценой здоровья.",
+  "enchantment.rpgworldmod.targeting.desc": "Штурморковь будет выбирать своей целью тех, у кого меньше здоровья.",
+  "enchantment.rpgworldmod.appetite.desc": "Увеличивает количество укусов, которые Штурморковь совершает за один полёт.",
 
   "gamerule.disableGasbassPvpCooldown": "Без задержки Смокуня во время битвы",
 
@@ -973,11 +984,17 @@
   "subtitles.rpgworldmod.fairapier_wilts": "Клинкофей увядает",
   "subtitles.rpgworldmod.mossiosis_converted": "Мохотрихоз перевоплощает",
   "subtitles.rpgworldmod.arbor_fuel_emulsion": "Древесное горючее эмульгирует",
+  "subtitles.rpgworldmod.coilcarrot_dig": "Штопорковь выкручивается",
+  "subtitles.rpgworldmod.coilcarrot_pull": "Штопорковь выкрутилась",
 
   "subtitles.rpgworldmod.drill_spear_hit": "Бур-копьё вонзается",
   "subtitles.rpgworldmod.drill_spear_hit_ground": "Бур-копьё вонзается",
   "subtitles.rpgworldmod.drill_spear_throw": "Бур-копьё ускоряется",
   "subtitles.rpgworldmod.drill_spear_return": "Бур-копьё возвращается",
+
+  "subtitles.rpgworldmod.hurricarrot_throw": "Штурморковь ускоряется",
+  "subtitles.rpgworldmod.hurricarrot_hiss": "Штурморковь набрасывается",
+  "subtitles.rpgworldmod.inacarrot_hiss": "Лжерковь набрасывается",
 
   "subtitles.rpgworldmod.armor_equip_living_wood": "Стук живой древесной брони",
   "subtitles.rpgworldmod.armor_equip_fireproof_skirt": "Шуршание огнеупорной юбки",

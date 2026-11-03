@@ -60,6 +60,7 @@ public class ModPlacedFeatures {
 	public static final ResourceKey<PlacedFeature> CHEESE_CAP_PLACED_KEY = createKey("cheese_cap_placed");
 	public static final ResourceKey<PlacedFeature> MOSSHROOM_PLACED_KEY = createKey("mosshroom_placed");
 	public static final ResourceKey<PlacedFeature> PROJECTRUFFLE_PLACED_KEY = createKey("projectruffle_placed");
+	public static final ResourceKey<PlacedFeature> COILCARROTS_PLACED_KEY = createKey("coilcarrots_placed");
 	public static final ResourceKey<PlacedFeature> SILICINA_PLACED_KEY = createKey("silicina_placed");
 	public static final ResourceKey<PlacedFeature> PATCH_PARALILY_PLACED_KEY = createKey("patch_paralily_placed");
 	public static final ResourceKey<PlacedFeature> HOLTS_REFLECTION_PLACED_KEY = createKey("holts_reflection_placed");
@@ -136,6 +137,8 @@ public class ModPlacedFeatures {
 		register(context, FAIRAPIER_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.FAIRAPIER_KEY), RarityFilter.onAverageOnceEvery(6),
 				InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome());
 		register(context, PROJECTRUFFLE_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.PROJECTRUFFLE_KEY), RarityFilter.onAverageOnceEvery(6),
+				InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome());
+		register(context, COILCARROTS_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.COILCARROTS_KEY), RarityFilter.onAverageOnceEvery(3),
 				InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome());
 		register(context, SILICINA_PLACED_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.SILICINA_KEY), RarityFilter.onAverageOnceEvery(6),
 				InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome());

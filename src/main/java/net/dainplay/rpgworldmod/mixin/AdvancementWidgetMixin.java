@@ -45,7 +45,7 @@ public abstract class AdvancementWidgetMixin implements IAdvancementWidgetAccess
 	@Override public void mp_setX(int x) { this.x = x; }
 	@Override public boolean mp_isVisible() { return multiparents$isVisible(); }
 
-	// ---- helpers ----
+	
 
 	@Unique
 	private boolean multiparents$isDone(Advancement adv) {
@@ -124,7 +124,7 @@ public abstract class AdvancementWidgetMixin implements IAdvancementWidgetAccess
 		return null;
 	}
 
-	// ---- hooks ----
+	
 
 	@Inject(method = "setProgress", at = @At("TAIL"))
 	private void mp$onSetProgress(AdvancementProgress pProgress, CallbackInfo ci) {

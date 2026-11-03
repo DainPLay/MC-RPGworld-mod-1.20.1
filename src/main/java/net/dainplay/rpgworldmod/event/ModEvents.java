@@ -9,10 +9,12 @@ import net.dainplay.rpgworldmod.block.custom.RieLeavesBlock;
 import net.dainplay.rpgworldmod.block.custom.YoungRazorleafBlock;
 import net.dainplay.rpgworldmod.block.entity.custom.EntFaceBlockEntity;
 import net.dainplay.rpgworldmod.block.entity.custom.RazorleafBudBlockEntity;
+import net.dainplay.rpgworldmod.damage.ModDamageTypes;
 import net.dainplay.rpgworldmod.data.tags.DepressionDeathCheck;
 import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
 import net.dainplay.rpgworldmod.effect.ModEffects;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
+import net.dainplay.rpgworldmod.entity.projectile.ThrownHurricarrot;
 import net.dainplay.rpgworldmod.item.ModItems;
 import net.dainplay.rpgworldmod.item.custom.DaggerItem;
 import net.dainplay.rpgworldmod.item.custom.EmptyScrollItem;
@@ -60,6 +62,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -104,6 +107,7 @@ import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LootingLevelEvent;
 import net.minecraftforge.event.entity.player.CriticalHitEvent;
 import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -946,6 +950,20 @@ public class ModEvents {
 					}
 				}
 			}
+		}
+	}
+
+	@SubscribeEvent
+	public static void onLootingLevel(LootingLevelEvent event) {
+		DamageSource source = event.getDamageSource();
+		if (source == null) return;
+
+		if (!(source.getDirectEntity() instanceof ThrownHurricarrot hurricarrot)) return;
+
+		ItemStack stack = hurricarrot.getHurricarrotItem();
+		int looting = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MOB_LOOTING, stack);
+		if (looting > 0) {
+			event.setLootingLevel(event.getLootingLevel() + looting);
 		}
 	}
 

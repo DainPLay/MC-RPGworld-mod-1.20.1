@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "stage=0": { "model": "rpgworldmod:block/coilcarrots_0" },
+    "stage=1": { "model": "rpgworldmod:block/coilcarrots_1" },
+    "stage=2": { "model": "rpgworldmod:block/coilcarrots_2" },
+    "stage=3": { "model": "rpgworldmod:block/coilcarrots_3" },
+    "stage=4": { "model": "rpgworldmod:block/coilcarrots_4" }
+  }
+}

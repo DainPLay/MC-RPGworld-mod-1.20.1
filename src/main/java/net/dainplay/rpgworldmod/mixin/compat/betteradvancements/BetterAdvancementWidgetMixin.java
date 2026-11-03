@@ -39,7 +39,7 @@ public abstract class BetterAdvancementWidgetMixin implements IBetterAdvancement
     @Override public boolean mp_isVisible() { return multiparents$isVisible(); }
     @Override public AdvancementProgress mp_getProgress() { return this.advancementProgress; }
 
-    // ---- helpers ----
+    
 
     @Unique
     private boolean multiparents$isDone(Advancement adv) {
@@ -105,7 +105,7 @@ public abstract class BetterAdvancementWidgetMixin implements IBetterAdvancement
         return null;
     }
 
-    // ---- hooks ----
+    
 
     @Inject(method = "getAdvancementProgress", at = @At("TAIL"))
     private void mp$onSetProgress(AdvancementProgress pProgress, CallbackInfo ci) {
@@ -160,8 +160,8 @@ public abstract class BetterAdvancementWidgetMixin implements IBetterAdvancement
             return;
         }
 
-        // 1. Если текущий виджет невидим — не рисуем линии К ЕГО родителям.
-        // Но обязательно рисуем связи для его детей!
+        
+        
         if (!multiparents$isVisible()) {
             for (BetterAdvancementWidget child : this.children) {
                 child.drawConnectivity(g, pX, pY, shadow);
@@ -170,7 +170,7 @@ public abstract class BetterAdvancementWidgetMixin implements IBetterAdvancement
             return;
         }
 
-        // 2. Ищем видимых родителей
+        
         List<Advancement> parentsAdv = MultiParentHelper.getAllParents(this.advancement);
         List<BetterAdvancementWidget> pws = new ArrayList<>();
         for (Advancement pa : parentsAdv) {
@@ -180,14 +180,14 @@ public abstract class BetterAdvancementWidgetMixin implements IBetterAdvancement
             }
         }
 
-        // 3. Если видимый родитель один (или их нет) — отдаём отрисовку ванильному коду
+        
         if (pws.size() <= 1) {
-            // Принудительно ставим правильного родителя, чтобы ванилла не нарисовала линию к скрытому
+            
             this.parent = pws.isEmpty() ? null : pws.get(0);
             return;
         }
 
-        // 4. Если родителей несколько — рисуем свои линии
+        
         ci.cancel();
 
         int lineColor = MultiParentHelper.isGreyscale(this.advancement) ? 0xFF5555FF : -1;
@@ -202,7 +202,7 @@ public abstract class BetterAdvancementWidgetMixin implements IBetterAdvancement
             multiparents$drawMultiLine(g, pw, pX, pY, shadow, trunkX, lineColor);
         }
 
-        // Не забываем отрисовать связи для детей
+        
         for (BetterAdvancementWidget child : this.children) {
             child.drawConnectivity(g, pX, pY, shadow);
         }

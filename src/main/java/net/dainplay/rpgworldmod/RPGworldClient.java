@@ -23,6 +23,7 @@ import net.dainplay.rpgworldmod.item.custom.StaffItem;
 import net.dainplay.rpgworldmod.render.BakedModelShadeLayerFullbright;
 import net.dainplay.rpgworldmod.render.BoundCampfireBlockRenderer;
 import net.dainplay.rpgworldmod.render.BreakingEntFaceRenderer;
+import net.dainplay.rpgworldmod.render.CoilcarrotBlockRenderer;
 import net.dainplay.rpgworldmod.render.EnchantedBlockRenderer;
 import net.dainplay.rpgworldmod.render.PottedStareblossomBlockEntityRenderer;
 import net.dainplay.rpgworldmod.render.ScrollGlintItemModel;
@@ -434,6 +435,7 @@ public class RPGworldClient {
 		ItemBlockRenderTypes.setRenderLayer(ModBlocks.WILD_FAIRAPIER.get(), RenderType.cutout());
 		ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_WILD_FAIRAPIER.get(), RenderType.cutout());
 		ItemBlockRenderTypes.setRenderLayer(ModBlocks.MIMOSSA.get(), RenderType.cutout());
+		ItemBlockRenderTypes.setRenderLayer(ModBlocks.COILCARROTS.get(), RenderType.cutout());
 		ItemBlockRenderTypes.setRenderLayer(ModBlocks.STAREBLOSSOM.get(), RenderType.cutout());
 		ItemBlockRenderTypes.setRenderLayer(ModBlocks.TYPHON.get(), RenderType.cutout());
 		ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_MIMOSSA.get(), RenderType.cutout());
@@ -481,6 +483,7 @@ public class RPGworldClient {
 		BlockEntityRenderers.register(ModBlockEntities.POTTED_STAREBLOSSOM_BLOCK_ENTITY.get(), PottedStareblossomBlockEntityRenderer::new);
 		BlockEntityRenderers.register(ModBlockEntities.ENT_FACE_BLOCK_ENTITY.get(), BreakingEntFaceRenderer::new);
 		BlockEntityRenderers.register(ModBlockEntities.BOUND_CAMPFIRE_BLOCK_ENTITY.get(), BoundCampfireBlockRenderer::new);
+		BlockEntityRenderers.register(ModBlockEntities.COILCARROTS_BLOCK_ENTITY.get(), CoilcarrotBlockRenderer::new);
 		CurioRenderers.register();
 
 
@@ -523,6 +526,18 @@ public class RPGworldClient {
 				return 0.0F;
 			});
 
+			ItemProperties.register(ModItems.COILCARROT.get().asItem(), new ResourceLocation("growing"), (stack, world, entity, seed) -> {
+				if (stack.isEmpty()) {
+					return 0.0F;
+				}
+				CompoundTag tag = stack.getTag();
+
+				if (tag != null && tag.contains("Growing", Tag.TAG_INT)) {
+					return (float) tag.getInt("Growing");
+				}
+				return 0.0F;
+			});
+
 			ItemProperties.register(ModItems.RPGIROLLE_ITEM.get().asItem(), new ResourceLocation("token"), (stack, world, entity, seed) -> {
 				if (stack.isEmpty()) {
 					return 0.0F;
@@ -536,6 +551,7 @@ public class RPGworldClient {
 			ItemProperties.register(ModItems.GUITAR_AX.get().asItem(), new ResourceLocation("playing"), (stack, world, entity, seed) -> entity != null && entity.getOffhandItem() == stack ? 1.0F : 0.0F);
 			ItemProperties.register(ModItems.WEALD_BLADE.get().asItem(), new ResourceLocation("blocking"), (stack, world, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
 			ItemProperties.register(ModItems.DRILL_SPEAR.get().asItem(), new ResourceLocation("throwing"), (stack, world, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+			ItemProperties.register(ModItems.HURRICARROT.get().asItem(), new ResourceLocation("throwing"), (stack, world, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
 			ItemProperties.register(ModItems.WOODEN_DAGGER.get().asItem(), new ResourceLocation("stabbing"), (stack, world, entity, seed) -> {
 				if (entity != null && entity.isUsingItem() && entity.getUseItem() == stack)
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;

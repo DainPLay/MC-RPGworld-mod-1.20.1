@@ -293,7 +293,7 @@ public class ClientPacketHandlers {
 			for (int i = 0; i < maxSize; i++) {
 				if (i < newPositions.size()) {
 					if (i < oldSounds.size()) {
-						// переиспользуем — звук уже в движке
+						
 						PositionedLoopSound sound = oldSounds.get(i);
 						sound.setPosition(newPositions.get(i));
 						sound.setActive(shouldBeActive);

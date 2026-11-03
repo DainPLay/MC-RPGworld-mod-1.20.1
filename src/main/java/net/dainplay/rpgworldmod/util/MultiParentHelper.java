@@ -16,13 +16,13 @@ public final class MultiParentHelper {
 
     public static final int DEFAULT_MULTI_PARENT_DEPTH = 2;
 
-    /** Заполняется в ServerAdvancementManager.apply (сервер) и живёт до следующего apply. */
+    
     public static final Map<ResourceLocation, List<ResourceLocation>> SERVER_PARENTS = new ConcurrentHashMap<>();
     public static final Map<ResourceLocation, Integer> SHOW_DEPTH_IDS = new ConcurrentHashMap<>();
     public static final Map<ResourceLocation, Integer> DISPLAY_ORDER_IDS = new ConcurrentHashMap<>();
     public static final Map<ResourceLocation, Boolean> GREYSCALE_IDS = new ConcurrentHashMap<>();
 
-    /** Строители (weak, чтобы не течь). */
+    
     public static final Map<Advancement.Builder, List<ResourceLocation>> EXTRA_PARENT_IDS =
             Collections.synchronizedMap(new WeakHashMap<>());
     public static final Map<Advancement.Builder, Integer> SHOW_DEPTH_BUILDERS =
@@ -34,13 +34,13 @@ public final class MultiParentHelper {
     public static final Map<Advancement.Builder, Boolean> RESOLVED =
             Collections.synchronizedMap(new WeakHashMap<>());
 
-    /** По ID — переживает любые пересоздания объектов. */
+    
     public static final Map<ResourceLocation, List<ResourceLocation>> EXTRA_PARENT_IDS_BY_ID = new ConcurrentHashMap<>();
     public static final Map<ResourceLocation, Integer> SHOW_DEPTH_BY_ID = new ConcurrentHashMap<>();
     public static final Map<ResourceLocation, Integer> DISPLAY_ORDER_BY_ID = new ConcurrentHashMap<>();
     public static final Map<ResourceLocation, Boolean> GREYSCALE_BY_ID = new ConcurrentHashMap<>();
 
-    /** По объекту — быстрый кеш для рендера. */
+    
     public static final Map<Advancement, List<Advancement>> PARENTS =
             Collections.synchronizedMap(new IdentityHashMap<>());
 
@@ -58,7 +58,7 @@ public final class MultiParentHelper {
         EXTRA_PARENT_IDS.computeIfAbsent(builder, b -> new ArrayList<>()).add(id);
     }
 
-    /** Приоритет — по ID (переживает любые смены объектов). */
+    
     public static int getShowDepth(Advancement adv) {
         Integer d = SHOW_DEPTH_BY_ID.get(adv.getId());
         return d != null ? d : 0;
@@ -69,13 +69,13 @@ public final class MultiParentHelper {
         return d != null ? d : 0;
     }
 
-    /** null/0 → ванильная VISIBILITY_DEPTH = 2. */
+    
     public static int getEffectiveShowDepth(Advancement adv) {
         Integer d = SHOW_DEPTH_BY_ID.get(adv.getId());
         return d != null && d > 0 ? d : 2;
     }
 
-    /** null → display_order не задан. */
+    
     public static Integer getExplicitDisplayOrder(Advancement adv) {
         return DISPLAY_ORDER_BY_ID.get(adv.getId());
     }
@@ -84,7 +84,7 @@ public final class MultiParentHelper {
         return DISPLAY_ORDER_BUILDERS.get(builder);
     }
 
-    /** true → рисуем серые линии для multi-parent достижения. */
+    
     public static boolean isGreyscale(Advancement adv) {
         return Boolean.TRUE.equals(GREYSCALE_BY_ID.get(adv.getId()));
     }
@@ -104,7 +104,7 @@ public final class MultiParentHelper {
         DETOURS.clear();
     }
 
-    /** Полная очистка (при выходе из мира, если нужно). */
+    
     public static void clearAll() {
         SERVER_PARENTS.clear();
         SHOW_DEPTH_IDS.clear();
@@ -127,7 +127,7 @@ public final class MultiParentHelper {
         return result;
     }
 
-    // Клиентские миксины используют для дедупа при итерации всех виджетов.
+    
     public static final ThreadLocal<java.util.Set<Object>> DRAWN =
             ThreadLocal.withInitial(java.util.HashSet::new);
     public static final ThreadLocal<java.util.Set<Object>> CONN =

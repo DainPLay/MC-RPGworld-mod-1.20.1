@@ -28,6 +28,7 @@ import net.dainplay.rpgworldmod.entity.projectile.FairapierSeedEntity;
 import net.dainplay.rpgworldmod.entity.projectile.PrismarineShardEntity;
 import net.dainplay.rpgworldmod.entity.projectile.ProjectruffleArrowEntity;
 import net.dainplay.rpgworldmod.entity.projectile.ThrownDrillSpear;
+import net.dainplay.rpgworldmod.entity.projectile.ThrownHurricarrot;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -64,6 +65,14 @@ public class ModEntities {
 	public static final RegistryObject<EntityType<ThrownDrillSpear>> DRILL_SPEAR_PROJECTILE = ENTITY_TYPES.register("drill_spear_projectile",
 			() -> EntityType.Builder.of((EntityType.EntityFactory<ThrownDrillSpear>) ThrownDrillSpear::new, MobCategory.MISC)
 					.sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20).build("drill_spear_projectile"));
+	public static final RegistryObject<EntityType<ThrownHurricarrot>> HURRICARROT_PROJECTILE =
+			ENTITY_TYPES.register("hurricarrot_projectile", () ->
+					EntityType.Builder.<ThrownHurricarrot>of(ThrownHurricarrot::new, MobCategory.MISC)
+							.sized(0.5F, 0.5F)
+							.clientTrackingRange(4)
+							.updateInterval(1)
+							.build("hurricarrot_projectile")
+			);
 
 	public static final RegistryObject<EntityType<EnderEyeViewEntity>> ENDER_EYE_VIEW = ENTITY_TYPES.register("ender_eye_view",
 			() -> EntityType.Builder.<EnderEyeViewEntity>of(EnderEyeViewEntity::new, MobCategory.MISC)

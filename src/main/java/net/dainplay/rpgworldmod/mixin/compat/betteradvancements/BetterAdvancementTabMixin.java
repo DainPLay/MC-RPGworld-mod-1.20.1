@@ -32,8 +32,8 @@ public abstract class BetterAdvancementTabMixin implements IAdvancementTabAccess
     @Override
     public void mp_markDirty() {
         this.mp$dirty = true;
-        this.mp$origX.clear();   // ← добавить
-        this.mp$origY.clear();   // ← добавить
+        this.mp$origX.clear();   
+        this.mp$origY.clear();   
     }
 
     @Unique
@@ -100,7 +100,7 @@ public abstract class BetterAdvancementTabMixin implements IAdvancementTabAccess
             mp$computeBounds(r, childrenByParent, subMinY, subMaxY);
         }
 
-        // --- Y-раскладка ---
+        
         Map<BetterAdvancementWidget, Integer> deltaMap = new HashMap<>();
         Set<BetterAdvancementWidget> visited = new HashSet<>();
         Deque<BetterAdvancementWidget> queue = new ArrayDeque<>();
@@ -175,7 +175,7 @@ public abstract class BetterAdvancementTabMixin implements IAdvancementTabAccess
         this.maxY = newMaxY;
 
 
-        // --- X-раскладка ---
+        
         for (BetterAdvancementWidget w : this.widgets.values()) {
             mp$origX.computeIfAbsent(w, BetterAdvancementWidget::getX);
         }
@@ -208,7 +208,7 @@ public abstract class BetterAdvancementTabMixin implements IAdvancementTabAccess
 
                 int maxPR = 0;
                 for (BetterAdvancementWidget p : ps) {
-                    maxPR = Math.max(maxPR, newX.get(p) + 32);   // BA step
+                    maxPR = Math.max(maxPR, newX.get(p) + 32);   
                 }
 
                 int req = Math.max(mp$origX.get(w), maxPR);
@@ -221,7 +221,7 @@ public abstract class BetterAdvancementTabMixin implements IAdvancementTabAccess
 
                         int trunkX = req - 4;
                         for (BetterAdvancementWidget p : ps) {
-                            int minTrunk = newX.get(p) + 32;   // BA step + 2
+                            int minTrunk = newX.get(p) + 32;   
                             if (trunkX < minTrunk) trunkX = minTrunk;
                         }
                         int childCx = req + 13;

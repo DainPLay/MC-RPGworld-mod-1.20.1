@@ -38,6 +38,7 @@ import net.dainplay.rpgworldmod.item.custom.GasbassItem;
 import net.dainplay.rpgworldmod.item.custom.GuitarAxItem;
 import net.dainplay.rpgworldmod.item.custom.HeartOfTheSeaScrollItem;
 import net.dainplay.rpgworldmod.item.custom.HornCoralStaffItem;
+import net.dainplay.rpgworldmod.item.custom.HurricarrotItem;
 import net.dainplay.rpgworldmod.item.custom.LivingWoodArmorItem;
 import net.dainplay.rpgworldmod.item.custom.LivingWoodBowItem;
 import net.dainplay.rpgworldmod.item.custom.LivingWoodStaffItem;
@@ -126,6 +127,8 @@ public class ModItems {
 			() -> new WealdBladeItem(ModTiers.BURR, 3, -2.4f, new Item.Properties().rarity(Rarity.RARE)));
 	public static final RegistryObject<Item> DRILL_SPEAR = ITEMS.register("drill_spear",
 			() -> new DrillSpearItem((new Item.Properties()).durability(90).rarity(Rarity.UNCOMMON)));
+	public static final RegistryObject<Item> HURRICARROT = ITEMS.register("hurricarrot",
+			() -> new HurricarrotItem((new Item.Properties()).durability(155).rarity(Rarity.UNCOMMON)));
 	public static final RegistryObject<Item> MASKONITE_SWORD = ITEMS.register("maskonite_sword",
 			() -> new SwordItem(ModTiers.MASKONITE, 3, -2.4f, new Item.Properties()));
 	public static final RegistryObject<Item> MASKONITE_PICKAXE = ITEMS.register("maskonite_pickaxe",

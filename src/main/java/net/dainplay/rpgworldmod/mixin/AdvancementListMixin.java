@@ -24,12 +24,12 @@ public abstract class AdvancementListMixin {
 
     @Inject(method = "add", at = @At("HEAD"), cancellable = true)
     private void multiparents$add(Map<ResourceLocation, Advancement.Builder> pAdvancements, CallbackInfo ci) {
-        // ==== 1. Перенос кастомных метаданных в Builder ====
+        
         for (Map.Entry<ResourceLocation, Advancement.Builder> entry : pAdvancements.entrySet()) {
             ResourceLocation id = entry.getKey();
             Advancement.Builder builder = entry.getValue();
 
-            // Экстра-родители: на одиночке SERVER_PARENTS авторитетен, мержим
+            
             List<ResourceLocation> fromServer = MultiParentHelper.SERVER_PARENTS.get(id);
             if (fromServer != null && !fromServer.isEmpty()) {
                 if (builder.parentId == null) builder.parentId = fromServer.get(0);
@@ -52,14 +52,14 @@ public abstract class AdvancementListMixin {
                 MultiParentHelper.DISPLAY_ORDER_BUILDERS.put(builder, order);
             }
 
-            // ← ключевой фикс для greyscale: без этого сервер всегда писал false
+            
             Boolean greyscale = MultiParentHelper.GREYSCALE_IDS.get(id);
             if (greyscale != null && !MultiParentHelper.GREYSCALE_BUILDERS.containsKey(builder)) {
                 MultiParentHelper.GREYSCALE_BUILDERS.put(builder, greyscale);
             }
         }
 
-        // ==== 2. Основной цикл сборки ====
+        
         Map<ResourceLocation, Advancement.Builder> map = new HashMap<>(pAdvancements);
         while (!map.isEmpty()) {
             boolean flag = false;
@@ -89,8 +89,8 @@ public abstract class AdvancementListMixin {
                 for (Advancement p : parents) {
                     if (p != primaryParent) extraIds.add(p.getId());
                 }
-                // ВАЖНО: кладём ВСЕ extra-ids из билдера, а не только те, что уже нашли
-                // Advancement по id — иначе потеряем late-arrivals
+                
+                
                 List<ResourceLocation> builderExtras = MultiParentHelper.getExtraParents(builder);
                 if (!builderExtras.isEmpty()) {
                     MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.put(id, new ArrayList<>(builderExtras));
@@ -124,9 +124,9 @@ public abstract class AdvancementListMixin {
             }
         }
 
-        // ==== 3. Пост-проход: долинковываем экстра-родителей, пришедших позже ====
-        // Если ребёнок был собран раньше своего extra-родителя, на момент сборки
-        // Advancement для extra ещё не было в this.advancements. Здесь чиним это.
+        
+        
+        
         for (Advancement adv : this.advancements.values()) {
             List<ResourceLocation> extraIds = MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.get(adv.getId());
             if (extraIds == null || extraIds.isEmpty()) continue;

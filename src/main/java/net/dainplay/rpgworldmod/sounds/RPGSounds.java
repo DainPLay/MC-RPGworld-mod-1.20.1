@@ -187,4 +187,10 @@ public class RPGSounds {
 	public static RegistryObject<SoundEvent> SPELL_ILLUSION_PILLAGER_PREPARE;
 	public static RegistryObject<SoundEvent> SPELL_ILLUSION_PILLAGER;
 	public static RegistryObject<SoundEvent> SPELL_ILLUSION_PILLAGER_MOVE;
+	public static RegistryObject<SoundEvent> COILCARROT_DIG;
+	public static RegistryObject<SoundEvent> COILCARROT_PULL;
+	public static RegistryObject<SoundEvent> HURRICARROT_THROW;
+	public static RegistryObject<SoundEvent> HURRICARROT_SWOOSH;
+	public static RegistryObject<SoundEvent> HURRICARROT_HISS;
+	public static RegistryObject<SoundEvent> INACARROT_HISS;
 }

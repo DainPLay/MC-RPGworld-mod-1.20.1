@@ -699,6 +699,29 @@
     ],
     "subtitle": "subtitles.rpgworldmod.drill_spear_return"
   },
+  "rpgworldmod.hurricarrot_throw": {
+    "sounds": [
+      "rpgworldmod:hurricarrot/throw"
+    ],
+    "subtitle": "subtitles.rpgworldmod.hurricarrot_throw"
+  },
+  "rpgworldmod.hurricarrot_swoosh": {
+    "sounds": [
+      "rpgworldmod:hurricarrot/swoosh"
+    ]
+  },
+  "rpgworldmod.hurricarrot_hiss": {
+    "sounds": [
+      "rpgworldmod:hurricarrot/hiss"
+    ],
+    "subtitle": "subtitles.rpgworldmod.hurricarrot_hiss"
+  },
+  "rpgworldmod.inacarrot_hiss": {
+    "sounds": [
+      "rpgworldmod:hurricarrot/hiss"
+    ],
+    "subtitle": "subtitles.rpgworldmod.inacarrot_hiss"
+  },
   "rpgworldmod.golden_token_fail": {
     "sounds": [
       "rpgworldmod:mcc_trash"
@@ -1451,5 +1474,23 @@
       }
     ],
     "subtitle": "subtitles.rpgworldmod.spell.illusion_pillager_move"
+  },
+  "rpgworldmod.block.coilcarrot_dig": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.rooted_dirt.break"
+      }
+    ],
+    "subtitle": "subtitles.rpgworldmod.coilcarrot_dig"
+  },
+  "rpgworldmod.block.coilcarrot_pull": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.beehive.exit"
+      }
+    ],
+    "subtitle": "subtitles.rpgworldmod.coilcarrot_pull"
   }
 }

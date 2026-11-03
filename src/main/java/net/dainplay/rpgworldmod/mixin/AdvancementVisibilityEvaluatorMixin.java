@@ -19,12 +19,7 @@ import java.util.function.Predicate;
 @Mixin(AdvancementVisibilityEvaluator.class)
 public abstract class AdvancementVisibilityEvaluatorMixin {
 
-    /**
-     * Помечаем ВСЕ достижения видимыми на сервере. Это заставляет
-     * PlayerAdvancements.flushDirty отправить их клиенту.
-     * Реальная фильтрация по глубине/скрытости делается на клиенте
-     * в AdvancementWidgetMixin.multiparents$isVisible().
-     */
+    
     @Inject(
             method = "evaluateVisibility(" +
                     "Lnet/minecraft/advancements/Advancement;" +

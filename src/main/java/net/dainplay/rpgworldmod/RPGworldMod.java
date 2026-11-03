@@ -337,6 +337,7 @@ public class RPGworldMod {
 			event.accept(ModItems.LIVING_WOOD_BOW);
 			event.accept(ModItems.MINTAL_TRIANGLE);
 			event.accept(ModItems.DRILL_SPEAR);
+			event.accept(ModItems.HURRICARROT);
 			event.accept(ModItems.PLATINUMFISH_BUCKET);
 			event.accept(ModItems.BHLEE_BUCKET);
 			event.accept(ModItems.MOSSFRONT_BUCKET);

@@ -4,6 +4,7 @@ import net.dainplay.rpgworldmod.RPGworldMod;
 import net.dainplay.rpgworldmod.block.custom.ArborFuelCauldron;
 import net.dainplay.rpgworldmod.block.custom.BlowerBlock;
 import net.dainplay.rpgworldmod.block.custom.BoundCampfireBlock;
+import net.dainplay.rpgworldmod.block.custom.CoilcarrotBlock;
 import net.dainplay.rpgworldmod.block.custom.DrillTuskBlock;
 import net.dainplay.rpgworldmod.block.custom.EntFaceBlock;
 import net.dainplay.rpgworldmod.block.custom.FairapierPlantBlock;
@@ -84,7 +85,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.ToolAction;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -219,6 +219,8 @@ public class ModBlocks {
 					return SHAPE.move(vec3.x, vec3.y, vec3.z);
 				}
 			});
+	public static final RegistryObject<Block> COILCARROTS = registerBlockWithoutBlockItem("coilcarrots",
+			() -> new CoilcarrotBlock(BlockBehaviour.Properties.copy(Blocks.CARROTS).noOcclusion()));
 	public static final RegistryObject<Block> MIMOSSA = registerBlock("mimossa",
 			() -> new FlowerBlock(ModEffects.MOSSIOSIS, 16, BlockBehaviour.Properties.copy(Blocks.DANDELION).noOcclusion()) {
 				protected static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 15.0D, 14.0D);

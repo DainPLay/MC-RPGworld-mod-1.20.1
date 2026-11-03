@@ -31,6 +31,8 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.BURR_PURR_HURT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BURR_PURR_SPIN;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BURR_SPIKE_HIT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BURR_SPIKE_MISS;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.COILCARROT_DIG;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.COILCARROT_PULL;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.DRILL;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.DRILLHOG_AMBIENT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.DRILLHOG_ATTACK;
@@ -75,6 +77,10 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.GASBASS_FLOP;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.GASBASS_HURT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.GOLDEN_TOKEN_FAIL;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.GUITAR_AX_PLAY;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.HURRICARROT_HISS;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.HURRICARROT_SWOOSH;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.HURRICARROT_THROW;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.INACARROT_HISS;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.INHALE;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.LIVING_WOOD_BOW_BREAK;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.LIVING_WOOD_BOW_PULL;
@@ -304,6 +310,12 @@ public class ModSounds {
 		DRILL_SPEAR_THROW = registerSound("rpgworldmod.drill_spear_throw");
 		DRILL_SPEAR_RETURN = registerSound("rpgworldmod.drill_spear_return");
 
+		HURRICARROT_THROW = registerSound("rpgworldmod.hurricarrot_throw");
+		HURRICARROT_SWOOSH = registerSound("rpgworldmod.hurricarrot_swoosh");
+		HURRICARROT_HISS = registerSound("rpgworldmod.hurricarrot_hiss");
+
+		INACARROT_HISS = registerSound("rpgworldmod.inacarrot_hiss");
+
 		GOLDEN_TOKEN_FAIL = registerSound("rpgworldmod.golden_token_fail");
 
 		ARMOR_EQUIP_LIVING_WOOD = registerSound("rpgworldmod.armor_equip_living_wood");
@@ -344,6 +356,9 @@ public class ModSounds {
 		LIVING_WOOD_BOW_TIE = registerSound("rpgworldmod.item.living_wood_bow.tie");
 		LIVING_WOOD_BOW_PULL = registerSound("rpgworldmod.item.living_wood_bow.pull");
 		LIVING_WOOD_BOW_BREAK = registerSound("rpgworldmod.item.living_wood_bow.break");
+
+		COILCARROT_DIG = registerSound("rpgworldmod.block.coilcarrot_dig");
+		COILCARROT_PULL = registerSound("rpgworldmod.block.coilcarrot_pull");
 
 		SPELL_DESTRUCTION_EMBER_START = registerSound("rpgworldmod.spell.destruction_ember_start");
 		SPELL_DESTRUCTION_EMBER_LOOP = registerSound("rpgworldmod.spell.destruction_ember_loop");

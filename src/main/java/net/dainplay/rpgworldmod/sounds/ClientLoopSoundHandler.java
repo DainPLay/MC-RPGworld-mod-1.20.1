@@ -40,10 +40,10 @@ public class ClientLoopSoundHandler {
     private static final double DESTRUCTION_BEAM_RANGE = 128.0;
 
     private static class Active {
-        LoopSound sound;         // null после перехода charge → beam
+        LoopSound sound;         
         int useTicks;
-        boolean chargeOnly;      // ещё до 40 тика: играет charge-loop
-        boolean beamActive;      // с 40 тика: играют beam-звуки через менеджеры
+        boolean chargeOnly;      
+        boolean beamActive;      
     }
 
     private static final Map<Integer, Active> ACTIVE = new HashMap<>();
@@ -61,7 +61,7 @@ public class ClientLoopSoundHandler {
 
         Set<Integer> stillUsing = new HashSet<>();
 
-        // ---- 1. Создание/обновление charge-loop, переход на beam ----
+        
         for (Player player : mc.level.players()) {
             if (!player.isUsingItem()) continue;
             ItemStack stack = player.getUseItem();
@@ -93,7 +93,7 @@ public class ClientLoopSoundHandler {
             }
         }
 
-        // ---- 2. Остановка ----
+        
         ACTIVE.entrySet().removeIf(entry -> {
             if (stillUsing.contains(entry.getKey())) return false;
             Active a = entry.getValue();
@@ -107,7 +107,7 @@ public class ClientLoopSoundHandler {
             return true;
         });
 
-        // ---- 3. Beam-update ----
+        
         for (Player player : mc.level.players()) {
             Active active = ACTIVE.get(player.getId());
             if (active == null || !active.beamActive) continue;

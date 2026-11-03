@@ -2,5 +2,55 @@
   "parent": "item/generated",
   "textures": {
     "layer0": "rpgworldmod:item/coilcarrot"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "growing": 1.0
+      },
+      "model": "rpgworldmod:block/coilcarrots_0"
+    },
+    {
+      "predicate": {
+        "growing": 2.0
+      },
+      "model": "rpgworldmod:block/coilcarrots_1"
+    },
+    {
+      "predicate": {
+        "growing": 3.0
+      },
+      "model": "rpgworldmod:block/coilcarrots_2"
+    },
+    {
+      "predicate": {
+        "growing": 4.0
+      },
+      "model": "rpgworldmod:block/coilcarrots_3"
+    },
+    {
+      "predicate": {
+        "growing": 5.0
+      },
+      "model": "rpgworldmod:item/coilcarrot_base_0"
+    },
+    {
+      "predicate": {
+        "growing": 6.0
+      },
+      "model": "rpgworldmod:item/coilcarrot_base_1"
+    },
+    {
+      "predicate": {
+        "growing": 7.0
+      },
+      "model": "rpgworldmod:item/coilcarrot_base_2"
+    },
+    {
+      "predicate": {
+        "growing": 8.0
+      },
+      "model": "rpgworldmod:item/coilcarrot_base_3"
+    }
+  ]
 }

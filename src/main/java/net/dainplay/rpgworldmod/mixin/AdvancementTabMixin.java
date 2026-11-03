@@ -98,7 +98,7 @@ public abstract class AdvancementTabMixin implements IAdvancementTabAccess {
         Map<AdvancementWidget, List<AdvancementWidget>> childrenByParent = new HashMap<>();
         List<AdvancementWidget> roots = new ArrayList<>();
         for (AdvancementWidget w : this.widgets.values()) {
-            if (!mp_isVisible(w)) continue; // Игнорируем невидимые
+            if (!mp_isVisible(w)) continue; 
             AdvancementWidget p = ((IAdvancementWidgetAccess)(Object)w).mp_getParent();
             if (p == null || !mp_isVisible(p)) roots.add(w);
             else childrenByParent.computeIfAbsent(p, k -> new ArrayList<>()).add(w);
@@ -110,7 +110,7 @@ public abstract class AdvancementTabMixin implements IAdvancementTabAccess {
             mp$computeBounds(r, childrenByParent, subMinY, subMaxY);
         }
 
-        // --- Y-раскладка ---
+        
         Map<AdvancementWidget, Integer> deltaMap = new HashMap<>();
         Set<AdvancementWidget> visited = new HashSet<>();
         Deque<AdvancementWidget> queue = new ArrayDeque<>();
@@ -184,7 +184,7 @@ public abstract class AdvancementTabMixin implements IAdvancementTabAccess {
         this.minY = newMinY;
         this.maxY = newMaxY;
 
-        // --- X-раскладка ---
+        
         for (AdvancementWidget w : this.widgets.values()) {
             mp$origX.computeIfAbsent(w, AdvancementWidget::getX);
         }

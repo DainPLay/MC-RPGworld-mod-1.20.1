@@ -5,6 +5,7 @@ import net.dainplay.rpgworldmod.item.custom.DaggerItem;
 import net.dainplay.rpgworldmod.item.custom.DrillSpearItem;
 import net.dainplay.rpgworldmod.item.custom.EmptyScrollItem;
 import net.dainplay.rpgworldmod.item.custom.GuitarAxItem;
+import net.dainplay.rpgworldmod.item.custom.HurricarrotItem;
 import net.dainplay.rpgworldmod.item.custom.LivingWoodBowItem;
 import net.dainplay.rpgworldmod.item.custom.MintalTriangleItem;
 import net.dainplay.rpgworldmod.item.custom.ScrollItem;
@@ -22,7 +23,7 @@ public class ModEnchantments {
 	public static final DeferredRegister<Enchantment> ENCHANTMENTS =
 			DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, RPGworldMod.MOD_ID);
 	public static final EquipmentSlot[] ARMOR_SLOTS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-	public static final EnchantmentCategory DRILL_SPEAR = EnchantmentCategory.create("drill_spear", (item) -> (item instanceof DrillSpearItem));
+	public static final EnchantmentCategory THROWING = EnchantmentCategory.create("throwing", (item) -> (item instanceof DrillSpearItem || item instanceof HurricarrotItem));
 	public static final EnchantmentCategory WEALD_BLADE = EnchantmentCategory.create("weald_blade", (item) -> (item instanceof WealdBladeItem));
 	public static final EnchantmentCategory LIVING_WOOD_BOW = EnchantmentCategory.create("living_wood_bow", (item) -> (item instanceof LivingWoodBowItem));
 	public static final EnchantmentCategory TRIANGLE = EnchantmentCategory.create("triangle", (item) -> (item instanceof MintalTriangleItem));
@@ -30,6 +31,7 @@ public class ModEnchantments {
 	public static final EnchantmentCategory MAGIC_SCROLLS = EnchantmentCategory.create("magic_scrolls", (item) -> (item instanceof EmptyScrollItem || item instanceof ScrollItem));
 	public static final EnchantmentCategory STAFFS = EnchantmentCategory.create("staffs", (item) -> (item instanceof StaffItem));
 	public static final EnchantmentCategory DAGGERS = EnchantmentCategory.create("daggers", (item) -> (item instanceof DaggerItem));
+	public static final EnchantmentCategory HURRICARROT = EnchantmentCategory.create("hutticarrot", (item) -> (item instanceof HurricarrotItem));
 	public static RegistryObject<Enchantment> PITCH =
 			ENCHANTMENTS.register("pitch",
 					() -> new PitchEnchantment(Enchantment.Rarity.COMMON,
@@ -53,7 +55,7 @@ public class ModEnchantments {
 	public static RegistryObject<Enchantment> COLLECTION =
 			ENCHANTMENTS.register("collection",
 					() -> new CollectionEnchantment(Enchantment.Rarity.RARE,
-							DRILL_SPEAR, EquipmentSlot.MAINHAND));
+							THROWING, EquipmentSlot.MAINHAND));
 	public static RegistryObject<Enchantment> BLOWING =
 			ENCHANTMENTS.register("blowing",
 					() -> new BlowingEnchantment(Enchantment.Rarity.RARE,
@@ -96,8 +98,16 @@ public class ModEnchantments {
 							STAFFS, EquipmentSlot.MAINHAND));
 	public static RegistryObject<Enchantment> IMMOLATION =
 			ENCHANTMENTS.register("immolation",
-					() -> new CollectionEnchantment(Enchantment.Rarity.RARE,
+					() -> new ImmolationEnchantment(Enchantment.Rarity.RARE,
 							DAGGERS, EquipmentSlot.MAINHAND));
+	public static RegistryObject<Enchantment> TARGETING =
+			ENCHANTMENTS.register("targeting",
+					() -> new TargetingEnchantment(Enchantment.Rarity.RARE,
+							HURRICARROT, EquipmentSlot.MAINHAND));
+	public static RegistryObject<Enchantment> APPETITE =
+			ENCHANTMENTS.register("appetite",
+					() -> new AppetiteEnchantment(Enchantment.Rarity.RARE,
+							HURRICARROT, EquipmentSlot.MAINHAND));
 
 
 	public static void register(IEventBus eventBus) {

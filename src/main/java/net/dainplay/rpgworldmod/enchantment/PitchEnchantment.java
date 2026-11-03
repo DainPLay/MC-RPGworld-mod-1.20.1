@@ -10,11 +10,11 @@ public class PitchEnchantment extends Enchantment {
 	}
 
 	public int getMinCost(int pEnchantmentLevel) {
-		return 12 + (pEnchantmentLevel - 1) * 20;
+		return 15 + (pEnchantmentLevel - 1) * 9;
 	}
 
 	public int getMaxCost(int pEnchantmentLevel) {
-		return 50;
+		return super.getMinCost(pEnchantmentLevel) + 50;
 	}
 
 	@Override

@@ -23,7 +23,7 @@ public abstract class AdvancementBuilderMixin {
     @Shadow private RequirementsStrategy requirementsStrategy;
     @Shadow @Final private boolean sendsTelemetryEvent;
 
-    // ... (canBuild остаётся без изменений) ...
+    
 
     @Inject(method = "serializeToNetwork", at = @At("HEAD"), cancellable = true)
     private void multiparents$serializeToNetwork(FriendlyByteBuf buf, CallbackInfo ci) {

@@ -585,10 +585,7 @@ public class HeartOfTheSeaScrollItem extends ScrollItem {
 		return InteractionResult.CONSUME;
 	}
 
-	/**
-	 * Призыв дельфина при использовании свитка по воздуху (не по блоку).
-	 * Дельфин появляется на позиции игрока.
-	 */
+	
 	private InteractionResultHolder<ItemStack> handleConjurationAtPlayer(Level level, Player player, ItemStack stack) {
 		if (level.isClientSide) {
 			if (player != null && !player.getAbilities().instabuild && ClientManaData.get() < getManaCost(stack, player)) {
@@ -626,9 +623,7 @@ public class HeartOfTheSeaScrollItem extends ScrollItem {
 		return InteractionResultHolder.success(stack);
 	}
 
-	/**
-	 * Общий метод создания и добавления призванного дельфина в мир.
-	 */
+	
 	private void spawnConjuredDolphin(ServerLevel serverLevel, Player player, double x, double y, double z) {
 		Entity dolphin = new ConjuredDolphin(ModEntities.CONJURED_DOLPHIN.get(), serverLevel);
 		dolphin.setPos(x, y, z);

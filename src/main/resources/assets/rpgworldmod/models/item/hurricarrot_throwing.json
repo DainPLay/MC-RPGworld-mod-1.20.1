@@ -1,0 +1,34 @@
+{
+	"format_version": "1.21.6",
+	"credit": "Made with Blockbench",
+	"parent": "item/generated",
+	"textures": {
+		"layer0": "rpgworldmod:item/hurricarrot"
+	},
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [0, -90, 10],
+			"translation": [0, 1, 3.5],
+			"scale": [0.65, 0.65, 0.65]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [0, 90, -10],
+			"translation": [0, 1, 3.5],
+			"scale": [0.65, 0.65, 0.65]
+		},
+		"firstperson_righthand": {
+			"rotation": [7.88, -64.38, -73.53],
+			"translation": [8.38, 0.7, -7.62],
+			"scale": [0.68, 0.68, 0.68]
+		},
+		"firstperson_lefthand": {
+			"rotation": [7.88, 115.62, 73.53],
+			"translation": [8.38, 0.7, -7.62],
+			"scale": [0.68, 0.68, 0.68]
+		},
+		"head": {
+			"rotation": [-90, 0, -45],
+			"translation": [0, -6.25, 1.25]
+		}
+	}
+}

@@ -89,6 +89,7 @@ public class ModSubCreativeTabs {
 						output.accept(ModItems.LIVING_WOOD_BOW.get());
 						output.accept(ModItems.MINTAL_TRIANGLE.get());
 						output.accept(ModItems.DRILL_SPEAR.get());
+						output.accept(ModItems.HURRICARROT.get());
 						output.accept(PotionUtils.setPotion(new ItemStack(Items.TIPPED_ARROW), ModPotions.PARALYSIS_POTION.get()));
 						output.accept(PotionUtils.setPotion(new ItemStack(Items.TIPPED_ARROW), ModPotions.LONG_PARALYSIS_POTION.get()));
 						output.accept(PotionUtils.setPotion(new ItemStack(Items.TIPPED_ARROW), ModPotions.STRONG_PARALYSIS_POTION.get()));

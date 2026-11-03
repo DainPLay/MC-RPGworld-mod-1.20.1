@@ -28,7 +28,7 @@ public class LayerMoss extends RenderLayer {
 	private static final ResourceLocation MOSS_64x32 =
 			new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/mossiosis_overlay_half.png");
 
-	/** Кэш размеров исходной текстуры существа, чтобы не читать PNG каждый кадр. */
+	
 	private static final Map<ResourceLocation, int[]> TEX_DIM_CACHE = new ConcurrentHashMap<>();
 
 	private final RenderLayerParent parent;
@@ -53,18 +53,18 @@ public class LayerMoss extends RenderLayer {
 		int bodyH = dims[1];
 		if (bodyW <= 0 || bodyH <= 0) return;
 
-		// Выбор moss-текстуры по аспекту (как в исходнике: 2:1 -> 64x32, иначе 64x64)
+		
 		boolean halfMoss = (bodyW / bodyH) != 1;
 		ResourceLocation mossTex = halfMoss ? MOSS_64x32 : MOSS_64x64;
 		int mossW = 64;
 		int mossH = halfMoss ? 32 : 64;
 
-		// Во сколько раз нужно "размножить" мох, чтобы его пиксели совпали
-		// по масштабу с пикселями текстуры тела.
+		
+		
 		float scaleU = bodyW / (float) mossW;
 		float scaleV = bodyH / (float) mossH;
 
-		// Включаем GL_REPEAT (нужно для тайлинга UV > 1.0)
+		
 		ModRenderTypes.ensureRepeatWrap(mossTex);
 
 		VertexConsumer base = bufferIn.getBuffer(ModRenderTypes.getMossOverlay(mossTex));
@@ -90,10 +90,7 @@ public class LayerMoss extends RenderLayer {
 		}
 	}
 
-	/**
-	 * Обёртка над VertexConsumer, которая умножает UV на заданный масштаб.
-	 * В сочетании с GL_REPEAT на текстуре это даёт тайлинг без растяжения.
-	 */
+	
 	private static final class TilingVertexConsumer implements VertexConsumer {
 		private final VertexConsumer delegate;
 		private final float uScale;

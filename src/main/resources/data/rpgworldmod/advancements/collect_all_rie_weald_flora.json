@@ -205,6 +205,18 @@
         ]
       },
       "trigger": "minecraft:inventory_changed"
+    },
+    "coilcarrot": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rpgworldmod:coilcarrot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "display": {
@@ -257,6 +269,8 @@
       "shiveralis"
     ],[
       "razorleaf_bud"
+    ],[
+      "coilcarrot"
     ]
   ],
   "rewards": {
