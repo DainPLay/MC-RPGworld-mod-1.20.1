@@ -1,6 +1,6 @@
 package net.dainplay.rpgworldmod.network;
 
-import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.effect.ModEffects;
 import net.dainplay.rpgworldmod.item.ModItems;
 import net.minecraft.nbt.CompoundTag;

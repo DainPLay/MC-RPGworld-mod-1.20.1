@@ -33,8 +33,6 @@ public class ThrownHurricarrotRenderer extends EntityRenderer<ThrownHurricarrot>
 		float yaw;
 		float pitch;
 		if (targeting) {
-
-
 			Vec3 delta = entity.getDeltaMovement();
 			if (delta.lengthSqr() > 1.0E-6) {
 				yaw = (float) (Mth.atan2(delta.x, delta.z) * (180.0 / Math.PI));
@@ -45,7 +43,6 @@ public class ThrownHurricarrotRenderer extends EntityRenderer<ThrownHurricarrot>
 				pitch = entity.getXRot();
 			}
 		} else {
-
 			yaw = Mth.lerp(partialTicks, entity.yRotO, entity.getYRot());
 			pitch = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
 		}
@@ -53,14 +50,16 @@ public class ThrownHurricarrotRenderer extends EntityRenderer<ThrownHurricarrot>
 		poseStack.mulPose(Axis.YP.rotationDegrees(yaw - 90.0F));
 		poseStack.mulPose(Axis.ZP.rotationDegrees(pitch + 90.0F));
 
+		// Вращение. При закапывании вращаемся быстро (иначе спин остановится,
+		// т.к. скорость = 0).
 		float spin;
-		if (entity.isLatched()) {
+		if (entity.isBurying()) {
+			spin = (entity.tickCount + partialTicks) * 15.0F;
+		} else if (entity.isLatched()) {
 			spin = (entity.tickCount + partialTicks) * 4.0F;
 		} else {
 			float speed;
 			if (targeting) {
-
-
 				speed = 2.5F;
 			} else {
 				speed = (float) entity.getDeltaMovement().length();

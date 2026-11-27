@@ -165,6 +165,18 @@
         "token": 27.0
       },
       "model": "rpgworldmod:item/ent_golden_token"
+    },
+    {
+      "predicate": {
+        "token": 28.0
+      },
+      "model": "rpgworldmod:item/inacarrot_silver_token"
+    },
+    {
+      "predicate": {
+        "token": 29.0
+      },
+      "model": "rpgworldmod:item/inacarrot_golden_token"
     }
   ]
 }

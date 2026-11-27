@@ -2,7 +2,7 @@ package net.dainplay.rpgworldmod.item.custom;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
-import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.entity.projectile.ThrownDrillSpear;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;

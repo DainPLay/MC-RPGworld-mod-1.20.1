@@ -80,6 +80,10 @@
     "kill_ent": {
       "conditions": {},
       "trigger": "rpgworldmod:kill_ent"
+    },
+    "silver_inacarrot": {
+      "conditions": {},
+      "trigger": "rpgworldmod:silver_inacarrot"
     }
   },
   "display": {
@@ -119,6 +123,9 @@
     ],
     [
       "kill_ent"
+    ],
+    [
+      "silver_inacarrot"
     ]
   ],
   "rewards": {

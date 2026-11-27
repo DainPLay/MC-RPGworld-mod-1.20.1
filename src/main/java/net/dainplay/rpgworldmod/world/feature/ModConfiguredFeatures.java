@@ -200,26 +200,36 @@ public class ModConfiguredFeatures {
 				new BibbitHollowTrunkDecorator(6, 1.0f, BlockStateProvider.simple(ModBlocks.RIE_HOLLOW.get().defaultBlockState().setValue(TreeHollowBlock.HAS_CONTENTS, true).setValue(FACING, Direction.EAST))))).build());
 
 		register(context, RIE_FLOWER_KEY, Feature.FLOWER,
-				new RandomPatchConfiguration(96, 6, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(new WeightedStateProvider(SimpleWeightedRandomList.<BlockState>builder()
-						.add(ModBlocks.RPGIROLLE.get().defaultBlockState(), 8)
-						.add(ModBlocks.PROJECTRUFFLE.get().defaultBlockState(), 8)
-						.add(ModBlocks.COILCARROTS.get().defaultBlockState(), 12)
-						.add(ModBlocks.SILICINA.get().defaultBlockState(), 8)
-						.add(ModBlocks.MIMOSSA.get().defaultBlockState(), 6)
-						.add(ModBlocks.TYPHON.get().defaultBlockState(), 6)
-						.add(ModBlocks.WILD_FAIRAPIER.get().defaultBlockState(), 8)
-						.add(ModBlocks.CHEESE_CAP.get().defaultBlockState(), 6)
-						.add(ModBlocks.MOSSHROOM.get().defaultBlockState(), 6)
-						.add(ModBlocks.RAZORLEAF_BUD.get().defaultBlockState(), 1)
-						.add(ModBlocks.STAREBLOSSOM.get().defaultBlockState(), 2)
-						.add(ModBlocks.HOLTS_REFLECTION.get().defaultBlockState().setValue(HoltsReflectionBlock.FACING, Direction.NORTH), 1)
-						.add(ModBlocks.HOLTS_REFLECTION.get().defaultBlockState().setValue(HoltsReflectionBlock.FACING, Direction.SOUTH), 1)
-						.add(ModBlocks.HOLTS_REFLECTION.get().defaultBlockState().setValue(HoltsReflectionBlock.FACING, Direction.EAST), 1)
-						.add(ModBlocks.HOLTS_REFLECTION.get().defaultBlockState().setValue(HoltsReflectionBlock.FACING, Direction.WEST), 1)
-						.add(ModBlocks.GLOSSOM.get().defaultBlockState().setValue(DirectionalFlowerBlock.FACING, Direction.NORTH), 1)
-						.add(ModBlocks.GLOSSOM.get().defaultBlockState().setValue(DirectionalFlowerBlock.FACING, Direction.SOUTH), 1)
-						.add(ModBlocks.GLOSSOM.get().defaultBlockState().setValue(DirectionalFlowerBlock.FACING, Direction.EAST), 1)
-						.add(ModBlocks.GLOSSOM.get().defaultBlockState().setValue(DirectionalFlowerBlock.FACING, Direction.WEST), 1))))));
+				new RandomPatchConfiguration(96, 6, 2,
+						PlacementUtils.onlyWhenEmpty(
+								RPGFeatures.COILCARROT_AWARE_SIMPLE_BLOCK.get(),
+								new SimpleBlockConfiguration(
+										new WeightedStateProvider(
+												SimpleWeightedRandomList.<BlockState>builder()
+														.add(ModBlocks.RPGIROLLE.get().defaultBlockState(), 8)
+														.add(ModBlocks.PROJECTRUFFLE.get().defaultBlockState(), 8)
+														.add(ModBlocks.COILCARROTS.get().defaultBlockState(), 12)
+														.add(ModBlocks.SILICINA.get().defaultBlockState(), 8)
+														.add(ModBlocks.MIMOSSA.get().defaultBlockState(), 6)
+														.add(ModBlocks.TYPHON.get().defaultBlockState(), 6)
+														.add(ModBlocks.WILD_FAIRAPIER.get().defaultBlockState(), 8)
+														.add(ModBlocks.CHEESE_CAP.get().defaultBlockState(), 6)
+														.add(ModBlocks.MOSSHROOM.get().defaultBlockState(), 6)
+														.add(ModBlocks.RAZORLEAF_BUD.get().defaultBlockState(), 1)
+														.add(ModBlocks.STAREBLOSSOM.get().defaultBlockState(), 2)
+														.add(ModBlocks.HOLTS_REFLECTION.get().defaultBlockState().setValue(HoltsReflectionBlock.FACING, Direction.NORTH), 1)
+														.add(ModBlocks.HOLTS_REFLECTION.get().defaultBlockState().setValue(HoltsReflectionBlock.FACING, Direction.SOUTH), 1)
+														.add(ModBlocks.HOLTS_REFLECTION.get().defaultBlockState().setValue(HoltsReflectionBlock.FACING, Direction.EAST), 1)
+														.add(ModBlocks.HOLTS_REFLECTION.get().defaultBlockState().setValue(HoltsReflectionBlock.FACING, Direction.WEST), 1)
+														.add(ModBlocks.GLOSSOM.get().defaultBlockState().setValue(DirectionalFlowerBlock.FACING, Direction.NORTH), 1)
+														.add(ModBlocks.GLOSSOM.get().defaultBlockState().setValue(DirectionalFlowerBlock.FACING, Direction.SOUTH), 1)
+														.add(ModBlocks.GLOSSOM.get().defaultBlockState().setValue(DirectionalFlowerBlock.FACING, Direction.EAST), 1)
+														.add(ModBlocks.GLOSSOM.get().defaultBlockState().setValue(DirectionalFlowerBlock.FACING, Direction.WEST), 1)
+										)
+								)
+						)
+				)
+		);
 
 		register(context, FAIRAPIER_KEY,
 				Feature.NO_BONEMEAL_FLOWER,
@@ -279,8 +289,11 @@ public class ModConfiguredFeatures {
 				new RandomPatchConfiguration(14, 3, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK,
 						new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.PROJECTRUFFLE.get())))));
 		register(context, COILCARROTS_KEY, Feature.NO_BONEMEAL_FLOWER,
-				new RandomPatchConfiguration(20, 3, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK,
-						new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.COILCARROTS.get())))));
+				new RandomPatchConfiguration(20, 3, 2,
+						PlacementUtils.onlyWhenEmpty(
+								RPGFeatures.COILCARROT.get(),
+								new BlockStateConfiguration(ModBlocks.COILCARROTS.get().defaultBlockState())
+						)));
 		register(context, SILICINA_KEY, Feature.NO_BONEMEAL_FLOWER,
 				new RandomPatchConfiguration(14, 3, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK,
 						new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.SILICINA.get())))));

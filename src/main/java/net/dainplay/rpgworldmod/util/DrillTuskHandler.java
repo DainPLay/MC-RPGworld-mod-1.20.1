@@ -3,7 +3,7 @@ package net.dainplay.rpgworldmod.util;
 import com.google.common.collect.Lists;
 import net.dainplay.rpgworldmod.block.custom.DrillTuskBlock;
 import net.dainplay.rpgworldmod.block.custom.QuartziteDrillTuskBlock;
-import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;

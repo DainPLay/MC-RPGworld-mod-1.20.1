@@ -31,6 +31,7 @@ public class ModDamageTypes {
 	public static final ResourceKey<DamageType> CORRUPTED_BEACON = create("corrupted_beacon");
 	public static final ResourceKey<DamageType> STAB = create("stab");
 	public static final ResourceKey<DamageType> BITE = create("bite");
+	public static final ResourceKey<DamageType> INACARROT_BITE = create("inacarrot_bite");
 
 	public static ResourceKey<DamageType> create(String name) {
 		return ResourceKey.create(Registries.DAMAGE_TYPE, RPGworldMod.prefix(name));
@@ -67,5 +68,6 @@ public class ModDamageTypes {
 		context.register(CORRUPTED_BEACON, new DamageType("corrupted_beacon", 0.0F));
 		context.register(STAB, new DamageType("stab", 0.0F));
 		context.register(BITE, new DamageType("bite", 0.0F));
+		context.register(INACARROT_BITE, new DamageType("inacarrot_bite", 0.0F));
 	}
 }

@@ -19,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 public class CoilcarrotBlockRenderer implements BlockEntityRenderer<CoilcarrotBlockEntity> {
 
 	private static final RenderType TRANSLUCENT_ITEM = Sheets.translucentItemSheet();
+	/** Насколько глубоко блок уходит в землю при побеге. */
+	private static final float FLEE_DESCENT = 0.5f;
 
 	private final ItemRenderer itemRenderer;
 
@@ -36,18 +38,26 @@ public class CoilcarrotBlockRenderer implements BlockEntityRenderer<CoilcarrotBl
 
 		int curStage = be.getStage();
 
+		float fleeProgress = be.getFleeProgress();
 
+		// Общий сдвиг вниз для анимации побега — применяется ко всему модельному слою
+		poseStack.pushPose();
+		if (fleeProgress > 0f) {
+			poseStack.translate(0f, -FLEE_DESCENT * fleeProgress, 0f);
+		}
+
+		// ---- База (плоский спрайт на земле) ----
 		if (progress > 0f && progress < 1f && curStage > 0) {
-
 			renderBaseItem(be, curStage - 1, 1f, poseStack, buffer, combinedLight, combinedOverlay);
-
 			renderBaseItem(be, curStage, eased, poseStack, buffer, combinedLight, combinedOverlay);
 		} else {
 			renderBaseItem(be, curStage, 1f, poseStack, buffer, combinedLight, combinedOverlay);
 		}
 
-
+		// ---- Спираль (вращающаяся часть) ----
 		float rot = Mth.lerp(eased, be.getRotationStart(), be.getRotationEnd());
+		// Дополнительный оборот при побеге — «вкручивание»
+		rot += 360f * fleeProgress;
 		float yOffset = Mth.lerp(eased, be.getOffsetStart(), be.getOffsetEnd());
 
 		poseStack.pushPose();
@@ -69,6 +79,8 @@ public class CoilcarrotBlockRenderer implements BlockEntityRenderer<CoilcarrotBl
 				be.getLevel(),
 				0
 		);
+		poseStack.popPose();
+
 		poseStack.popPose();
 	}
 
@@ -102,7 +114,6 @@ public class CoilcarrotBlockRenderer implements BlockEntityRenderer<CoilcarrotBl
 		poseStack.popPose();
 	}
 
-
 	private static final class AlphaBufferSource implements MultiBufferSource {
 		private final MultiBufferSource delegate;
 		private final float alpha;
@@ -128,62 +139,25 @@ public class CoilcarrotBlockRenderer implements BlockEntityRenderer<CoilcarrotBl
 		}
 
 		@Override
-		public VertexConsumer vertex(double x, double y, double z) {
-			delegate.vertex(x, y, z);
-			return this;
-		}
-
+		public VertexConsumer vertex(double x, double y, double z) { delegate.vertex(x, y, z); return this; }
 		@Override
-		public VertexConsumer uv(float u, float v) {
-			delegate.uv(u, v);
-			return this;
-		}
-
+		public VertexConsumer uv(float u, float v) { delegate.uv(u, v); return this; }
 		@Override
-		public VertexConsumer overlayCoords(int u, int v) {
-			delegate.overlayCoords(u, v);
-			return this;
-		}
-
+		public VertexConsumer overlayCoords(int u, int v) { delegate.overlayCoords(u, v); return this; }
 		@Override
-		public VertexConsumer uv2(int u, int v) {
-			delegate.uv2(u, v);
-			return this;
-		}
-
+		public VertexConsumer uv2(int u, int v) { delegate.uv2(u, v); return this; }
 		@Override
-		public VertexConsumer normal(float x, float y, float z) {
-			delegate.normal(x, y, z);
-			return this;
-		}
-
+		public VertexConsumer normal(float x, float y, float z) { delegate.normal(x, y, z); return this; }
 		@Override
-		public void endVertex() {
-			delegate.endVertex();
-		}
-
+		public void endVertex() { delegate.endVertex(); }
 		@Override
-		public VertexConsumer color(int r, int g, int b, int a) {
-			delegate.color(r, g, b, (int) (a * alphaMul));
-			return this;
-		}
-
+		public VertexConsumer color(int r, int g, int b, int a) { delegate.color(r, g, b, (int) (a * alphaMul)); return this; }
 		@Override
-		public VertexConsumer color(float r, float g, float b, float a) {
-			delegate.color(r, g, b, a * alphaMul);
-			return this;
-		}
-
+		public VertexConsumer color(float r, float g, float b, float a) { delegate.color(r, g, b, a * alphaMul); return this; }
 		@Override
-		public void defaultColor(int r, int g, int b, int a) {
-			delegate.defaultColor(r, g, b, (int) (a * alphaMul));
-		}
-
+		public void defaultColor(int r, int g, int b, int a) { delegate.defaultColor(r, g, b, (int) (a * alphaMul)); }
 		@Override
-		public void unsetDefaultColor() {
-			delegate.unsetDefaultColor();
-		}
-
+		public void unsetDefaultColor() { delegate.unsetDefaultColor(); }
 		@Override
 		public void vertex(float x, float y, float z, float r, float g, float b, float a,
 						   float u, float v, int overlay, int light,

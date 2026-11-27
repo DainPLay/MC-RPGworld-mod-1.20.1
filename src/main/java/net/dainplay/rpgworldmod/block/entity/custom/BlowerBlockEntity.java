@@ -2,7 +2,7 @@ package net.dainplay.rpgworldmod.block.entity.custom;
 
 import net.dainplay.rpgworldmod.block.custom.BlowerBlock;
 import net.dainplay.rpgworldmod.block.entity.ModBlockEntities;
-import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.effect.ModEffects;
 import net.dainplay.rpgworldmod.entity.custom.Fireflantern;
 import net.dainplay.rpgworldmod.entity.custom.MosquitoSwarm;

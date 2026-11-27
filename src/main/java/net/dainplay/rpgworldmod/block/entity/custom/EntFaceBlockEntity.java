@@ -8,7 +8,7 @@ import net.dainplay.rpgworldmod.block.custom.Looking;
 import net.dainplay.rpgworldmod.block.custom.RieLeavesBlock;
 import net.dainplay.rpgworldmod.block.entity.ModBlockEntities;
 import net.dainplay.rpgworldmod.damage.ModDamageTypes;
-import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.entity.projectile.EntRieFruitProjectile;
 import net.dainplay.rpgworldmod.entity.projectile.EntRootsEntity;
 import net.dainplay.rpgworldmod.network.PlayerIllusionForceProvider;

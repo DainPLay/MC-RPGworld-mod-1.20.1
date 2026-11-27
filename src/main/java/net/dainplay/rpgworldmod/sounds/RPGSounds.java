@@ -193,4 +193,6 @@ public class RPGSounds {
 	public static RegistryObject<SoundEvent> HURRICARROT_SWOOSH;
 	public static RegistryObject<SoundEvent> HURRICARROT_HISS;
 	public static RegistryObject<SoundEvent> INACARROT_HISS;
+	public static RegistryObject<SoundEvent> INACARROT_DEATH;
+	public static RegistryObject<SoundEvent> INACARROT_FLEE;
 }

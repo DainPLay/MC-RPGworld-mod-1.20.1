@@ -6,12 +6,15 @@ import net.dainplay.rpgworldmod.block.custom.EntFaceBlock;
 import net.dainplay.rpgworldmod.block.custom.LivingWoodLogBlock;
 import net.dainplay.rpgworldmod.block.custom.RazorleafBudBlock;
 import net.dainplay.rpgworldmod.block.custom.RieLeavesBlock;
+import net.dainplay.rpgworldmod.block.custom.TreeHollowBlock;
 import net.dainplay.rpgworldmod.block.custom.YoungRazorleafBlock;
 import net.dainplay.rpgworldmod.block.entity.custom.EntFaceBlockEntity;
+import net.dainplay.rpgworldmod.block.entity.custom.TreeHollowBlockEntity;
 import net.dainplay.rpgworldmod.data.tags.DepressionDeathCheck;
-import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.effect.ModEffects;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
+import net.dainplay.rpgworldmod.entity.ModEntities;
 import net.dainplay.rpgworldmod.entity.projectile.ThrownHurricarrot;
 import net.dainplay.rpgworldmod.item.ModItems;
 import net.dainplay.rpgworldmod.item.custom.DaggerItem;
@@ -80,6 +83,7 @@ import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.trading.MerchantOffer;
@@ -701,7 +705,7 @@ public class ModEvents {
 	}
 
 	@SubscribeEvent
-	public static void onBlockBreak(BlockEvent.BreakEvent event) {
+	public static void onSummonedPickaxeBlockBreak(BlockEvent.BreakEvent event) {
 		Player player = event.getPlayer();
 		if (player == null) return;
 
@@ -715,6 +719,26 @@ public class ModEvents {
 
 		if (scroll.isPickaxeMode(usingStack) && !player.isShiftKeyDown()) {
 			event.setExpToDrop(0);
+		}
+	}
+
+	@SubscribeEvent
+	public static void onHollowBlockBreak(BlockEvent.BreakEvent event) {
+		if (!(event.getState().getBlock() instanceof TreeHollowBlock)) {
+			return;
+		}
+
+		BlockEntity be = event.getLevel().getBlockEntity(event.getPos());
+		if (!(be instanceof TreeHollowBlockEntity hollowEntity)) {
+			return;
+		}
+
+		if (hollowEntity.getItem(0).getItem() instanceof SpawnEggItem egg) {
+			if (egg.getType(hollowEntity.getItem(0).getTag()) == ModEntities.BIBBIT.get()) {
+				if (event.getPlayer() instanceof ServerPlayer serverPlayer) {
+					ModAdvancements.GROW_A_BIBBIT_TRIGGER.trigger(serverPlayer);
+				}
+			}
 		}
 	}
 

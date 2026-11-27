@@ -3,15 +3,12 @@
   "config": {
     "feature": {
       "feature": {
-        "type": "minecraft:simple_block",
+        "type": "rpgworldmod:coilcarrot_feature",
         "config": {
-          "to_place": {
-            "type": "minecraft:simple_state_provider",
-            "state": {
-              "Name": "rpgworldmod:coilcarrots",
-              "Properties": {
-                "stage": "0"
-              }
+          "state": {
+            "Name": "rpgworldmod:coilcarrots",
+            "Properties": {
+              "stage": "0"
             }
           }
         }

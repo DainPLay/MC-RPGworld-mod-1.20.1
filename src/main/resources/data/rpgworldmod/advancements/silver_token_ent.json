@@ -1,7 +1,7 @@
 {
   "parent": "rpgworldmod:golden_kill_all_rie_weald_mobs",
   "show_depth": 3,
-  "display_order": 9,
+  "display_order": 10,
   "criteria": {
     "kill_ent": {
       "conditions": {},

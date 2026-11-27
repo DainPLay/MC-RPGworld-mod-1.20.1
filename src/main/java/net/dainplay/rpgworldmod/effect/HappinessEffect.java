@@ -1,7 +1,7 @@
 package net.dainplay.rpgworldmod.effect;
 
 
-import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.entity.custom.TireSwingEntity;
 import net.dainplay.rpgworldmod.network.PlayerManaProvider;
 import net.minecraft.server.level.ServerPlayer;

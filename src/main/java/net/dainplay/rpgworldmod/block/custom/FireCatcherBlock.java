@@ -1,7 +1,7 @@
 package net.dainplay.rpgworldmod.block.custom;
 
 import net.dainplay.rpgworldmod.block.entity.custom.FireCatcherBlockEntity;
-import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;
 import net.dainplay.rpgworldmod.util.FireCatcherManager;
 import net.minecraft.core.BlockPos;

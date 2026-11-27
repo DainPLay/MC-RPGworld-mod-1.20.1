@@ -2,7 +2,7 @@ package net.dainplay.rpgworldmod.effect;
 
 
 import net.dainplay.rpgworldmod.damage.ModDamageTypes;
-import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.entity.ModEntities;
 import net.dainplay.rpgworldmod.entity.custom.Bhlee;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;

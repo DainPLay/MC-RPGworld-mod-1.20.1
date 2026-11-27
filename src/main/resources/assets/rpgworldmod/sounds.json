@@ -722,6 +722,18 @@
     ],
     "subtitle": "subtitles.rpgworldmod.inacarrot_hiss"
   },
+  "rpgworldmod.inacarrot_death": {
+    "sounds": [
+      "rpgworldmod:hurricarrot/death"
+    ],
+    "subtitle": "subtitles.rpgworldmod.inacarrot_death"
+  },
+  "rpgworldmod.inacarrot_flee": {
+    "sounds": [
+      "rpgworldmod:hurricarrot/flee"
+    ],
+    "subtitle": "subtitles.rpgworldmod.inacarrot_flee"
+  },
   "rpgworldmod.golden_token_fail": {
     "sounds": [
       "rpgworldmod:mcc_trash"

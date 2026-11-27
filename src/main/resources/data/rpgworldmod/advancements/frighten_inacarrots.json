@@ -1,0 +1,31 @@
+{
+  "parent": "rpgworldmod:golden_token_inacarrot",
+  "show_depth": 5,
+  "criteria": {
+    "frighten_inacarrots": {
+      "conditions": {},
+      "trigger": "rpgworldmod:frighten_inacarrots"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.rpgworldmod.frighten_inacarrots.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "rpgworldmod:coilcarrot"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.rpgworldmod.frighten_inacarrots.title"
+    }
+  },
+  "requirements": [
+    [
+      "frighten_inacarrots"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

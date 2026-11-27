@@ -2,6 +2,8 @@ package net.dainplay.rpgworldmod.block.custom;
 
 import net.dainplay.rpgworldmod.block.entity.ModBlockEntities;
 import net.dainplay.rpgworldmod.block.entity.custom.CoilcarrotBlockEntity;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
+import net.dainplay.rpgworldmod.entity.projectile.ThrownHurricarrot;
 import net.dainplay.rpgworldmod.item.ModItems;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;
 import net.minecraft.core.BlockPos;
@@ -9,11 +11,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -28,6 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -35,6 +41,8 @@ import org.jetbrains.annotations.Nullable;
 public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 	public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 3);
 	public static final int MAX_STAGE = 3;
+	private static final int FLEE_RADIUS = 25;
+
 	protected static final VoxelShape SHAPE_0 = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D);
 	protected static final VoxelShape SHAPE_1 = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 10.0D, 15.0D);
 	protected static final VoxelShape SHAPE_2 = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 12.0D, 15.0D);
@@ -59,6 +67,27 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 		);
 	}
 
+	private static void triggerNearbyFlee(ServerLevel level, BlockPos origin, Player player) {
+		boolean playedSound = false;
+		for (BlockPos p : BlockPos.betweenClosed(
+				origin.offset(-FLEE_RADIUS, -FLEE_RADIUS, -FLEE_RADIUS),
+				origin.offset(FLEE_RADIUS, FLEE_RADIUS, FLEE_RADIUS))) {
+			if (p.equals(origin)) continue;
+			BlockEntity be = level.getBlockEntity(p);
+			if (be instanceof CoilcarrotBlockEntity coil && coil.isInacarrot() && !coil.isFleeing()) {
+				if (!playedSound) {
+					level.playSound(null, origin, RPGSounds.INACARROT_FLEE.get(),
+							SoundSource.BLOCKS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
+					playedSound = true;
+				}
+				coil.startFleeing();
+				if (player instanceof ServerPlayer serverPlayer) {
+					ModAdvancements.FRIGHTEN_INACARROTS.trigger(serverPlayer);
+				}
+			}
+		}
+	}
+
 	@Override
 	public ItemStack getCloneItemStack(BlockGetter pLevel, BlockPos pPos, BlockState pState) {
 		return new ItemStack(ModItems.COILCARROT.get());
@@ -68,16 +97,12 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 	public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
 		BlockEntity be = pLevel.getBlockEntity(pPos);
 		if (be instanceof CoilcarrotBlockEntity coil) {
-			switch (coil.getStage()) {
-				case 0:
-					return SHAPE_0;
-				case 1:
-					return SHAPE_1;
-				case 2:
-					return SHAPE_2;
-				case 3:
-					return SHAPE_3;
-			}
+			return switch (coil.getStage()) {
+				case 1 -> SHAPE_1;
+				case 2 -> SHAPE_2;
+				case 3 -> SHAPE_3;
+				default -> SHAPE_0;
+			};
 		}
 		return SHAPE_0;
 	}
@@ -107,7 +132,11 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 				}
 			};
 		}
-		return null;
+		return (lvl, pos, st, be) -> {
+			if (be instanceof CoilcarrotBlockEntity coil) {
+				CoilcarrotBlockEntity.serverTick(lvl, pos, st, coil);
+			}
+		};
 	}
 
 	@Override
@@ -121,8 +150,13 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 
 		if (level.isClientSide) {
 			BlockEntity be = level.getBlockEntity(pos);
-			if (be instanceof CoilcarrotBlockEntity coil && coil.canClick(clickedSide)) {
-				return InteractionResult.SUCCESS;
+			if (be instanceof CoilcarrotBlockEntity coil) {
+				if (coil.isInacarrot() && coil.getStage() >= 1 && coil.canClick(clickedSide)) {
+					return InteractionResult.SUCCESS;
+				}
+				if (coil.canClick(clickedSide)) {
+					return InteractionResult.SUCCESS;
+				}
 			}
 			return InteractionResult.PASS;
 		}
@@ -130,6 +164,22 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 		BlockEntity be = level.getBlockEntity(pos);
 		if (!(be instanceof CoilcarrotBlockEntity coil)) {
 			return InteractionResult.PASS;
+		}
+
+		// ===== ЛОВУШКА =====
+		if (coil.isInacarrot() && coil.getStage() >= 1 && coil.canClick(clickedSide)) {
+			if (!(level instanceof ServerLevel serverLevel)) {
+				return InteractionResult.CONSUME;
+			}
+
+			Vec3 spawnPos = new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+			ThrownHurricarrot trap = ThrownHurricarrot.createInacarrotTrap(
+					level, spawnPos, player, spawnPos);
+			level.addFreshEntity(trap);
+
+			level.removeBlock(pos, false);
+
+			return InteractionResult.CONSUME;
 		}
 
 		if (!coil.canClick(clickedSide)) {
@@ -144,7 +194,7 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 
 		if (isFinalClick) {
 			level.playSound(null, pos, RPGSounds.COILCARROT_PULL.get(),
-					SoundSource.BLOCKS, 1.0F, 1.0F);
+					SoundSource.BLOCKS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
 			level.destroyBlock(pos, false);
 			Block.popResource(level, pos, new ItemStack(ModItems.COILCARROT.get()));
 		} else {
@@ -162,6 +212,34 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 		}
 
 		return InteractionResult.CONSUME;
+	}
+
+	@Override
+	public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state,
+							  @Nullable BlockEntity be, ItemStack tool) {
+		super.playerDestroy(level, player, pos, state, be, tool);
+
+		if (be instanceof CoilcarrotBlockEntity coil && coil.isInacarrot()) {
+			level.playSound(null, pos, RPGSounds.INACARROT_DEATH.get(),
+					SoundSource.BLOCKS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
+
+			if (player instanceof ServerPlayer serverPlayer) {
+				ModAdvancements.SILVER_INACARROT.trigger(serverPlayer);
+			}
+
+			if (EnchantmentHelper.hasSilkTouch(tool)) {
+				Block.popResource(level, pos, new ItemStack(ModItems.HURRICARROT.get()));
+
+				if (player instanceof ServerPlayer serverPlayer) {
+					ModAdvancements.GOLDEN_INACARROT.trigger(serverPlayer);
+					ModAdvancements.SILK_TOUCH_INACARROT.trigger(serverPlayer);
+				}
+			}
+		}
+
+		if (level instanceof ServerLevel serverLevel) {
+			triggerNearbyFlee(serverLevel, pos, player);
+		}
 	}
 
 	@Override

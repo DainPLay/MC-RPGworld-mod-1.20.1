@@ -3,7 +3,8 @@ package net.dainplay.rpgworldmod.entity.custom;
 import net.dainplay.rpgworldmod.RPGworldMod;
 import net.dainplay.rpgworldmod.biome.BiomeRegistry;
 import net.dainplay.rpgworldmod.block.ModBlocks;
-import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
+import net.dainplay.rpgworldmod.block.entity.custom.CoilcarrotBlockEntity;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.effect.ModEffects;
 import net.dainplay.rpgworldmod.entity.ModEntities;
 import net.dainplay.rpgworldmod.item.ModItems;
@@ -75,6 +76,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.MultifaceBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
@@ -92,6 +94,7 @@ import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -99,7 +102,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Supplier;
 
 public class MosquitoSwarm extends Monster implements OwnableEntity {
 	protected static final EntityDataAccessor<Optional<UUID>> DATA_OWNERUUID_ID = SynchedEntityData.defineId(MosquitoSwarm.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -931,6 +933,7 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		this.goalSelector.addGoal(0, new FollowOwnerFarGoal(this, 40D));
 		this.goalSelector.addGoal(1, new SafeMeleeAttackGoal());
 		this.goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 1.0D));
+		this.goalSelector.addGoal(6, new CircleCoilcarrotGoal(this));
 		this.goalSelector.addGoal(7, new WaterAvoidingRandomFlyingGoal(this, 1.0D));
 		this.goalSelector.addGoal(8, new FollowOwnerWhenIdleGoal(this, 1.0D));
 
@@ -1565,6 +1568,7 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 			this.mosquito = mosquito;
 			this.level = mosquito.level();
 			this.speedModifier = speedModifier;
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
 		}
 
 		@Override
@@ -1650,6 +1654,7 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 			this.mosquito = mosquito;
 			this.level = mosquito.level();
 			this.speedModifier = speedModifier;
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
 		}
 
 		@Override
@@ -2012,6 +2017,146 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 
 
 			return !mosquito.isPathBlocked(this.toAttack.position());
+		}
+	}
+
+	private class CircleCoilcarrotGoal extends Goal {
+		private final MosquitoSwarm mosquito;
+
+		@Nullable
+		private BlockPos targetCoilcarrot;
+		private int searchCooldown = 0;
+		private int orbitAngle = 0;
+		private int orbitDirection = 1;
+
+		private static final int SEARCH_RADIUS = 12;
+		private static final int SEARCH_COOLDOWN_TICKS = 40; // раз в 2 секунды
+		private static final double ORBIT_RADIUS = 0.5D;
+		private static final int MOVE_INTERVAL = 10;
+		private static final double MAX_START_DISTANCE_SQR = 256.0D; // 16 блоков
+
+		public CircleCoilcarrotGoal(MosquitoSwarm mosquito) {
+			this.mosquito = mosquito;
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+		}
+
+		@Override
+		public boolean canUse() {
+			if (mosquito.getOwner() == null) return false;
+			if (mosquito.getTarget() != null) return false;
+
+			LivingEntity owner = mosquito.getOwner();
+			if (owner == null) return false;
+			if (!mosquito.level().dimension().equals(owner.level().dimension())) return false;
+
+			if (searchCooldown > 0) {
+				searchCooldown--;
+				return false;
+			}
+			searchCooldown = SEARCH_COOLDOWN_TICKS;
+
+			BlockPos found = findNearestInacarrot(owner.blockPosition(), SEARCH_RADIUS);
+			if (found == null) return false;
+
+			// Начинаем кружить только если мы уже не слишком далеко от морковки
+			if (mosquito.distanceToSqr(found.getX() + 0.5, found.getY() + 0.5, found.getZ() + 0.5)
+					> MAX_START_DISTANCE_SQR) {
+				return false;
+			}
+
+			this.targetCoilcarrot = found;
+			return true;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			if (targetCoilcarrot == null) return false;
+			if (mosquito.getOwner() == null) return false;
+			if (mosquito.getTarget() != null) return false;
+
+			LivingEntity owner = mosquito.getOwner();
+			if (owner == null) return false;
+			if (!mosquito.level().dimension().equals(owner.level().dimension())) return false;
+
+			// Если владелец ушёл от морковки слишком далеко — перестаём кружить
+			double ownerDistSqr = owner.distanceToSqr(
+					targetCoilcarrot.getX() + 0.5,
+					targetCoilcarrot.getY() + 0.5,
+					targetCoilcarrot.getZ() + 0.5);
+			if (ownerDistSqr > (double) (SEARCH_RADIUS * SEARCH_RADIUS)) {
+				return false;
+			}
+
+			// Морковка всё ещё должна быть «инакарротом» и не убегать
+			BlockEntity be = mosquito.level().getBlockEntity(targetCoilcarrot);
+			if (!(be instanceof CoilcarrotBlockEntity coil) || !coil.isInacarrot() || coil.isFleeing()) {
+				return false;
+			}
+
+			return true;
+		}
+
+		@Override
+		public void start() {
+			this.orbitAngle = mosquito.random.nextInt(360);
+			this.orbitDirection = mosquito.random.nextBoolean() ? 1 : -1;
+		}
+
+		@Override
+		public void stop() {
+			this.targetCoilcarrot = null;
+			this.searchCooldown = 0;
+			this.mosquito.getNavigation().stop();
+		}
+
+		@Override
+		public void tick() {
+			if (targetCoilcarrot == null) return;
+
+			double cx = targetCoilcarrot.getX() + 0.5;
+			double cy = targetCoilcarrot.getY() + 0.5;
+			double cz = targetCoilcarrot.getZ() + 0.5;
+
+			this.mosquito.getLookControl().setLookAt(cx, cy, cz, 10.0F,
+					(float) this.mosquito.getMaxHeadXRot());
+
+			orbitAngle += orbitDirection * (20 + mosquito.random.nextInt(20));
+			if (orbitAngle >= 360) orbitAngle -= 360;
+			if (orbitAngle < 0) orbitAngle += 360;
+
+			double rad = Math.toRadians(orbitAngle);
+			double tx = cx + Math.cos(rad) * ORBIT_RADIUS;
+			double tz = cz + Math.sin(rad) * ORBIT_RADIUS;
+			double ty = cy + (mosquito.random.nextDouble() - 0.5) * 0.5;
+
+			mosquito.getNavigation().moveTo(tx, ty, tz, 1.0D);
+		}
+
+		@Nullable
+		private BlockPos findNearestInacarrot(BlockPos center, int radius) {
+			BlockPos nearest = null;
+			double nearestDist = Double.MAX_VALUE;
+			Level level = mosquito.level();
+			BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+
+			for (int dx = -radius; dx <= radius; dx++) {
+				for (int dy = -radius; dy <= radius; dy++) {
+					for (int dz = -radius; dz <= radius; dz++) {
+						mutable.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+						BlockEntity be = level.getBlockEntity(mutable);
+						if (be instanceof CoilcarrotBlockEntity coil
+								&& coil.isInacarrot()
+								&& !coil.isFleeing()) {
+							double d = center.distSqr(mutable);
+							if (d < nearestDist) {
+								nearestDist = d;
+								nearest = mutable.immutable();
+							}
+						}
+					}
+				}
+			}
+			return nearest;
 		}
 	}
 

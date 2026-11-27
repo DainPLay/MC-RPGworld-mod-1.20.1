@@ -1,5 +1,6 @@
-package net.dainplay.rpgworldmod.data.tags;
+package net.dainplay.rpgworldmod.data;
 
+import net.dainplay.rpgworldmod.data.tags.WealdBladeGesturesTrigger;
 import net.dainplay.rpgworldmod.item.ModItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;

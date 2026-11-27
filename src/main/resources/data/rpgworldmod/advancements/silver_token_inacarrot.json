@@ -1,0 +1,35 @@
+{
+  "parent": "rpgworldmod:golden_kill_all_rie_weald_mobs",
+  "show_depth": 3,
+  "display_order": 8,
+  "criteria": {
+    "silver_inacarrot": {
+      "conditions": {},
+      "trigger": "rpgworldmod:silver_inacarrot"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.rpgworldmod.silver_token_inacarrot.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "rpgworldmod:rpgirolle_item",
+      "nbt": "{Token:28}"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.rpgworldmod.silver_token_inacarrot.title"
+    }
+  },
+  "requirements": [
+    [
+      "silver_inacarrot"
+    ]
+  ],
+  "rewards": {
+  },
+  "sends_telemetry_event": false
+}

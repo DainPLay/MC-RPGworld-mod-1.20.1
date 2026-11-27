@@ -3,12 +3,15 @@ package net.dainplay.rpgworldmod.block.custom;
 import net.dainplay.rpgworldmod.block.ModBlocks;
 import net.dainplay.rpgworldmod.block.entity.custom.EntFaceBlockEntity;
 import net.dainplay.rpgworldmod.block.entity.custom.TreeHollowBlockEntity;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
+import net.dainplay.rpgworldmod.entity.ModEntities;
 import net.dainplay.rpgworldmod.item.custom.EntSpawnEggItem;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -88,6 +91,14 @@ public class TreeHollowBlock extends BaseEntityBlock {
 					if (pLevel.getBlockEntity(pPos) instanceof EntFaceBlockEntity be) be.wakeUp();
 				} else {
 					if (TreeHollowBlockEntity.getItem(0).getItem() instanceof SpawnEggItem) {
+						EntityType<?> eggType = ((SpawnEggItem) TreeHollowBlockEntity.getItem(0).getItem())
+								.getType(TreeHollowBlockEntity.getItem(0).getTag());
+
+						if (eggType == ModEntities.BIBBIT.get()) {
+							if (pPlayer instanceof ServerPlayer serverPlayer) {
+								ModAdvancements.GROW_A_BIBBIT_TRIGGER.trigger(serverPlayer);
+							}
+						}
 						dispenseMob(pLevel, pPos, pState, pPlayer, pHit);
 					} else {
 						dispenseItem(pLevel, pPos, pState);

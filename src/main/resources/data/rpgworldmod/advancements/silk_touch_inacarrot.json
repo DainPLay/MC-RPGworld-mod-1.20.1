@@ -1,0 +1,34 @@
+{
+  "parent": "rpgworldmod:frighten_inacarrots",
+  "parents": [
+    "rpgworldmod:frighten_inacarrots",
+    "rpgworldmod:release_mosquitos_in_nether"
+  ],
+  "criteria": {
+    "silk_touch_inacarrot": {
+      "conditions": {},
+      "trigger": "rpgworldmod:silk_touch_inacarrot"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.rpgworldmod.silk_touch_inacarrot.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "rpgworldmod:hurricarrot"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.rpgworldmod.silk_touch_inacarrot.title"
+    }
+  },
+  "requirements": [
+    [
+      "silk_touch_inacarrot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

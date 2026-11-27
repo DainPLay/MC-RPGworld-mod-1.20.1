@@ -3,10 +3,18 @@ package net.dainplay.rpgworldmod.block.entity.custom;
 import net.dainplay.rpgworldmod.block.entity.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.model.data.ModelData;
@@ -16,12 +24,21 @@ public class CoilcarrotBlockEntity extends BlockEntity {
 
 	public static final int ANIMATION_DURATION_TICKS = 10;
 	public static final int MAX_STAGE = 3;
+	/** ¼ секунды при 20 TPS. */
+	public static final int FLEE_ANIMATION_TICKS = 5;
 
 	private int stage = 0;
 	private Direction expectedDirection = null;
 
 	private float prevAnimationProgress = 1f;
 	private float animationProgress = 1f;
+
+	private boolean inacarrot = false;
+
+	private int chewTimer = 0;
+
+	private boolean fleeing = false;
+	private long fleeStartTime = 0L;
 
 	public CoilcarrotBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.COILCARROTS_BLOCK_ENTITY.get(), pos, state);
@@ -35,8 +52,72 @@ public class CoilcarrotBlockEntity extends BlockEntity {
 		}
 	}
 
+	public static void serverTick(Level level, BlockPos pos, BlockState state, CoilcarrotBlockEntity be) {
+		if (be.fleeing) {
+			if (level instanceof ServerLevel server) {
+				BlockState below = server.getBlockState(pos.below());
+				if (below.isAir() || below.getRenderShape() == RenderShape.INVISIBLE) {
+					below = Blocks.DIRT.defaultBlockState();
+				}
+				BlockParticleOption particle = new BlockParticleOption(ParticleTypes.BLOCK, below);
+				server.sendParticles(
+						particle,
+						pos.getX() + 0.5, pos.getY() + 0.15, pos.getZ() + 0.5,
+						6,
+						0.3, 0.05, 0.3,
+						0.1
+				);
+			}
+			if (be.getFleeProgress() >= 1f) {
+				level.removeBlock(pos, false);
+			}
+			return;
+		}
+
+		if (!be.inacarrot) return;
+		if (be.getStage() != 1) return;
+		be.chewTimer++;
+		if (be.chewTimer >= 100 + level.random.nextInt(200)) {
+			be.chewTimer = 0;
+			level.playSound(null, pos, SoundEvents.GENERIC_EAT,
+					SoundSource.BLOCKS,
+					0.7f + level.random.nextFloat() * 0.2f,
+					1.0f + level.random.nextFloat() * 0.3f);
+		}
+	}
+
 	public int getStage() {
 		return stage;
+	}
+
+	public boolean isInacarrot() {
+		return inacarrot;
+	}
+
+	public void setInacarrot(boolean value) {
+		this.inacarrot = value;
+		this.setChanged();
+	}
+
+	public boolean isFleeing() {
+		return fleeing;
+	}
+
+	/** Прогресс анимации побега 0..1. */
+	public float getFleeProgress() {
+		if (!fleeing || level == null) return 0f;
+		long elapsed = level.getGameTime() - fleeStartTime;
+		return Mth.clamp(elapsed / (float) FLEE_ANIMATION_TICKS, 0f, 1f);
+	}
+
+	public void startFleeing() {
+		if (this.fleeing) return;
+		this.fleeing = true;
+		this.fleeStartTime = level != null ? level.getGameTime() : 0L;
+		this.setChanged();
+		if (level != null && !level.isClientSide) {
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+		}
 	}
 
 	public float getPrevAnimationProgress() {
@@ -104,6 +185,9 @@ public class CoilcarrotBlockEntity extends BlockEntity {
 	protected void saveAdditional(CompoundTag tag) {
 		super.saveAdditional(tag);
 		tag.putInt("Stage", stage);
+		tag.putBoolean("Inacarrot", inacarrot);
+		tag.putBoolean("Fleeing", fleeing);
+		tag.putLong("FleeStartTime", fleeStartTime);
 		if (expectedDirection != null) {
 			tag.putString("ExpectedDirection", expectedDirection.getName());
 		}
@@ -113,6 +197,9 @@ public class CoilcarrotBlockEntity extends BlockEntity {
 	public void load(CompoundTag tag) {
 		super.load(tag);
 		stage = tag.getInt("Stage");
+		inacarrot = tag.getBoolean("Inacarrot");
+		fleeing = tag.getBoolean("Fleeing");
+		fleeStartTime = tag.getLong("FleeStartTime");
 		if (tag.contains("ExpectedDirection")) {
 			expectedDirection = Direction.byName(tag.getString("ExpectedDirection"));
 		}

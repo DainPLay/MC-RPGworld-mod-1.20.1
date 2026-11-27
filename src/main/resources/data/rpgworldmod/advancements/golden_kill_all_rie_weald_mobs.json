@@ -29,6 +29,10 @@
     "golden_kill_ent": {
       "conditions": {},
       "trigger": "rpgworldmod:golden_kill_ent"
+    },
+    "golden_inacarrot": {
+      "conditions": {},
+      "trigger": "rpgworldmod:golden_inacarrot"
     }
   },
   "display": {
@@ -68,6 +72,9 @@
     ],
     [
       "golden_kill_ent"
+    ],
+    [
+      "golden_inacarrot"
     ]
   ],
   "rewards": {

@@ -1,0 +1,32 @@
+{
+  "parent": "rpgworldmod:shoe_a_bibbit",
+  "show_depth": 6,
+  "criteria": {
+    "grow_a_bibbit": {
+      "conditions": {},
+      "trigger": "rpgworldmod:grow_a_bibbit"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.rpgworldmod.grow_a_bibbit.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "rpgworldmod:rie_hollow",
+      "nbt": "{has_contents:1}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.rpgworldmod.grow_a_bibbit.title"
+    }
+  },
+  "requirements": [
+    [
+      "grow_a_bibbit"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

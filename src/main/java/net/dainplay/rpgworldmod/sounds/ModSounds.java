@@ -79,6 +79,8 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.GUITAR_AX_PLAY;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.HURRICARROT_HISS;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.HURRICARROT_SWOOSH;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.HURRICARROT_THROW;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.INACARROT_DEATH;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.INACARROT_FLEE;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.INACARROT_HISS;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.INHALE;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.LIVING_WOOD_BOW_BREAK;
@@ -314,6 +316,8 @@ public class ModSounds {
 		HURRICARROT_HISS = registerSound("rpgworldmod.hurricarrot_hiss");
 
 		INACARROT_HISS = registerSound("rpgworldmod.inacarrot_hiss");
+		INACARROT_DEATH = registerSound("rpgworldmod.inacarrot_death");
+		INACARROT_FLEE = registerSound("rpgworldmod.inacarrot_flee");
 
 		GOLDEN_TOKEN_FAIL = registerSound("rpgworldmod.golden_token_fail");
 

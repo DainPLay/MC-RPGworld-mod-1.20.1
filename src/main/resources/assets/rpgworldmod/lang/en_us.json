@@ -729,6 +729,8 @@
   "death.attack.stab.item": "%1$s got stabbed",
   "death.attack.bite": "%1$s became a snack for %2$s's Hurricarrot",
   "death.attack.bite.item": "%1$s became a snack for %2$s's %3$s",
+  "death.attack.inacarrot_bite": "%1$s confused coilcarrot varieties",
+  "death.attack.inacarrot_bite.player": "%1$s fed themselves to Inacarrot whilst trying to escape %2$s",
 
   "upgrade.minecraft.maskonite_upgrade": "Maskonite Upgrade",
   "trim_pattern.rpgworldmod.leaves": "Leaves Armor Trim",
@@ -823,6 +825,12 @@
   "advancements.rpgworldmod.effect_dagger.description": "Add an effect to a dagger by combining it with a lingering potion",
   "advancements.rpgworldmod.invis_backstab_kill.title": "Where Did They Go?",
   "advancements.rpgworldmod.invis_backstab_kill.description": "Kill something with a backstab and hide their body with an Invisibility affect.",
+  "advancements.rpgworldmod.grow_a_bibbit.title": "Budding",
+  "advancements.rpgworldmod.grow_a_bibbit.description": "Extract bibit from the hollow of a newly grown rie tree.",
+  "advancements.rpgworldmod.frighten_inacarrots.title": "Counterclockwise",
+  "advancements.rpgworldmod.frighten_inacarrots.description": "Frighten all the surrounding parasites by breaking coilcarrots, rather than carefully unscrewing it in a circular motion.",
+  "advancements.rpgworldmod.silk_touch_inacarrot.title": "The Biter Bit",
+  "advancements.rpgworldmod.silk_touch_inacarrot.description": "Find the parasite among coilcarrots without frightening it, and extract it using Silk Touch.",
 
   "advancements.rpgworldmod.silver_token_bramblefox.title": "Bramblefox",
   "advancements.rpgworldmod.silver_token_bibbit.title": "Bibbit",
@@ -833,6 +841,7 @@
   "advancements.rpgworldmod.silver_token_mosquito_swarm.title": "Mosquito Swarm",
   "advancements.rpgworldmod.silver_token_razorleaf.title": "Razorleaf",
   "advancements.rpgworldmod.silver_token_ent.title": "Ent",
+  "advancements.rpgworldmod.silver_token_inacarrot.title": "Inacarrot",
   "advancements.rpgworldmod.silver_token_bramblefox.description": "Silver Token",
   "advancements.rpgworldmod.silver_token_bibbit.description": "Silver Token",
   "advancements.rpgworldmod.silver_token_burr_purr.description": "Silver Token",
@@ -842,6 +851,7 @@
   "advancements.rpgworldmod.silver_token_mosquito_swarm.description": "Silver Token",
   "advancements.rpgworldmod.silver_token_razorleaf.description": "Silver Token",
   "advancements.rpgworldmod.silver_token_ent.description": "Silver Token",
+  "advancements.rpgworldmod.silver_token_inacarrot.description": "Silver Token",
 
   "advancements.rpgworldmod.golden_token_bramblefox.title": "Bramblefox",
   "advancements.rpgworldmod.golden_token_bibbit.title": "Bibbit",
@@ -852,6 +862,7 @@
   "advancements.rpgworldmod.golden_token_mosquito_swarm.title": "Mosquito Swarm",
   "advancements.rpgworldmod.golden_token_razorleaf.title": "Razorleaf",
   "advancements.rpgworldmod.golden_token_ent.title": "Ent",
+  "advancements.rpgworldmod.golden_token_inacarrot.title": "Inacarrot",
   "advancements.rpgworldmod.golden_token_bramblefox.description": "Gold Token",
   "advancements.rpgworldmod.golden_token_bibbit.description": "Gold Token",
   "advancements.rpgworldmod.golden_token_burr_purr.description": "Gold Token",
@@ -861,6 +872,7 @@
   "advancements.rpgworldmod.golden_token_mosquito_swarm.description": "Gold Token",
   "advancements.rpgworldmod.golden_token_razorleaf.description": "Gold Token",
   "advancements.rpgworldmod.golden_token_ent.description": "Gold Token",
+  "advancements.rpgworldmod.golden_token_inacarrot.description": "Gold Token",
 
   "enchantment.rpgworldmod.pitch": "Pitch",
   "enchantment.rpgworldmod.crescendo": "Crescendo",
@@ -995,6 +1007,8 @@
   "subtitles.rpgworldmod.hurricarrot_throw": "Hurricarrot accelerates",
   "subtitles.rpgworldmod.hurricarrot_hiss": "Hurricarrot pounces",
   "subtitles.rpgworldmod.inacarrot_hiss": "Inacarrot pounces",
+  "subtitles.rpgworldmod.inacarrot_death": "Inacarrot dies",
+  "subtitles.rpgworldmod.inacarrot_flee": "Inacarrot got frightened",
 
   "subtitles.rpgworldmod.armor_equip_living_wood": "Living Wood armor thunks",
   "subtitles.rpgworldmod.armor_equip_fireproof_skirt": "Fireproof Skirt rustle",

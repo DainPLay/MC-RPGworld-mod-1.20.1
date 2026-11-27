@@ -1,7 +1,7 @@
 package net.dainplay.rpgworldmod.block.custom;
 
 import net.dainplay.rpgworldmod.block.entity.custom.FairapierWiltedPlantBlockEntity;
-import net.dainplay.rpgworldmod.data.tags.ModAdvancements;
+import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
