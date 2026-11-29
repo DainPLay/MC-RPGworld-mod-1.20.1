@@ -1,6 +1,7 @@
 package net.dainplay.rpgworldmod.item.custom;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.dainplay.rpgworldmod.block.custom.WeatherClockBlock;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.item.ModItems;
 import net.minecraft.ChatFormatting;
@@ -126,6 +127,22 @@ public class ClientRPGtooltipHandler {
 						.append(Component.literal(" "))
 						.append(tooltipItem.getEffectDuration3(pStack).withStyle(ChatFormatting.BLUE));
 				pTooltip.add(effectText);
+			}
+			if (tooltipItem instanceof TooltipBlockItem blockItem && blockItem.getBlock() instanceof WeatherClockBlock) {
+				MutableComponent weatherText = tooltipItem.getWeather(pStack).withStyle(ChatFormatting.GRAY);
+				pTooltip.add(weatherText);
+				weatherText = Component.literal("- ").withStyle(ChatFormatting.GRAY)
+						.append(tooltipItem.getWeather1(pStack).withStyle(style -> style.withColor(0xFF8C2B)));
+				pTooltip.add(weatherText);
+				weatherText = Component.literal("- ").withStyle(ChatFormatting.GRAY)
+						.append(tooltipItem.getWeather2(pStack).withStyle(style -> style.withColor(0x1F96B1)));
+				pTooltip.add(weatherText);
+				weatherText = Component.literal("- ").withStyle(ChatFormatting.GRAY)
+						.append(tooltipItem.getWeather3(pStack).withStyle(style -> style.withColor(0xEFA7CD)));
+				pTooltip.add(weatherText);
+				weatherText = Component.literal("- ").withStyle(ChatFormatting.GRAY)
+						.append(tooltipItem.getWeather4(pStack).withStyle(style -> style.withColor(0x1C992F)));
+				pTooltip.add(weatherText);
 			}
 			if (tooltipItem.hasControls(pStack)) {
 				List<Component> controlsLines = getDisplayControlsWithLineBreaks(pStack, tooltipItem);

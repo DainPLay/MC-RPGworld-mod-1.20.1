@@ -45,7 +45,6 @@ public abstract class AdvancementListMixin {
 			ResourceLocation id = entry.getKey();
 			Advancement.Builder builder = entry.getValue();
 
-
 			List<ResourceLocation> fromServer = MultiParentHelper.SERVER_PARENTS.get(id);
 			if (fromServer != null && !fromServer.isEmpty()) {
 				if (builder.parentId == null) builder.parentId = fromServer.get(0);
@@ -68,13 +67,11 @@ public abstract class AdvancementListMixin {
 				MultiParentHelper.DISPLAY_ORDER_BUILDERS.put(builder, order);
 			}
 
-
-			Boolean greyscale = MultiParentHelper.GREYSCALE_IDS.get(id);
-			if (greyscale != null && !MultiParentHelper.GREYSCALE_BUILDERS.containsKey(builder)) {
-				MultiParentHelper.GREYSCALE_BUILDERS.put(builder, greyscale);
+			Integer color = MultiParentHelper.LINE_COLOR_IDS.get(id);
+			if (color != null && !MultiParentHelper.LINE_COLOR_BUILDERS.containsKey(builder)) {
+				MultiParentHelper.LINE_COLOR_BUILDERS.put(builder, color);
 			}
 		}
-
 
 		Map<ResourceLocation, Advancement.Builder> map = new HashMap<>(pAdvancements);
 		while (!map.isEmpty()) {
@@ -106,7 +103,6 @@ public abstract class AdvancementListMixin {
 					if (p != primaryParent) extraIds.add(p.getId());
 				}
 
-
 				List<ResourceLocation> builderExtras = MultiParentHelper.getExtraParents(builder);
 				if (!builderExtras.isEmpty()) {
 					MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.put(id, new ArrayList<>(builderExtras));
@@ -120,8 +116,8 @@ public abstract class AdvancementListMixin {
 				Integer builderOrder = MultiParentHelper.DISPLAY_ORDER_BUILDERS.get(builder);
 				if (builderOrder != null) MultiParentHelper.DISPLAY_ORDER_BY_ID.put(id, builderOrder);
 
-				Boolean builderGreyscale = MultiParentHelper.GREYSCALE_BUILDERS.get(builder);
-				if (builderGreyscale != null) MultiParentHelper.GREYSCALE_BY_ID.put(id, builderGreyscale);
+				Integer builderColor = MultiParentHelper.LINE_COLOR_BUILDERS.get(builder);
+				if (builderColor != null) MultiParentHelper.LINE_COLOR_BY_ID.put(id, builderColor);
 
 				if (parents.isEmpty()) {
 					this.roots.add(adv);
@@ -139,7 +135,6 @@ public abstract class AdvancementListMixin {
 				break;
 			}
 		}
-
 
 		for (Advancement adv : this.advancements.values()) {
 			List<ResourceLocation> extraIds = MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.get(adv.getId());
@@ -170,7 +165,7 @@ public abstract class AdvancementListMixin {
 		MultiParentHelper.SHOW_DEPTH_BY_ID.remove(adv.getId());
 		MultiParentHelper.EXTRA_PARENT_IDS_BY_ID.remove(adv.getId());
 		MultiParentHelper.DISPLAY_ORDER_BY_ID.remove(adv.getId());
-		MultiParentHelper.GREYSCALE_BY_ID.remove(adv.getId());
+		MultiParentHelper.LINE_COLOR_BY_ID.remove(adv.getId());
 	}
 
 	@Inject(method = "clear", at = @At("HEAD"))

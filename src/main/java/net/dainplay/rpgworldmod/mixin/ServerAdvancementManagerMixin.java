@@ -31,7 +31,7 @@ public abstract class ServerAdvancementManagerMixin {
 		MultiParentHelper.SERVER_PARENTS.clear();
 		MultiParentHelper.SHOW_DEPTH_IDS.clear();
 		MultiParentHelper.DISPLAY_ORDER_IDS.clear();
-		MultiParentHelper.GREYSCALE_IDS.clear();
+		MultiParentHelper.LINE_COLOR_IDS.clear();
 
 		for (Map.Entry<ResourceLocation, JsonElement> entry : pObject.entrySet()) {
 			JsonElement el = entry.getValue();
@@ -61,8 +61,11 @@ public abstract class ServerAdvancementManagerMixin {
 				MultiParentHelper.DISPLAY_ORDER_IDS.put(id, json.get("display_order").getAsInt());
 			}
 
-			if (json.has("greyscale") && json.get("greyscale").getAsBoolean()) {
-				MultiParentHelper.GREYSCALE_IDS.put(id, true);
+			if (json.has("line_color")) {
+				Integer color = MultiParentHelper.parseColor(json.get("line_color"));
+				if (color != null) {
+					MultiParentHelper.LINE_COLOR_IDS.put(id, color);
+				}
 			}
 		}
 	}

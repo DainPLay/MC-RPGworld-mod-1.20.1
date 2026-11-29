@@ -34,6 +34,7 @@ import net.dainplay.rpgworldmod.block.custom.StareblossomPotBlock;
 import net.dainplay.rpgworldmod.block.custom.TireBlock;
 import net.dainplay.rpgworldmod.block.custom.TreeHollowBlock;
 import net.dainplay.rpgworldmod.block.custom.TyphonBlock;
+import net.dainplay.rpgworldmod.block.custom.WeatherClockBlock;
 import net.dainplay.rpgworldmod.block.custom.WidoweedBlock;
 import net.dainplay.rpgworldmod.block.custom.YoungRazorleafBlock;
 import net.dainplay.rpgworldmod.block.entity.ModWoodTypes;
@@ -51,6 +52,7 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.BlockGetter;
@@ -108,7 +110,7 @@ public class ModBlocks {
 					.forceSolidOn().noOcclusion()));
 	public static final RegistryObject<Block> QUARTZITE_DRILL_TUSK = registerBlockWithTooltip("quartzite_drill_tusk",
 			() -> new QuartziteDrillTuskBlock(BlockBehaviour.Properties.copy(Blocks.BONE_BLOCK)
-					.forceSolidOn().mapColor(MapColor.QUARTZ).sound(SoundType.STONE).noOcclusion()));
+					.forceSolidOn().mapColor(MapColor.QUARTZ).sound(SoundType.STONE).noOcclusion()), Rarity.COMMON);
 	public static final RegistryObject<Block> BLOWER = registerFuelBlockWithTooltip("blower",
 			() -> new BlowerBlock(BlockBehaviour.Properties.copy(Blocks.PISTON).sound(SoundType.WOOD).strength(2.0f).mapColor(MapColor.GLOW_LICHEN)) {
 				@Override
@@ -126,6 +128,9 @@ public class ModBlocks {
 					return 5;
 				}
 			}, 300);
+	public static final RegistryObject<Block> WEATHER_CLOCK = registerBlockWithTooltip("weather_clock",
+			() -> new WeatherClockBlock(BlockBehaviour.Properties.copy(Blocks.PISTON).sound(SoundType.METAL).mapColor(MapColor.GOLD)
+					.noOcclusion()), Rarity.UNCOMMON);
 	public static final RegistryObject<Block> BOUND_CAMPFIRE = registerBlockWithoutBlockItem("bound_campfire",
 			() -> new BoundCampfireBlock(true, 2, BlockBehaviour.Properties.copy(Blocks.CAMPFIRE).noLootTable()));
 	public static final RegistryObject<Block> FIRE_CATCHER = BLOCKS.register("fire_catcher",
@@ -376,7 +381,7 @@ public class ModBlocks {
 	public static final RegistryObject<Block> ENT_FACE = registerBlock("ent_face",
 			() -> new EntFaceBlock(BlockBehaviour.Properties.copy(Blocks.WARPED_STEM).mapColor(MapColor.GLOW_LICHEN)));
 	public static final RegistryObject<Block> TIRE = registerBlockWithTooltip("tire",
-			() -> new TireBlock(BlockBehaviour.Properties.of().strength(0.4F).sound(new SoundType(1.0F, 1.0F, RPGSounds.TIRE_PLACE.get(), RPGSounds.TIRE_STEP.get(), RPGSounds.TIRE_PLACE.get(), RPGSounds.TIRE_HIT.get(), RPGSounds.TIRE_FALL.get()))));
+			() -> new TireBlock(BlockBehaviour.Properties.of().strength(0.4F).sound(new SoundType(1.0F, 1.0F, RPGSounds.TIRE_PLACE.get(), RPGSounds.TIRE_STEP.get(), RPGSounds.TIRE_PLACE.get(), RPGSounds.TIRE_HIT.get(), RPGSounds.TIRE_FALL.get()))), Rarity.COMMON);
 	public static final RegistryObject<Block> RIE_PLANKS = registerBlock("rie_planks",
 			() -> new Block(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).mapColor(MapColor.GLOW_LICHEN)) {
 				@Override
@@ -530,9 +535,9 @@ public class ModBlocks {
 		return toReturn;
 	}
 
-	public static <T extends Block> RegistryObject<T> registerBlockWithTooltip(String name, Supplier<T> block) {
+	public static <T extends Block> RegistryObject<T> registerBlockWithTooltip(String name, Supplier<T> block, Rarity rarity) {
 		RegistryObject<T> toReturn = BLOCKS.register(name, block);
-		registerBlockItemWithTooltip(name, toReturn);
+		registerBlockItemWithTooltip(name, toReturn, rarity);
 		return toReturn;
 	}
 
@@ -562,8 +567,8 @@ public class ModBlocks {
 		return ModItems.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
 	}
 
-	public static <T extends Block> RegistryObject<Item> registerBlockItemWithTooltip(String name, RegistryObject<T> block) {
-		return ModItems.ITEMS.register(name, () -> new TooltipBlockItem(block.get(), new Item.Properties()));
+	public static <T extends Block> RegistryObject<Item> registerBlockItemWithTooltip(String name, RegistryObject<T> block, Rarity rarity) {
+		return ModItems.ITEMS.register(name, () -> new TooltipBlockItem(block.get(), new Item.Properties().rarity(rarity)));
 	}
 
 	public static void register(IEventBus eventbus) {

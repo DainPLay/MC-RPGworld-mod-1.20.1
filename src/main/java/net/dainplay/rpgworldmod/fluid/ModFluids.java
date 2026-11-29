@@ -23,7 +23,9 @@ public class ModFluids {
 
 	public static void register(IEventBus eventBus) {
 		FLUIDS.register(eventBus);
-	}	public static final RegistryObject<FlowingFluid> SOURCE_ARBOR_FUEL = FLUIDS.register("arbor_fuel_fluid",
+	}
+
+	public static final RegistryObject<FlowingFluid> SOURCE_ARBOR_FUEL = FLUIDS.register("arbor_fuel_fluid",
 			() -> new ForgeFlowingFluid.Source(ModFluids.ARBOR_FUEL_FLUID_PROPERTIES) {
 				@Override
 				protected boolean canSpreadTo(BlockGetter level, BlockPos fromPos, BlockState fromBlockState,
@@ -63,7 +65,6 @@ public class ModFluids {
 			ModFluidTypes.ARBOR_FUEL_FLUID_TYPE, SOURCE_ARBOR_FUEL, FLOWING_ARBOR_FUEL)
 			.slopeFindDistance(1).levelDecreasePerBlock(3).block(ModBlocks.ARBOR_FUEL_BLOCK)
 			.bucket(ModItems.ARBOR_FUEL_BUCKET);
-
 
 
 }

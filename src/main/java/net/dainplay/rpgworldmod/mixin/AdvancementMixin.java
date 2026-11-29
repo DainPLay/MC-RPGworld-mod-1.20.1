@@ -53,9 +53,9 @@ public abstract class AdvancementMixin {
 			MultiParentHelper.DISPLAY_ORDER_BUILDERS.put(newBuilder, order);
 		}
 
-		Boolean greyscale = MultiParentHelper.GREYSCALE_BY_ID.get(self.getId());
-		if (greyscale != null) {
-			MultiParentHelper.GREYSCALE_BUILDERS.put(newBuilder, greyscale);
+		Integer color = MultiParentHelper.LINE_COLOR_BY_ID.get(self.getId());
+		if (color != null) {
+			MultiParentHelper.LINE_COLOR_BUILDERS.put(newBuilder, color);
 		}
 	}
 }

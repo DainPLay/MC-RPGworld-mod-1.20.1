@@ -1587,13 +1587,13 @@ public class NetherStarScrollItem extends ScrollItem {
 
 	public static class PlayerUseData {
 		private final UUID playerId;
+		private final int lastSentTick;
 		public boolean active;
 		public Vec3 lastSentBeamEndPoint;
 		public List<Vec3> lastHitEntityPositions;
 		private long startTime;
 		private int useTicks;
 		private int lastManaTick;
-		private final int lastSentTick;
 
 		public PlayerUseData(UUID playerId, long startTime) {
 			this.playerId = playerId;

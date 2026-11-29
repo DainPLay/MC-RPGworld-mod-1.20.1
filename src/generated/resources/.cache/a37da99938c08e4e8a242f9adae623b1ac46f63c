@@ -1,4 +1,4 @@
-// 1.20.1	2026-11-14T03:59:33.9107398	Tags for minecraft:damage_type mod id rpgworldmod
+
 ff08fab59b861c211655bf27b78a4f5ba96738b0 data/minecraft/tags/damage_type/always_triggers_silverfish.json
 77672e2b1d7e3b2dc01e62cdb5896bed9d0c0d3e data/minecraft/tags/damage_type/avoids_guardian_thorns.json
 1e81538cf4672dd252e0f865856f4baa68a40e56 data/minecraft/tags/damage_type/bypasses_armor.json

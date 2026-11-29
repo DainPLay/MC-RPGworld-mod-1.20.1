@@ -189,10 +189,16 @@ public class RPGSounds {
 	public static RegistryObject<SoundEvent> SPELL_ILLUSION_PILLAGER_MOVE;
 	public static RegistryObject<SoundEvent> COILCARROT_DIG;
 	public static RegistryObject<SoundEvent> COILCARROT_PULL;
+	public static RegistryObject<SoundEvent> COILCARROT_INSERT;
 	public static RegistryObject<SoundEvent> HURRICARROT_THROW;
 	public static RegistryObject<SoundEvent> HURRICARROT_SWOOSH;
 	public static RegistryObject<SoundEvent> HURRICARROT_HISS;
 	public static RegistryObject<SoundEvent> INACARROT_HISS;
 	public static RegistryObject<SoundEvent> INACARROT_DEATH;
 	public static RegistryObject<SoundEvent> INACARROT_FLEE;
+	public static RegistryObject<SoundEvent> WEATHER_CLOCK_DING;
+	public static RegistryObject<SoundEvent> WEATHER_CLOCK_SWITCH_1;
+	public static RegistryObject<SoundEvent> WEATHER_CLOCK_SWITCH_2;
+	public static RegistryObject<SoundEvent> WEATHER_CLOCK_SWITCH_3;
+	public static RegistryObject<SoundEvent> WEATHER_CLOCK_SWITCH_4;
 }

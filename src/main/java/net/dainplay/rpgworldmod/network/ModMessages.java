@@ -203,6 +203,12 @@ public class ModMessages {
 				.consumerMainThread(RainyChunkSyncPacket::handle)
 				.add();
 
+		net.messageBuilder(WeatherChunkSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+				.decoder(WeatherChunkSyncPacket::new)
+				.encoder(WeatherChunkSyncPacket::toBytes)
+				.consumerMainThread(WeatherChunkSyncPacket::handle)
+				.add();
+
 		net.messageBuilder(S2CViewEyePacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
 				.encoder(S2CViewEyePacket::encode)
 				.decoder(S2CViewEyePacket::decode)

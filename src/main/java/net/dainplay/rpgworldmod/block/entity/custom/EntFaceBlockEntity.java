@@ -79,6 +79,7 @@ public class EntFaceBlockEntity extends BlockEntity {
 	private static final int LOOKING_CYCLE_INTERVAL = 10;
 	private final List<BlockPos> relatedBlocks = new ArrayList<>();
 	private final List<BlockPos> availableLeafPositions = new ArrayList<>();
+	private final Looking[] lookingCycle = {Looking.LEFT, Looking.STRAIGHT, Looking.RIGHT, Looking.STRAIGHT};
 	private int tickCounter = 0;
 	private Direction lastFacing = Direction.NORTH;
 	private Looking lastLooking = Looking.STRAIGHT;
@@ -96,7 +97,6 @@ public class EntFaceBlockEntity extends BlockEntity {
 	private int patrolTimer = 0;
 	private int lookingCycleTimer = 0;
 	private boolean isPatrolling = false;
-	private final Looking[] lookingCycle = {Looking.LEFT, Looking.STRAIGHT, Looking.RIGHT, Looking.STRAIGHT};
 	private int currentLookingIndex = 0;
 
 	public EntFaceBlockEntity(BlockPos pWorldPosition, BlockState pBlockState) {

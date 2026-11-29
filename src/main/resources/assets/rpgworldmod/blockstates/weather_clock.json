@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=south": { "model": "rpgworldmod:block/weather_clock" },
+    "facing=north": { "model": "rpgworldmod:block/weather_clock", "y": 180 },
+    "facing=east":  { "model": "rpgworldmod:block/weather_clock", "y": 270 },
+    "facing=west":  { "model": "rpgworldmod:block/weather_clock", "y": 90 }
+  }
+}

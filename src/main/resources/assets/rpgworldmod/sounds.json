@@ -1504,5 +1504,44 @@
       }
     ],
     "subtitle": "subtitles.rpgworldmod.coilcarrot_pull"
+  },
+  "rpgworldmod.block.coilcarrot_insert": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.beehive.enter"
+      }
+    ],
+    "subtitle": "subtitles.rpgworldmod.coilcarrot_insert"
+  },
+  "rpgworldmod.block.weather_clock.ding": {
+    "sounds": [
+      "rpgworldmod:weather_clock/ding"
+    ],
+    "subtitle": "subtitles.rpgworldmod.weather_clock.ding"
+  },
+  "rpgworldmod.block.weather_clock.switch_1": {
+    "sounds": [
+      "rpgworldmod:weather_clock/switch_1"
+    ],
+    "subtitle": "subtitles.rpgworldmod.weather_clock.switch"
+  },
+  "rpgworldmod.block.weather_clock.switch_2": {
+    "sounds": [
+      "rpgworldmod:weather_clock/switch_2"
+    ],
+    "subtitle": "subtitles.rpgworldmod.weather_clock.switch"
+  },
+  "rpgworldmod.block.weather_clock.switch_3": {
+    "sounds": [
+      "rpgworldmod:weather_clock/switch_3"
+    ],
+    "subtitle": "subtitles.rpgworldmod.weather_clock.switch"
+  },
+  "rpgworldmod.block.weather_clock.switch_4": {
+    "sounds": [
+      "rpgworldmod:weather_clock/switch_4"
+    ],
+    "subtitle": "subtitles.rpgworldmod.weather_clock.switch"
   }
 }

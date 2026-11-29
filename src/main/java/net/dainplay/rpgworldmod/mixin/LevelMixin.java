@@ -1,7 +1,9 @@
 package net.dainplay.rpgworldmod.mixin;
 
 import net.dainplay.rpgworldmod.network.ClientRainyChunkData;
+import net.dainplay.rpgworldmod.network.ClientWeatherChunkData;
 import net.dainplay.rpgworldmod.util.RainyChunkManager;
+import net.dainplay.rpgworldmod.util.WeatherChunkManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -27,12 +29,41 @@ public class LevelMixin {
 		long gameTime = self.getGameTime();
 
 		if (self.isClientSide) {
-			if (ClientRainyChunkData.isRainyChunk(chunkX, chunkZ, gameTime)) {
+
+
+			if (ClientRainyChunkData.isRainyAtPos(pos.getX(), pos.getZ(), gameTime)) {
+				cir.setReturnValue(true);
+				return;
+			}
+			if (ClientWeatherChunkData.blocksPrecipitation(chunkX, chunkZ)) {
+				cir.setReturnValue(false);
+				return;
+			}
+			if (ClientWeatherChunkData.isSnowingInChunk(chunkX, chunkZ, self.isRaining())) {
+				cir.setReturnValue(false);
+				return;
+			}
+			if (ClientWeatherChunkData.shouldRainInChunk(chunkX, chunkZ, self.isRaining())) {
 				cir.setReturnValue(true);
 			}
 		} else {
-			RainyChunkManager manager = RainyChunkManager.get(self);
-			if (manager.isRainyChunk(self.dimension(), chunkX, chunkZ, gameTime)) {
+
+			RainyChunkManager rainy = RainyChunkManager.get(self);
+			if (rainy.isRainyChunk(self.dimension(), chunkX, chunkZ, gameTime)) {
+				cir.setReturnValue(true);
+				return;
+			}
+
+			WeatherChunkManager weather = WeatherChunkManager.get(self);
+			if (weather.blocksPrecipitation(self.dimension(), chunkX, chunkZ)) {
+				cir.setReturnValue(false);
+				return;
+			}
+			if (weather.isSnowingInChunk(self.dimension(), chunkX, chunkZ, self.isRaining())) {
+				cir.setReturnValue(false);
+				return;
+			}
+			if (weather.shouldRainInChunk(self.dimension(), chunkX, chunkZ, self.isRaining())) {
 				cir.setReturnValue(true);
 			}
 		}

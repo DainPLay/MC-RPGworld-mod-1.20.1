@@ -1,11 +1,13 @@
 package net.dainplay.rpgworldmod.block.custom;
 
 import net.dainplay.rpgworldmod.block.ModBlocks;
+import net.dainplay.rpgworldmod.block.entity.custom.CoilcarrotBlockEntity;
 import net.dainplay.rpgworldmod.block.entity.custom.EntFaceBlockEntity;
 import net.dainplay.rpgworldmod.block.entity.custom.TreeHollowBlockEntity;
 import net.dainplay.rpgworldmod.data.ModAdvancements;
-import net.dainplay.rpgworldmod.entity.ModEntities;
+import net.dainplay.rpgworldmod.item.ModItems;
 import net.dainplay.rpgworldmod.item.custom.EntSpawnEggItem;
+import net.dainplay.rpgworldmod.item.custom.InacarrotSpawnEggItem;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -84,6 +86,52 @@ public class TreeHollowBlock extends BaseEntityBlock {
 			if (pState.getValue(HAS_CONTENTS)) {
 				BlockEntity blockentity = pLevel.getBlockEntity(pPos);
 				TreeHollowBlockEntity TreeHollowBlockEntity = (TreeHollowBlockEntity) blockentity;
+
+				if (TreeHollowBlockEntity.getItem(0).getItem() instanceof InacarrotSpawnEggItem) {
+					if (!pLevel.isClientSide) {
+						BlockPos targetPos = pPos.relative(pState.getValue(FACING));
+						BlockState targetState = pLevel.getBlockState(targetPos);
+						BlockState coilState = ModBlocks.COILCARROTS.get().defaultBlockState();
+
+						if (targetState.canBeReplaced() && coilState.canSurvive(pLevel, targetPos)) {
+							TreeHollowBlockEntity.clearContent();
+							pLevel.playSound(null, pPos, RPGSounds.TREE_HOLLOW_GET.get(),
+									SoundSource.BLOCKS, 1.0F, 1.0F);
+
+							pLevel.setBlock(targetPos, coilState, 3);
+							if (pLevel.getBlockEntity(targetPos) instanceof CoilcarrotBlockEntity be) {
+								be.setInacarrot(true);
+								pLevel.sendBlockUpdated(targetPos, coilState, coilState, 3);
+							}
+
+							pLevel.setBlock(pPos, pState.setValue(HAS_CONTENTS, false), 2);
+							return InteractionResult.CONSUME;
+						}
+
+
+						ItemStack eggStack = TreeHollowBlockEntity.getItem(0).copy();
+						TreeHollowBlockEntity.clearContent();
+						pLevel.playSound(null, pPos, RPGSounds.TREE_HOLLOW_GET.get(),
+								SoundSource.BLOCKS, 1.0F, 1.0F);
+
+						Direction facing = pState.getValue(FACING);
+						double d0 = EntityType.ITEM.getWidth();
+						double d1 = 0.45D - d0;
+						double d2 = 1;
+						double d3 = Math.floor(pPos.getX()) + d1 + (facing == Direction.EAST ? d2 : 0) - (facing == Direction.WEST ? 0.5 : 0);
+						double d4 = Math.floor(pPos.getY()) + d1;
+						double d5 = Math.floor(pPos.getZ()) + d1 + (facing == Direction.SOUTH ? d2 : 0) - (facing == Direction.NORTH ? 0.5 : 0);
+
+						ItemEntity itementity = new ItemEntity(pLevel, d3, d4, d5, eggStack);
+						itementity.setDefaultPickUpDelay();
+						pLevel.addFreshEntity(itementity);
+
+						pLevel.setBlock(pPos, pState.setValue(HAS_CONTENTS, false), 2);
+						return InteractionResult.CONSUME;
+					}
+					return InteractionResult.SUCCESS;
+				}
+
 				if (TreeHollowBlockEntity.getItem(0).getItem() instanceof EntSpawnEggItem) {
 					if (!pLevel.isClientSide)
 						TreeHollowBlockEntity.clearContent();
@@ -91,10 +139,7 @@ public class TreeHollowBlock extends BaseEntityBlock {
 					if (pLevel.getBlockEntity(pPos) instanceof EntFaceBlockEntity be) be.wakeUp();
 				} else {
 					if (TreeHollowBlockEntity.getItem(0).getItem() instanceof SpawnEggItem) {
-						EntityType<?> eggType = ((SpawnEggItem) TreeHollowBlockEntity.getItem(0).getItem())
-								.getType(TreeHollowBlockEntity.getItem(0).getTag());
-
-						if (eggType == ModEntities.BIBBIT.get()) {
+						if (TreeHollowBlockEntity.getItem(0).getItem() == ModItems.BIBBIT_SPAWN_EGG.get()) {
 							if (pPlayer instanceof ServerPlayer serverPlayer) {
 								ModAdvancements.GROW_A_BIBBIT_TRIGGER.trigger(serverPlayer);
 							}
@@ -214,20 +259,58 @@ public class TreeHollowBlock extends BaseEntityBlock {
 		if (!pState.is(pNewState.getBlock())) {
 			BlockEntity blockentity = pLevel.getBlockEntity(pPos);
 			TreeHollowBlockEntity TreeHollowBlockEntity = (TreeHollowBlockEntity) blockentity;
-			if (TreeHollowBlockEntity.getItem(0).getItem() instanceof EntSpawnEggItem) {
-				super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
-				if (!pLevel.isClientSide)
-					TreeHollowBlockEntity.clearContent();
-				pLevel.setBlockAndUpdate(pPos, ModBlocks.ENT_FACE.get().defaultBlockState().setValue(FACING, pState.getValue(FACING)));
-				if (pLevel.getBlockEntity(pPos) instanceof EntFaceBlockEntity be) be.wakeUp();
-			} else {
-				if (TreeHollowBlockEntity.getItem(0).getItem() instanceof SpawnEggItem) {
-					dropMob(pLevel, pPos, null);
-				} else {
-					dropItem(pLevel, pPos);
-				}
-				super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
+
+			if (TreeHollowBlockEntity.getItem(0).getItem() instanceof SpawnEggItem && TreeHollowBlockEntity.getItem(0).getItem() != ModItems.ENT_SPAWN_EGG.get() && TreeHollowBlockEntity.getItem(0).getItem() != ModItems.INACARROT_SPAWN_EGG.get()) {
+				dropMob(pLevel, pPos, null);
+			} else if (TreeHollowBlockEntity.getItem(0).getItem() != ModItems.ENT_SPAWN_EGG.get() && TreeHollowBlockEntity.getItem(0).getItem() != ModItems.INACARROT_SPAWN_EGG.get()) {
+				dropItem(pLevel, pPos);
 			}
+			super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
+		}
+	}
+
+	@Override
+	public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state,
+							  @Nullable BlockEntity blockEntity, ItemStack tool) {
+		TreeHollowBlockEntity TreeHollowBlockEntity = (TreeHollowBlockEntity) blockEntity;
+
+
+		if (TreeHollowBlockEntity.getItem(0).getItem() instanceof InacarrotSpawnEggItem) {
+
+			if (!level.isClientSide) {
+				TreeHollowBlockEntity.clearContent();
+				BlockState coilState = ModBlocks.COILCARROTS.get().defaultBlockState();
+				level.setBlockAndUpdate(pos, coilState);
+				if (level.getBlockEntity(pos) instanceof CoilcarrotBlockEntity be) {
+					be.setInacarrot(true);
+					level.sendBlockUpdated(pos, coilState, coilState, 3);
+				}
+				Block.dropResources(
+						state,
+						level,
+						pos,
+						blockEntity,
+						player,
+						player.getMainHandItem()
+				);
+			}
+		} else if (TreeHollowBlockEntity.getItem(0).getItem() instanceof EntSpawnEggItem) {
+
+			if (!level.isClientSide)
+				TreeHollowBlockEntity.clearContent();
+			level.setBlockAndUpdate(pos, ModBlocks.ENT_FACE.get().defaultBlockState().setValue(FACING, state.getValue(FACING)));
+			if (level.getBlockEntity(pos) instanceof EntFaceBlockEntity be) be.wakeUp();
+
+			Block.dropResources(
+					state,
+					level,
+					pos,
+					blockEntity,
+					player,
+					player.getMainHandItem()
+			);
+		} else {
+			super.playerDestroy(level, player, pos, state, blockEntity, tool);
 		}
 	}
 

@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_platinum": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rpgworldmod:platinum_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_ember_gem": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rpgworldmod:ember_gem"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "rpgworldmod:weather_clock_from_heart_of_the_sea"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_another_recipe": {
+      "conditions": {
+        "recipe": "rpgworldmod:weather_clock_from_ember_gem"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_platinum",
+      "has_ember_gem",
+      "has_the_recipe",
+      "has_another_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "rpgworldmod:weather_clock_from_heart_of_the_sea",
+      "rpgworldmod:weather_clock_from_ember_gem"
+    ]
+  },
+  "sends_telemetry_event": false
+}

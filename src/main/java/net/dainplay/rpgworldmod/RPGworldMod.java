@@ -3,9 +3,9 @@ package net.dainplay.rpgworldmod;
 import net.dainplay.rpgworldmod.biome.RPGworldRegionProvider;
 import net.dainplay.rpgworldmod.block.ModBlocks;
 import net.dainplay.rpgworldmod.block.entity.ModBlockEntities;
-import net.dainplay.rpgworldmod.data.ModRecipeSerializers;
 import net.dainplay.rpgworldmod.data.ActionRewardHandler;
 import net.dainplay.rpgworldmod.data.ModAdvancements;
+import net.dainplay.rpgworldmod.data.ModRecipeSerializers;
 import net.dainplay.rpgworldmod.effect.BurnoutHandler;
 import net.dainplay.rpgworldmod.effect.FuelingHandler;
 import net.dainplay.rpgworldmod.effect.ModEffects;
@@ -279,6 +279,7 @@ public class RPGworldMod {
 			event.accept(ModBlocks.QUARTZITE_DRILL_TUSK);
 			event.accept(ModItems.FIRE_CATCHER_ITEM);
 			event.accept(ModBlocks.TIRE);
+			event.accept(ModBlocks.WEATHER_CLOCK);
 		}
 
 		if (event.getTab() == ModCreativeModeTab.RPGWORLD_FLORA_TAB.get()) {
@@ -572,18 +573,19 @@ public class RPGworldMod {
 		}
 
 		if (event.getTab() == ModCreativeModeTab.RPGWORLD_SPAWN_EGGS_TAB.get()) {
-			event.accept(ModItems.BIBBIT_SPAWN_EGG);
 			event.accept(ModItems.BRAMBLEFOX_SPAWN_EGG);
+			event.accept(ModItems.BIBBIT_SPAWN_EGG);
+			event.accept(ModItems.BURR_PURR_SPAWN_EGG);
 			event.accept(ModItems.MINTOBAT_SPAWN_EGG);
 			event.accept(ModItems.FIREFLANTERN_SPAWN_EGG);
-			event.accept(ModItems.BURR_PURR_SPAWN_EGG);
 			event.accept(ModItems.DRILLHOG_SPAWN_EGG);
 			event.accept(ModItems.MOSQUITO_SWARM_SPAWN_EGG);
+			event.accept(ModItems.INACARROT_SPAWN_EGG);
 			event.accept(ModItems.RAZORLEAF_SPAWN_EGG);
 			event.accept(ModItems.ENT_SPAWN_EGG);
-			event.accept(ModItems.PLATINUMFISH_SPAWN_EGG);
 			event.accept(ModItems.BHLEE_SPAWN_EGG);
 			event.accept(ModItems.MOSSFRONT_SPAWN_EGG);
+			event.accept(ModItems.PLATINUMFISH_SPAWN_EGG);
 			event.accept(ModItems.SHEENTROUT_SPAWN_EGG);
 			event.accept(ModItems.GASBASS_SPAWN_EGG);
 		}

@@ -1345,11 +1345,11 @@ public class EmberScrollItem extends ScrollItem {
 	private static class PlayerUseData {
 		private final UUID playerId;
 		private final long startTime;
+		private final int lastProjectileTick;
+		private final int lastAlterationRemovalTick;
 		private int useTicks;
 		private int lastManaTick;
-		private final int lastProjectileTick;
 		private int lastAlterationTick;
-		private final int lastAlterationRemovalTick;
 
 		public PlayerUseData(UUID playerId, long startTime) {
 			this.playerId = playerId;
@@ -1392,8 +1392,8 @@ public class EmberScrollItem extends ScrollItem {
 	private static class EmberProjectileData {
 		private final UUID ownerId;
 		private final long spawnTime;
-		private Vec3 position;
 		private final Vec3 velocity;
+		private Vec3 position;
 
 		public EmberProjectileData(UUID ownerId, Vec3 position, Vec3 velocity, long spawnTime) {
 			this.ownerId = ownerId;

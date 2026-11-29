@@ -26,6 +26,8 @@ public class ManaOverlayEventHandler implements IGuiOverlay {
 	public static final ResourceLocation ICONS = new ResourceLocation(RPGworldMod.MOD_ID, "textures/gui/icons.png");
 	private final static int UNKNOWN_VALUE = -1;
 	private static final Minecraft mc = Minecraft.getInstance();
+	private static final long lastHighlightTime = 0;
+	private static final boolean highlightIncreasing = false;
 	private static long lastManaTime = 0;
 	private static long manaBlinkTime = 0;
 	private static int lastMana = -1;
@@ -40,9 +42,7 @@ public class ManaOverlayEventHandler implements IGuiOverlay {
 	private static long fullManaBlinkEndTime = 0;
 	private static int manaBeforeSpend = -1;
 	private static int manaCostToShow = 0;
-	private static final long lastHighlightTime = 0;
 	private static float highlightAlpha = 1.0f;
-	private static final boolean highlightIncreasing = false;
 	private static int previousManaValue = UNKNOWN_VALUE;
 	private static int previousMaxManaValue = UNKNOWN_VALUE;
 	private static ManaIcon[] manaIcons = new ManaIcon[0];

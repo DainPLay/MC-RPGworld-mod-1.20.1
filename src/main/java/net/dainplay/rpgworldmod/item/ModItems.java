@@ -10,6 +10,7 @@ import net.dainplay.rpgworldmod.item.custom.BrainCoralStaffItem;
 import net.dainplay.rpgworldmod.item.custom.BubbleCoralStaffItem;
 import net.dainplay.rpgworldmod.item.custom.CheeseItem;
 import net.dainplay.rpgworldmod.item.custom.ChitinThimbleItem;
+import net.dainplay.rpgworldmod.item.custom.CoilcarrotItem;
 import net.dainplay.rpgworldmod.item.custom.CurioItem;
 import net.dainplay.rpgworldmod.item.custom.DaggerItem;
 import net.dainplay.rpgworldmod.item.custom.DoubleSidedRecordItem;
@@ -39,6 +40,7 @@ import net.dainplay.rpgworldmod.item.custom.GuitarAxItem;
 import net.dainplay.rpgworldmod.item.custom.HeartOfTheSeaScrollItem;
 import net.dainplay.rpgworldmod.item.custom.HornCoralStaffItem;
 import net.dainplay.rpgworldmod.item.custom.HurricarrotItem;
+import net.dainplay.rpgworldmod.item.custom.InacarrotSpawnEggItem;
 import net.dainplay.rpgworldmod.item.custom.LivingWoodArmorItem;
 import net.dainplay.rpgworldmod.item.custom.LivingWoodBowItem;
 import net.dainplay.rpgworldmod.item.custom.LivingWoodStaffItem;
@@ -197,7 +199,7 @@ public class ModItems {
 	public static final RegistryObject<Item> MINT_RIE_FRUIT = ITEMS.register("mint_rie_fruit",
 			() -> new ExtinguishingItem(new Item.Properties().food(ModFoods.MINT_RIE_FRUIT)));
 	public static final RegistryObject<Item> COILCARROT = ITEMS.register("coilcarrot",
-			() -> new Item(new Item.Properties().food(ModFoods.COILCARROT)));
+			() -> new CoilcarrotItem(new Item.Properties().food(ModFoods.COILCARROT)));
 	public static final RegistryObject<Item> PLATINUM_COILCARROT = ITEMS.register("platinum_coilcarrot",
 			() -> new Item(new Item.Properties().food(ModFoods.PLATINUM_COILCARROT)) {
 
@@ -286,6 +288,8 @@ public class ModItems {
 			() -> new ForgeSpawnEggItem(ModEntities.RAZORLEAF, 0xD2443F, 0x587E3C, new Item.Properties()));
 	public static final RegistryObject<Item> ENT_SPAWN_EGG = ITEMS.register("ent_spawn_egg",
 			() -> new EntSpawnEggItem(0x37352A, 0x319966, new Item.Properties()));
+	public static final RegistryObject<Item> INACARROT_SPAWN_EGG = ITEMS.register("inacarrot_spawn_egg",
+			() -> new InacarrotSpawnEggItem(0xFF8E09, 0x33BE30, new Item.Properties()));
 	public static final RegistryObject<Item> BIBBIT_SPAWN_EGG = ITEMS.register("bibbit_spawn_egg",
 			() -> new ForgeSpawnEggItem(ModEntities.BIBBIT, 0x0D3821, 0xFFFF00, new Item.Properties()));
 	public static final RegistryObject<CurioItem> LAPIS_CHARM = ITEMS.register("lapis_charm",

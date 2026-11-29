@@ -22,18 +22,18 @@ public class HealthOverlayEventHandler implements IGuiOverlay {
 	public static final ResourceLocation ICONS = new ResourceLocation(RPGworldMod.MOD_ID, "textures/gui/icons.png");
 	private final static int UNKNOWN_VALUE = -1;
 	private static final Minecraft mc = Minecraft.getInstance();
+	private static final long lastHighlightTime = 0;
+	private static final boolean highlightIncreasing = false;
+	private static final int previousBurnoutValue = UNKNOWN_VALUE;
+	private static final HeartIcon[] burnoutIcons = new HeartIcon[0];
 	static int renderHeartY = 0;
 	static int regen = -1;
 	static int[] randomOffsets = new int[1024];
-	private static final long lastHighlightTime = 0;
 	private static float highlightAlpha = 1.0f;
-	private static final boolean highlightIncreasing = false;
 	private static int previousMossValue = UNKNOWN_VALUE;
 	private static int previousMosquitoValue = UNKNOWN_VALUE;
-	private static final int previousBurnoutValue = UNKNOWN_VALUE;
 	private static HeartIcon[] heartIcons = new HeartIcon[0];
 	private static HeartIcon[] mosquitoIcons = new HeartIcon[0];
-	private static final HeartIcon[] burnoutIcons = new HeartIcon[0];
 
 	public static void drawMossHeart(GuiGraphics stack, int x, int y, int textureX, int textureY, int width, int height) {
 		stack.blit(ICONS, x, y, textureX, textureY, width, height);

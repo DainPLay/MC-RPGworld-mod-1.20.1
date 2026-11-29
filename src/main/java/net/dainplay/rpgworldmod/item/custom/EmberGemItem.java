@@ -426,8 +426,8 @@ public class EmberGemItem extends Item implements RPGtooltip, ManaCostItem, Orbi
 	private static class EmberProjectileData {
 		private final UUID ownerId;
 		private final long spawnTime;
-		private Vec3 position;
 		private final Vec3 velocity;
+		private Vec3 position;
 
 		public EmberProjectileData(UUID ownerId, Vec3 position, Vec3 velocity, long spawnTime) {
 			this.ownerId = ownerId;

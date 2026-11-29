@@ -31,6 +31,7 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.BURR_PURR_SPIN;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BURR_SPIKE_HIT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BURR_SPIKE_MISS;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.COILCARROT_DIG;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.COILCARROT_INSERT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.COILCARROT_PULL;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.DRILL;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.DRILLHOG_AMBIENT;
@@ -195,6 +196,11 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.TIRE_SWING_SWOOSH;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.TREE_HOLLOW_GET;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.TREE_HOLLOW_PUT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.TRIANGLE_DING;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.WEATHER_CLOCK_DING;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.WEATHER_CLOCK_SWITCH_1;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.WEATHER_CLOCK_SWITCH_2;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.WEATHER_CLOCK_SWITCH_3;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.WEATHER_CLOCK_SWITCH_4;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.ZAP;
 
 public class ModSounds {
@@ -362,6 +368,7 @@ public class ModSounds {
 
 		COILCARROT_DIG = registerSound("rpgworldmod.block.coilcarrot_dig");
 		COILCARROT_PULL = registerSound("rpgworldmod.block.coilcarrot_pull");
+		COILCARROT_INSERT = registerSound("rpgworldmod.block.coilcarrot_insert");
 
 		SPELL_DESTRUCTION_EMBER_START = registerSound("rpgworldmod.spell.destruction_ember_start");
 		SPELL_DESTRUCTION_EMBER_LOOP = registerSound("rpgworldmod.spell.destruction_ember_loop");
@@ -425,6 +432,12 @@ public class ModSounds {
 		SPELL_ILLUSION_PILLAGER_PREPARE = registerSound("rpgworldmod.spell.illusion_pillager_prepare");
 		SPELL_ILLUSION_PILLAGER = registerSound("rpgworldmod.spell.illusion_pillager");
 		SPELL_ILLUSION_PILLAGER_MOVE = registerSound("rpgworldmod.spell.illusion_pillager_move");
+
+		WEATHER_CLOCK_DING = registerSound("rpgworldmod.block.weather_clock.ding");
+		WEATHER_CLOCK_SWITCH_1 = registerSound("rpgworldmod.block.weather_clock.switch_1");
+		WEATHER_CLOCK_SWITCH_2 = registerSound("rpgworldmod.block.weather_clock.switch_2");
+		WEATHER_CLOCK_SWITCH_3 = registerSound("rpgworldmod.block.weather_clock.switch_3");
+		WEATHER_CLOCK_SWITCH_4 = registerSound("rpgworldmod.block.weather_clock.switch_4");
 	}
 
 	private static RegistryObject<SoundEvent> registerSound(String name) {

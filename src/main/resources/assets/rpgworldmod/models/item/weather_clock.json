@@ -1,0 +1,14 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "rpgworldmod:item/weather_clock"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "arm": 1.0
+      },
+      "model": "rpgworldmod:item/weather_clock_arm"
+    }
+  ]
+}

@@ -2030,10 +2030,10 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 		private int orbitDirection = 1;
 
 		private static final int SEARCH_RADIUS = 12;
-		private static final int SEARCH_COOLDOWN_TICKS = 40; // раз в 2 секунды
+		private static final int SEARCH_COOLDOWN_TICKS = 40; 
 		private static final double ORBIT_RADIUS = 0.5D;
 		private static final int MOVE_INTERVAL = 10;
-		private static final double MAX_START_DISTANCE_SQR = 256.0D; // 16 блоков
+		private static final double MAX_START_DISTANCE_SQR = 256.0D; 
 
 		public CircleCoilcarrotGoal(MosquitoSwarm mosquito) {
 			this.mosquito = mosquito;
@@ -2058,7 +2058,7 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 			BlockPos found = findNearestInacarrot(owner.blockPosition(), SEARCH_RADIUS);
 			if (found == null) return false;
 
-			// Начинаем кружить только если мы уже не слишком далеко от морковки
+			
 			if (mosquito.distanceToSqr(found.getX() + 0.5, found.getY() + 0.5, found.getZ() + 0.5)
 					> MAX_START_DISTANCE_SQR) {
 				return false;
@@ -2078,7 +2078,7 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 			if (owner == null) return false;
 			if (!mosquito.level().dimension().equals(owner.level().dimension())) return false;
 
-			// Если владелец ушёл от морковки слишком далеко — перестаём кружить
+			
 			double ownerDistSqr = owner.distanceToSqr(
 					targetCoilcarrot.getX() + 0.5,
 					targetCoilcarrot.getY() + 0.5,
@@ -2087,7 +2087,7 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 				return false;
 			}
 
-			// Морковка всё ещё должна быть «инакарротом» и не убегать
+			
 			BlockEntity be = mosquito.level().getBlockEntity(targetCoilcarrot);
 			if (!(be instanceof CoilcarrotBlockEntity coil) || !coil.isInacarrot() || coil.isFleeing()) {
 				return false;

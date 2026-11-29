@@ -52,7 +52,9 @@ public abstract class AdvancementBuilderMixin {
 		int depth = buf.readVarInt();
 
 		Integer displayOrder = buf.readBoolean() ? buf.readVarInt() : null;
-		boolean greyscale = buf.readBoolean();
+
+
+		Integer lineColor = buf.readBoolean() ? buf.readInt() : null;
 
 		DisplayInfo display = buf.readNullable(DisplayInfo::fromNetwork);
 		Map<String, Criterion> criteria = Criterion.criteriaFromNetwork(buf);
@@ -68,7 +70,7 @@ public abstract class AdvancementBuilderMixin {
 		for (ResourceLocation id : extras) MultiParentHelper.addExtraParent(builder, id);
 		MultiParentHelper.SHOW_DEPTH_BUILDERS.put(builder, depth);
 		if (displayOrder != null) MultiParentHelper.DISPLAY_ORDER_BUILDERS.put(builder, displayOrder);
-		if (greyscale) MultiParentHelper.GREYSCALE_BUILDERS.put(builder, true);
+		if (lineColor != null) MultiParentHelper.LINE_COLOR_BUILDERS.put(builder, lineColor);
 		cir.setReturnValue(builder);
 	}
 
@@ -88,7 +90,11 @@ public abstract class AdvancementBuilderMixin {
 		buf.writeBoolean(displayOrder != null);
 		if (displayOrder != null) buf.writeVarInt(displayOrder);
 
-		buf.writeBoolean(MultiParentHelper.isGreyscale(self));
+
+		Integer lineColor = MultiParentHelper.getLineColor(self);
+		buf.writeBoolean(lineColor != null);
+		if (lineColor != null) buf.writeInt(lineColor);
+
 		buf.writeNullable(this.display, (b, d) -> d.serializeToNetwork(b));
 		Criterion.serializeToNetwork(this.criteria, buf);
 		buf.writeVarInt(this.requirements.length);

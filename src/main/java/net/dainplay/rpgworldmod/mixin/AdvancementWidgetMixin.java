@@ -84,7 +84,6 @@ public abstract class AdvancementWidgetMixin implements IAdvancementWidgetAccess
 		return multiparents$isVisible();
 	}
 
-
 	@Unique
 	private boolean multiparents$isDone(Advancement adv) {
 		Minecraft mc = Minecraft.getInstance();
@@ -162,7 +161,6 @@ public abstract class AdvancementWidgetMixin implements IAdvancementWidgetAccess
 		return null;
 	}
 
-
 	@Inject(method = "setProgress", at = @At("TAIL"))
 	private void mp$onSetProgress(AdvancementProgress pProgress, CallbackInfo ci) {
 		if (this.tab instanceof IAdvancementTabAccess) {
@@ -239,7 +237,9 @@ public abstract class AdvancementWidgetMixin implements IAdvancementWidgetAccess
 
 		ci.cancel();
 
-		int lineColor = MultiParentHelper.isGreyscale(this.advancement) ? 0xFF5555FF : -1;
+
+		Integer customColor = MultiParentHelper.getLineColor(this.advancement);
+		int lineColor = customColor != null ? customColor : -1;
 
 		int trunkX = pX + this.x - 4;
 		for (AdvancementWidget pw : pws) {

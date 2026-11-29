@@ -297,6 +297,7 @@
   "item.rpgworldmod.drillhog_spawn_egg": "Drillhog Spawn Egg",
   "item.rpgworldmod.razorleaf_spawn_egg": "Razorleaf Spawn Egg",
   "item.rpgworldmod.ent_spawn_egg": "Ent Spawn Egg",
+  "item.rpgworldmod.inacarrot_spawn_egg": "Inacarrot Spawn Egg",
   "item.rpgworldmod.bibbit_spawn_egg": "Bibbit Spawn Egg",
   "item.rpgworldmod.platinumfish_spawn_egg": "Platinumfish Spawn Egg",
   "item.rpgworldmod.mossfront_spawn_egg": "Mossfront Spawn Egg",
@@ -434,7 +435,7 @@
   "item.rpgworldmod.nether_star_scroll.illusion.desc": "Twisting Nether",
   "item.rpgworldmod.nether_star_scroll.illusion.features": "Distorts vision of all players in a certain radius around the caster, similar to effect of passing through a Nether portal.",
   "item.rpgworldmod.nether_star_scroll.destruction": "Corrupted Beacon Spell",
-  "item.rpgworldmod.nether_star_scroll.destruction.desc": "IMA FIRIN MAH LAZER",
+  "item.rpgworldmod.nether_star_scroll.destruction.desc": "MIKU MIKU BEAM!!!",
   "item.rpgworldmod.nether_star_scroll.destruction.features": "Charges a beam in the direction caster is looking, dealing huge damage while passing through entities and transparent blocks.",
   "item.rpgworldmod.nether_star_scroll.restoration": "Beacon Spell",
   "item.rpgworldmod.nether_star_scroll.restoration.desc": "Effective",
@@ -517,6 +518,14 @@
   "block.rpgworldmod.blower": "Blower",
   "block.rpgworldmod.blower.desc": "The Blowest",
   "block.rpgworldmod.blower.features": "Generates a blowing air stream, the power of which depends on the strength of the redstone signal given to it.",
+  "block.rpgworldmod.weather_clock": "Weather Clock",
+  "block.rpgworldmod.weather_clock.desc": "All in good time",
+  "block.rpgworldmod.weather_clock.features": "Installed on a wall. Alter the weather within a radius of 5x5 chunks. If activated by a redstone signal, precipitation will fall continuously.",
+  "block.rpgworldmod.weather_clock.weather": "Possible weather:",
+  "block.rpgworldmod.weather_clock.weather_1": "Rain",
+  "block.rpgworldmod.weather_clock.weather_2": "Snow",
+  "block.rpgworldmod.weather_clock.weather_3": "Fog",
+  "block.rpgworldmod.weather_clock.weather_4": "Clear",
   "block.rpgworldmod.emulsion_block": "Emulsion Block",
   "block.rpgworldmod.arbor_fuel_block": "Arbor Fuel",
   "block.rpgworldmod.drill_tusk": "Drill Tusk",
@@ -831,6 +840,8 @@
   "advancements.rpgworldmod.frighten_inacarrots.description": "Frighten all the surrounding parasites by breaking coilcarrots, rather than carefully unscrewing it in a circular motion.",
   "advancements.rpgworldmod.silk_touch_inacarrot.title": "The Biter Bit",
   "advancements.rpgworldmod.silk_touch_inacarrot.description": "Find the parasite among coilcarrots without frightening it, and extract it using Silk Touch.",
+  "advancements.rpgworldmod.sync_weather_clock.title": "Weather Together",
+  "advancements.rpgworldmod.sync_weather_clock.description": "Synchronize Weather Clock with another Weather Clock within its range.",
 
   "advancements.rpgworldmod.silver_token_bramblefox.title": "Bramblefox",
   "advancements.rpgworldmod.silver_token_bibbit.title": "Bibbit",
@@ -998,6 +1009,7 @@
   "subtitles.rpgworldmod.arbor_fuel_emulsion": "Arbor Fuel Emulsifies",
   "subtitles.rpgworldmod.coilcarrot_dig": "Coilcarrot unscrews",
   "subtitles.rpgworldmod.coilcarrot_pull": "Coilcarrot unscrewed",
+  "subtitles.rpgworldmod.coilcarrot_insert": "Coilcarrot screwed",
 
   "subtitles.rpgworldmod.drill_spear_hit": "Drill Spear wobbles",
   "subtitles.rpgworldmod.drill_spear_hit_ground": "Drill Spear wobbles",
@@ -1040,6 +1052,9 @@
   "subtitles.rpgworldmod.friendly_ravager.dash_ready": "Ravager recovers",
 
   "subtitles.rpgworldmod.tire.bounce": "Tire vibrates",
+
+  "subtitles.rpgworldmod.weather_clock.ding": "Weather Clock strikes",
+  "subtitles.rpgworldmod.weather_clock.switch": "Weather Clock sets",
 
   "subtitles.rpgworldmod.item.living_wood_bow.tie": "Vine ties up",
   "subtitles.rpgworldmod.item.living_wood_bow.pull": "Vine pulls",

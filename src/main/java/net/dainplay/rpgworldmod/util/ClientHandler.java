@@ -9,6 +9,7 @@ import net.dainplay.rpgworldmod.item.custom.LivingWoodBowItem;
 import net.dainplay.rpgworldmod.item.custom.NetherStarScrollItem;
 import net.dainplay.rpgworldmod.network.ClientRainyChunkData;
 import net.dainplay.rpgworldmod.network.ClientVelocityStorage;
+import net.dainplay.rpgworldmod.network.ClientWeatherChunkData;
 import net.dainplay.rpgworldmod.network.EntFaceDestroyProgressPacket;
 import net.dainplay.rpgworldmod.network.ModMessages;
 import net.dainplay.rpgworldmod.particle.ModParticles;
@@ -50,6 +51,7 @@ public class ClientHandler {
 	public static void onClientTick(TickEvent.ClientTickEvent event) {
 		if (event.phase == TickEvent.Phase.END) {
 			ClientRainyChunkData.tick();
+			ClientWeatherChunkData.tick();
 			ClientEyeViewHandler.onClientTick(Minecraft.getInstance());
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player == null) return;

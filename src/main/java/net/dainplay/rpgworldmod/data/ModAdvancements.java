@@ -77,6 +77,7 @@ import net.dainplay.rpgworldmod.data.tags.SpellRestorationHeartOfTheSeaTrigger;
 import net.dainplay.rpgworldmod.data.tags.SpellRestorationNetherStarTrigger;
 import net.dainplay.rpgworldmod.data.tags.SpellRestorationPillagerTrigger;
 import net.dainplay.rpgworldmod.data.tags.SwitchFireCatherToHungryModeTrigger;
+import net.dainplay.rpgworldmod.data.tags.SyncWeatherClockTrigger;
 import net.dainplay.rpgworldmod.data.tags.UseRainSpellInEndTrigger;
 import net.dainplay.rpgworldmod.data.tags.WealdBladeGesturesTrigger;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -157,10 +158,11 @@ public class ModAdvancements {
 	public static final EffectDaggerTrigger EFFECT_DAGGER_TRIGGER = CriteriaTriggers.register(new EffectDaggerTrigger());
 	public static final InvisBackstabKillTrigger INVIS_BACKSTAB_KILL_TRIGGER = CriteriaTriggers.register(new InvisBackstabKillTrigger());
 	public static final GrowABibbitTrigger GROW_A_BIBBIT_TRIGGER = CriteriaTriggers.register(new GrowABibbitTrigger());
-	public static final SilverInacarrotTrigger SILVER_INACARROT = CriteriaTriggers.register(new SilverInacarrotTrigger());
-	public static final GoldenInacarrotTrigger GOLDEN_INACARROT = CriteriaTriggers.register(new GoldenInacarrotTrigger());
-	public static final FrightenInacarrotsTrigger FRIGHTEN_INACARROTS = CriteriaTriggers.register(new FrightenInacarrotsTrigger());
-	public static final SilkTouchInacarrotTrigger SILK_TOUCH_INACARROT = CriteriaTriggers.register(new SilkTouchInacarrotTrigger());
+	public static final SilverInacarrotTrigger SILVER_INACARROT_TRIGGER = CriteriaTriggers.register(new SilverInacarrotTrigger());
+	public static final GoldenInacarrotTrigger GOLDEN_INACARROT_TRIGGER = CriteriaTriggers.register(new GoldenInacarrotTrigger());
+	public static final FrightenInacarrotsTrigger FRIGHTEN_INACARROTS_TRIGGER = CriteriaTriggers.register(new FrightenInacarrotsTrigger());
+	public static final SilkTouchInacarrotTrigger SILK_TOUCH_INACARROT_TRIGGER = CriteriaTriggers.register(new SilkTouchInacarrotTrigger());
+	public static final SyncWeatherClockTrigger SYNC_WEATHER_CLOCK_TRIGGER = CriteriaTriggers.register(new SyncWeatherClockTrigger());
 
 	public static void init() {
 	}

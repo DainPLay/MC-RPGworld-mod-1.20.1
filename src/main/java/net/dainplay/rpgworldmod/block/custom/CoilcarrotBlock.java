@@ -17,7 +17,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -41,18 +40,17 @@ import org.jetbrains.annotations.Nullable;
 public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 	public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 3);
 	public static final int MAX_STAGE = 3;
-	private static final int FLEE_RADIUS = 25;
-
 	protected static final VoxelShape SHAPE_0 = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 8.0D, 15.0D);
 	protected static final VoxelShape SHAPE_1 = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 10.0D, 15.0D);
 	protected static final VoxelShape SHAPE_2 = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 12.0D, 15.0D);
 	protected static final VoxelShape SHAPE_3 = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D);
+	private static final int FLEE_RADIUS = 25;
 
 	public CoilcarrotBlock(Properties properties) {
 		super(properties);
 	}
 
-	private static void spawnDiggingParticles(ServerLevel level, BlockPos pos) {
+	public static void spawnDiggingParticles(ServerLevel level, BlockPos pos) {
 		BlockState belowState = level.getBlockState(pos.below());
 		if (belowState.getRenderShape() == RenderShape.INVISIBLE) {
 			belowState = Blocks.DIRT.defaultBlockState();
@@ -77,12 +75,12 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 			if (be instanceof CoilcarrotBlockEntity coil && coil.isInacarrot() && !coil.isFleeing()) {
 				if (!playedSound) {
 					level.playSound(null, origin, RPGSounds.INACARROT_FLEE.get(),
-							SoundSource.BLOCKS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
+							SoundSource.BLOCKS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F);
 					playedSound = true;
 				}
 				coil.startFleeing();
 				if (player instanceof ServerPlayer serverPlayer) {
-					ModAdvancements.FRIGHTEN_INACARROTS.trigger(serverPlayer);
+					ModAdvancements.FRIGHTEN_INACARROTS_TRIGGER.trigger(serverPlayer);
 				}
 			}
 		}
@@ -151,6 +149,9 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 		if (level.isClientSide) {
 			BlockEntity be = level.getBlockEntity(pos);
 			if (be instanceof CoilcarrotBlockEntity coil) {
+				if (coil.isInserting()) {
+					return InteractionResult.PASS;
+				}
 				if (coil.isInacarrot() && coil.getStage() >= 1 && coil.canClick(clickedSide)) {
 					return InteractionResult.SUCCESS;
 				}
@@ -166,7 +167,11 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 			return InteractionResult.PASS;
 		}
 
-		// ===== ЛОВУШКА =====
+		if (coil.isInserting()) {
+			return InteractionResult.PASS;
+		}
+
+
 		if (coil.isInacarrot() && coil.getStage() >= 1 && coil.canClick(clickedSide)) {
 			if (!(level instanceof ServerLevel serverLevel)) {
 				return InteractionResult.CONSUME;
@@ -194,7 +199,7 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 
 		if (isFinalClick) {
 			level.playSound(null, pos, RPGSounds.COILCARROT_PULL.get(),
-					SoundSource.BLOCKS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
+					SoundSource.BLOCKS, 1.0F, 1.0F);
 			level.destroyBlock(pos, false);
 			Block.popResource(level, pos, new ItemStack(ModItems.COILCARROT.get()));
 		} else {
@@ -221,18 +226,18 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 
 		if (be instanceof CoilcarrotBlockEntity coil && coil.isInacarrot()) {
 			level.playSound(null, pos, RPGSounds.INACARROT_DEATH.get(),
-					SoundSource.BLOCKS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
+					SoundSource.BLOCKS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F);
 
 			if (player instanceof ServerPlayer serverPlayer) {
-				ModAdvancements.SILVER_INACARROT.trigger(serverPlayer);
+				ModAdvancements.SILVER_INACARROT_TRIGGER.trigger(serverPlayer);
 			}
 
 			if (EnchantmentHelper.hasSilkTouch(tool)) {
 				Block.popResource(level, pos, new ItemStack(ModItems.HURRICARROT.get()));
 
 				if (player instanceof ServerPlayer serverPlayer) {
-					ModAdvancements.GOLDEN_INACARROT.trigger(serverPlayer);
-					ModAdvancements.SILK_TOUCH_INACARROT.trigger(serverPlayer);
+					ModAdvancements.GOLDEN_INACARROT_TRIGGER.trigger(serverPlayer);
+					ModAdvancements.SILK_TOUCH_INACARROT_TRIGGER.trigger(serverPlayer);
 				}
 			}
 		}

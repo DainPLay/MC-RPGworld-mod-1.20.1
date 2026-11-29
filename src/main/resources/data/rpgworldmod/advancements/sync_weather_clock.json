@@ -1,0 +1,30 @@
+{
+  "parent": "rpgworldmod:dig_flint_with_flint",
+  "criteria": {
+    "sync_weather_clock": {
+      "conditions": {},
+      "trigger": "rpgworldmod:sync_weather_clock"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.rpgworldmod.sync_weather_clock.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "rpgworldmod:weather_clock"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.rpgworldmod.sync_weather_clock.title"
+    }
+  },
+  "requirements": [
+    [
+      "sync_weather_clock"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

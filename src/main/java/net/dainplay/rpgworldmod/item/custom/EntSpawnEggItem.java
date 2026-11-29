@@ -29,11 +29,6 @@ public class EntSpawnEggItem extends ForgeSpawnEggItem {
 	@Override
 	public InteractionResult useOn(UseOnContext context) {
 		Level level = context.getLevel();
-		if (level.isClientSide) {
-			return InteractionResult.SUCCESS;
-		}
-
-		ServerLevel serverLevel = (ServerLevel) level;
 		BlockPos pos = context.getClickedPos();
 		Direction direction = context.getClickedFace();
 		BlockState blockState = level.getBlockState(pos);
@@ -43,7 +38,6 @@ public class EntSpawnEggItem extends ForgeSpawnEggItem {
 			return InteractionResult.PASS;
 		}
 
-
 		BlockPos spawnPos;
 		if (blockState.getCollisionShape(level, pos).isEmpty()) {
 			spawnPos = pos;
@@ -51,43 +45,52 @@ public class EntSpawnEggItem extends ForgeSpawnEggItem {
 			spawnPos = pos.relative(direction);
 		}
 
-		ConfiguredFeature<?, ?> treeFeature = level.registryAccess()
-				.registryOrThrow(Registries.CONFIGURED_FEATURE)
-				.get(ModConfiguredFeatures.ENT_FACE_EAST_KEY);
+
+		var featureRegistry = level.registryAccess()
+				.registry(Registries.CONFIGURED_FEATURE)
+				.orElse(null);
 
 
-		switch (level.random.nextInt(3)) {
-			case 0:
-				treeFeature = level.registryAccess()
-						.registryOrThrow(Registries.CONFIGURED_FEATURE)
-						.get(ModConfiguredFeatures.ENT_FACE_WEST_KEY);
-				break;
-			case 1:
-				treeFeature = level.registryAccess()
-						.registryOrThrow(Registries.CONFIGURED_FEATURE)
-						.get(ModConfiguredFeatures.ENT_FACE_NORTH_KEY);
-				break;
-			case 2:
-				treeFeature = level.registryAccess()
-						.registryOrThrow(Registries.CONFIGURED_FEATURE)
-						.get(ModConfiguredFeatures.ENT_FACE_SOUTH_KEY);
-				break;
-			default:
-				break;
+		if (featureRegistry == null) {
+			return level.isClientSide ? InteractionResult.PASS : InteractionResult.FAIL;
 		}
 
-		if (treeFeature != null) {
-			if (treeFeature.place(serverLevel,
-					serverLevel.getChunkSource().getGenerator(),
-					serverLevel.random,
-					spawnPos)) {
-				ItemStack stack = context.getItemInHand();
-				if (!context.getPlayer().getAbilities().instabuild) {
-					stack.shrink(1);
-				}
 
-				return InteractionResult.CONSUME;
+		boolean hasAnyFeature =
+				featureRegistry.get(ModConfiguredFeatures.ENT_FACE_EAST_KEY) != null
+						|| featureRegistry.get(ModConfiguredFeatures.ENT_FACE_WEST_KEY) != null
+						|| featureRegistry.get(ModConfiguredFeatures.ENT_FACE_NORTH_KEY) != null
+						|| featureRegistry.get(ModConfiguredFeatures.ENT_FACE_SOUTH_KEY) != null;
+
+		if (!hasAnyFeature) {
+			return InteractionResult.FAIL;
+		}
+
+
+		if (level.isClientSide) {
+			return InteractionResult.SUCCESS;
+		}
+
+
+		ServerLevel serverLevel = (ServerLevel) level;
+
+		ConfiguredFeature<?, ?> treeFeature = featureRegistry.get(ModConfiguredFeatures.ENT_FACE_EAST_KEY);
+		switch (serverLevel.random.nextInt(3)) {
+			case 0 -> treeFeature = featureRegistry.get(ModConfiguredFeatures.ENT_FACE_WEST_KEY);
+			case 1 -> treeFeature = featureRegistry.get(ModConfiguredFeatures.ENT_FACE_NORTH_KEY);
+			case 2 -> treeFeature = featureRegistry.get(ModConfiguredFeatures.ENT_FACE_SOUTH_KEY);
+		}
+
+		if (treeFeature != null
+				&& treeFeature.place(serverLevel,
+				serverLevel.getChunkSource().getGenerator(),
+				serverLevel.random,
+				spawnPos)) {
+			ItemStack stack = context.getItemInHand();
+			if (!context.getPlayer().getAbilities().instabuild) {
+				stack.shrink(1);
 			}
+			return InteractionResult.CONSUME;
 		}
 
 		return InteractionResult.FAIL;

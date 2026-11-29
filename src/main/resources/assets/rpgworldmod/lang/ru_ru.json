@@ -297,6 +297,7 @@
   "item.rpgworldmod.drillhog_spawn_egg": "Яйцо призыва теребрея",
   "item.rpgworldmod.razorleaf_spawn_egg": "Яйцо призыва бритволиста",
   "item.rpgworldmod.ent_spawn_egg": "Яйцо призыва энта",
+  "item.rpgworldmod.inacarrot_spawn_egg": "Яйцо призыва лжеркови",
   "item.rpgworldmod.bibbit_spawn_egg": "Яйцо призыва бибита",
   "item.rpgworldmod.platinumfish_spawn_egg": "Яйцо призыва платиновой рыбки",
   "item.rpgworldmod.mossfront_spawn_egg": "Яйцо призыва мохолобика",
@@ -517,6 +518,14 @@
   "block.rpgworldmod.blower": "Сдуватель",
   "block.rpgworldmod.blower.desc": "Главный воздыхатель",
   "block.rpgworldmod.blower.features": "Генерирует сдувающий поток воздуха, мощность которого зависит от силы поданного ему сигнала редстоуна.",
+  "block.rpgworldmod.weather_clock": "Погодные часы",
+  "block.rpgworldmod.weather_clock.desc": "Всему своё время",
+  "block.rpgworldmod.weather_clock.features": "Устанавливаются на стену. Меняют погоду в радиусе 5x5 чанков. Если активированы сигналом редстоуна, атомсферные осадки будут выпадать бесперерывно.",
+  "block.rpgworldmod.weather_clock.weather": "Возможная погода:",
+  "block.rpgworldmod.weather_clock.weather_1": "Дождь",
+  "block.rpgworldmod.weather_clock.weather_2": "Снегопад",
+  "block.rpgworldmod.weather_clock.weather_3": "Туман",
+  "block.rpgworldmod.weather_clock.weather_4": "Сушь",
   "block.rpgworldmod.emulsion_block": "Блок эмульсии",
   "block.rpgworldmod.arbor_fuel_block": "Древесное горючее",
   "block.rpgworldmod.drill_tusk": "Бивень с резьбой",
@@ -831,6 +840,8 @@
   "advancements.rpgworldmod.frighten_inacarrots.description": "Спугните всех окружающих паразитов, сломав штопорковь, вместо аккуратного выкручивания её по кругу.",
   "advancements.rpgworldmod.silk_touch_inacarrot.title": "Попался, который кусался",
   "advancements.rpgworldmod.silk_touch_inacarrot.description": "Найдите паразита среди штопоркови, не спугнув его, и добудьте его шёлковым касанием.",
+  "advancements.rpgworldmod.sync_weather_clock.title": "Час от часу",
+  "advancements.rpgworldmod.sync_weather_clock.description": "Синхронизируйте погодные часы с другими погодными часами в их зоне действия.",
 
   "advancements.rpgworldmod.silver_token_bramblefox.title": "Лисника",
   "advancements.rpgworldmod.silver_token_bibbit.title": "Бибит",
@@ -998,6 +1009,7 @@
   "subtitles.rpgworldmod.arbor_fuel_emulsion": "Древесное горючее эмульгирует",
   "subtitles.rpgworldmod.coilcarrot_dig": "Штопорковь выкручивается",
   "subtitles.rpgworldmod.coilcarrot_pull": "Штопорковь выкрутилась",
+  "subtitles.rpgworldmod.coilcarrot_insert": "Штопорковь вкрутилась",
 
   "subtitles.rpgworldmod.drill_spear_hit": "Бур-копьё вонзается",
   "subtitles.rpgworldmod.drill_spear_hit_ground": "Бур-копьё вонзается",
@@ -1040,6 +1052,9 @@
   "subtitles.rpgworldmod.friendly_ravager.dash_ready": "Разоритель отдохнул",
 
   "subtitles.rpgworldmod.tire.bounce": "Шина вибрирует",
+
+  "subtitles.rpgworldmod.weather_clock.ding": "Погодные часы бьют",
+  "subtitles.rpgworldmod.weather_clock.switch": "Погодные часы переводятся",
 
   "subtitles.rpgworldmod.item.living_wood_bow.tie": "Лиана привязывается",
   "subtitles.rpgworldmod.item.living_wood_bow.pull": "Лиана тянется",

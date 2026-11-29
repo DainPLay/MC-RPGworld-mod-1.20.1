@@ -1,6 +1,6 @@
 {
   "parent": "rpgworldmod:fairapier_repaired",
-  "greyscale": true,
+  "line_color": "#5555FF",
   "parents": [
     "rpgworldmod:fairapier_repaired",
     "rpgworldmod:get_depressed"

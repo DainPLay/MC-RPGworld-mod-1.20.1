@@ -3,8 +3,10 @@ package net.dainplay.rpgworldmod.util;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.dainplay.rpgworldmod.RPGworldMod;
 import net.dainplay.rpgworldmod.biome.BiomeRegistry;
+import net.dainplay.rpgworldmod.network.ClientWeatherChunkData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -22,7 +24,7 @@ public class FogEventHandler {
 
 	@SubscribeEvent
 	public static void fogColors(ViewportEvent.ComputeFogColor event) {
-		boolean flag = isInRieWeald();
+		boolean flag = shouldApplyFog();
 		if ((flag || rieFogColor > 0F) && event.getCamera().getFluidInCamera() == FogType.NONE && !(event.getCamera().getBlockAtCamera().getBlock() instanceof LiquidBlock)) {
 			final float[] realColors = {event.getRed(), event.getGreen(), event.getBlue()};
 			final float[] lerpColors = {1.0f, 1.0f, 1.0f};
@@ -46,7 +48,7 @@ public class FogEventHandler {
 
 	@SubscribeEvent
 	public static void fog(ViewportEvent.RenderFog event) {
-		boolean flag = isInRieWeald();
+		boolean flag = shouldApplyFog();
 		if ((flag || rieFog < 1F) && event.getCamera().getFluidInCamera() == FogType.NONE && !(event.getCamera().getBlockAtCamera().getBlock() instanceof LiquidBlock)) {
 			float f = 30F;
 			f = f >= event.getFarPlaneDistance() ? event.getFarPlaneDistance() : Mth.clampedLerp(f, event.getFarPlaneDistance(), rieFog);
@@ -67,10 +69,36 @@ public class FogEventHandler {
 		}
 	}
 
+
 	public static boolean isInRieWeald() {
-		return Minecraft.getInstance().level != null && Minecraft.getInstance().player != null &&
-				Minecraft.getInstance().level.getBiome(Minecraft.getInstance().player.blockPosition()).is(BiomeRegistry.RIE_WEALD)
-				&& !Minecraft.getInstance().player.hasEffect(MobEffects.BLINDNESS)
-				&& (Minecraft.getInstance().player.level().isRaining() || Minecraft.getInstance().player.level().isThundering());
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null || mc.player == null) return false;
+		if (mc.player.hasEffect(MobEffects.BLINDNESS)) return false;
+		if (!mc.level.isRaining() && !mc.level.isThundering()) return false;
+		return mc.level.getBiome(mc.player.blockPosition()).is(BiomeRegistry.RIE_WEALD);
+	}
+
+
+	public static boolean shouldApplyFog() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null || mc.player == null) return false;
+		if (mc.player.hasEffect(MobEffects.BLINDNESS)) return false;
+
+		BlockPos pos = mc.player.blockPosition();
+		int cx = pos.getX() >> 4;
+		int cz = pos.getZ() >> 4;
+		boolean raining = mc.level.isRaining() || mc.level.isThundering();
+
+		int weather = ClientWeatherChunkData.getChunkWeather(cx, cz);
+
+		if (weather == 3) {
+			return raining || ClientWeatherChunkData.hasActiveWeather3(cx, cz);
+		}
+		if (weather == 1 || weather == 2 || weather == 4) {
+			return false;
+		}
+
+
+		return mc.level.getBiome(pos).is(BiomeRegistry.RIE_WEALD) && raining;
 	}
 }

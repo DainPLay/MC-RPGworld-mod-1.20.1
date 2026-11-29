@@ -10,9 +10,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 
-/**
- * Размещает один блок Coilcarrot. С шансом 10% помечает его "inacarrot" = true.
- */
+
 public class CoilcarrotFeature extends Feature<BlockStateConfiguration> {
 
 	private static final float INACARROT_CHANCE = 0.10f;

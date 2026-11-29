@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": {
+      "tag": "forge:ingots/gold"
+    },
+    "P": {
+      "tag": "forge:ingots/platinum"
+    },
+    "E": {
+      "item": "rpgworldmod:ember_gem"
+    }
+  },
+  "pattern": [
+    " G ",
+    "GEP",
+    " P "
+  ],
+  "result": {
+    "item": "rpgworldmod:weather_clock"
+  },
+  "show_notification": true
+}

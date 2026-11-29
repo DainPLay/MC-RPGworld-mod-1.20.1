@@ -1,5 +1,6 @@
 package net.dainplay.rpgworldmod.block.entity.custom;
 
+import net.dainplay.rpgworldmod.block.custom.CoilcarrotBlock;
 import net.dainplay.rpgworldmod.block.entity.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,8 +25,15 @@ public class CoilcarrotBlockEntity extends BlockEntity {
 
 	public static final int ANIMATION_DURATION_TICKS = 10;
 	public static final int MAX_STAGE = 3;
-	/** ¼ секунды при 20 TPS. */
+
 	public static final int FLEE_ANIMATION_TICKS = 5;
+
+	public static final int INSERT_ANIMATION_TICKS = 30;
+
+	private boolean inserting = false;
+	private long insertStartTime = 0L;
+	private int insertFromStage = 0;
+	private int insertToStage = 0;
 
 	private int stage = 0;
 	private Direction expectedDirection = null;
@@ -74,6 +82,39 @@ public class CoilcarrotBlockEntity extends BlockEntity {
 			return;
 		}
 
+		if (be.inserting) {
+			if (level instanceof ServerLevel server && (level.getGameTime() & 1L) == 0L) {
+				BlockState below = server.getBlockState(pos.below());
+				if (below.isAir() || below.getRenderShape() == RenderShape.INVISIBLE) {
+					below = Blocks.DIRT.defaultBlockState();
+				}
+
+				BlockParticleOption particle = new BlockParticleOption(ParticleTypes.BLOCK, below);
+				server.sendParticles(
+						particle,
+						pos.getX() + 0.5, pos.getY() + 0.15, pos.getZ() + 0.5,
+						6,
+						0.3, 0.05, 0.3,
+						0.1
+				);
+			}
+
+			if (be.getInsertProgress() >= 1f) {
+				be.finishInsertion();
+
+				BlockState current = level.getBlockState(pos);
+				if (current.hasProperty(CoilcarrotBlock.STAGE)) {
+					level.setBlock(
+							pos,
+							current.setValue(CoilcarrotBlock.STAGE, be.getStage()),
+							3
+					);
+				}
+			}
+
+			return;
+		}
+
 		if (!be.inacarrot) return;
 		if (be.getStage() != 1) return;
 		be.chewTimer++;
@@ -103,7 +144,7 @@ public class CoilcarrotBlockEntity extends BlockEntity {
 		return fleeing;
 	}
 
-	/** Прогресс анимации побега 0..1. */
+
 	public float getFleeProgress() {
 		if (!fleeing || level == null) return 0f;
 		long elapsed = level.getGameTime() - fleeStartTime;
@@ -188,6 +229,10 @@ public class CoilcarrotBlockEntity extends BlockEntity {
 		tag.putBoolean("Inacarrot", inacarrot);
 		tag.putBoolean("Fleeing", fleeing);
 		tag.putLong("FleeStartTime", fleeStartTime);
+		tag.putBoolean("Inserting", inserting);
+		tag.putLong("InsertStartTime", insertStartTime);
+		tag.putInt("InsertFromStage", insertFromStage);
+		tag.putInt("InsertToStage", insertToStage);
 		if (expectedDirection != null) {
 			tag.putString("ExpectedDirection", expectedDirection.getName());
 		}
@@ -200,6 +245,10 @@ public class CoilcarrotBlockEntity extends BlockEntity {
 		inacarrot = tag.getBoolean("Inacarrot");
 		fleeing = tag.getBoolean("Fleeing");
 		fleeStartTime = tag.getLong("FleeStartTime");
+		inserting = tag.getBoolean("Inserting");
+		insertStartTime = tag.getLong("InsertStartTime");
+		insertFromStage = tag.getInt("InsertFromStage");
+		insertToStage = tag.getInt("InsertToStage");
 		if (tag.contains("ExpectedDirection")) {
 			expectedDirection = Direction.byName(tag.getString("ExpectedDirection"));
 		}
@@ -233,5 +282,62 @@ public class CoilcarrotBlockEntity extends BlockEntity {
 	@Override
 	public @NotNull ModelData getModelData() {
 		return ModelData.EMPTY;
+	}
+
+	public boolean isInserting() {
+		return inserting;
+	}
+
+	public int getInsertFromStage() {
+		return insertFromStage;
+	}
+
+	public int getInsertToStage() {
+		return insertToStage;
+	}
+
+	public float getInsertProgress() {
+		return getInsertProgress(0f);
+	}
+
+	public float getInsertProgress(float partialTick) {
+		if (!inserting || level == null) {
+			return 0f;
+		}
+
+		long elapsed = level.getGameTime() - insertStartTime;
+		return Mth.clamp(
+				(elapsed + partialTick) / (float) INSERT_ANIMATION_TICKS,
+				0f,
+				1f
+		);
+	}
+
+	public void startInsertion(int fromStage, int toStage) {
+		this.stage = fromStage;
+		this.insertFromStage = fromStage;
+		this.insertToStage = toStage;
+		this.inserting = true;
+		this.inacarrot = false;
+		this.fleeing = false;
+		this.chewTimer = 0;
+		this.insertStartTime = level != null ? level.getGameTime() : 0L;
+
+		this.setChanged();
+
+		if (level != null && !level.isClientSide) {
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+		}
+	}
+
+	private void finishInsertion() {
+		this.stage = this.insertToStage;
+		this.inserting = false;
+
+		this.setChanged();
+
+		if (level != null && !level.isClientSide) {
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+		}
 	}
 }

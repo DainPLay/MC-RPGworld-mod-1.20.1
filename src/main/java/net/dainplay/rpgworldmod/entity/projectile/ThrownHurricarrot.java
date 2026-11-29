@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -85,9 +86,9 @@ public class ThrownHurricarrot extends AbstractArrow {
 
 	private static final double FLIGHT_STEP = 2.5;
 	private static final double BURY_REACH_DISTANCE = 0.4;
-	/** 1 секунда при 20 TPS. */
+	
 	private static final int BURY_ANIMATION_TICKS = 20;
-	/** Глубина погружения. */
+	
 	private static final double BURY_DEPTH = 1.5;
 
 	private static final float LATCHED_SPIN_PER_TICK = 4.0F;
@@ -111,10 +112,10 @@ public class ThrownHurricarrot extends AbstractArrow {
 
 	private float spinAccumulator = 0.0F;
 
-	/** Точка, к которой нужно прилететь и закопаться. */
+	
 	@Nullable
 	private Vec3 buryTarget = null;
-	/** Позиция, с которой стартует анимация закапывания (сохраняется на весь период анимации). */
+	
 	@Nullable
 	private Vec3 buryStartPos = null;
 	private int buryTicks = 0;
@@ -139,7 +140,10 @@ public class ThrownHurricarrot extends AbstractArrow {
 		ThrownHurricarrot h = new ThrownHurricarrot(ModEntities.HURRICARROT_PROJECTILE.get(), level);
 		h.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
 		h.setHurricarrotItem(new ItemStack(ModItems.HURRICARROT.get()));
-		h.setBites((byte) 3);
+
+		boolean peaceful = level.getDifficulty() == Difficulty.PEACEFUL;
+
+		h.setBites((byte) (peaceful ? 0 : 3));
 		h.setReturning(false);
 		h.setSemiReturning(false);
 		h.setLatched(false);
@@ -148,10 +152,12 @@ public class ThrownHurricarrot extends AbstractArrow {
 		h.initialTargetingDone = true;
 		h.pickup = Pickup.DISALLOWED;
 		h.buryTarget = buryPos;
-		if (target != null) {
+
+		if (!peaceful && target != null) {
 			h.forcedTargetUUID = target.getUUID();
 			h.setTargetingFlight(true);
 		}
+
 		return h;
 	}
 
@@ -294,7 +300,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 
 		this.tickSwooshSound();
 
-		// ===== Анимация закапывания (после прилёта) =====
+		
 		if (this.isBurying()) {
 			if (this.tickBuryingAnimation()) {
 				if (!this.isRemoved()) super.tick();
@@ -302,7 +308,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 			return;
 		}
 
-		// ===== Полёт к точке закапывания =====
+		
 		if (this.buryTarget != null
 				&& !this.isLatched()
 				&& (this.isReturning() || this.isSemiReturning() || this.getBites() <= 0)) {
@@ -404,9 +410,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 		super.tick();
 	}
 
-	/**
-	 * Полёт к точке закапывания. Возвращает true если анимация/полёт ещё в процессе.
-	 */
+	
 	private boolean tickBurying() {
 		Vec3 target = this.buryTarget;
 		if (target == null) return false;
@@ -441,10 +445,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 		this.playSound(RPGSounds.INACARROT_FLEE.get(), 1.0F, (this.level().random.nextFloat() - this.level().random.nextFloat()) * 0.4F);
 	}
 
-	/**
-	 * Тик анимации: вращаемся (в рендерере) + опускаемся вниз + партиклы.
-	 * Возвращает true, пока анимация не закончилась.
-	 */
+	
 	private boolean tickBuryingAnimation() {
 		this.buryTicks++;
 		float progress = Math.min(1f, this.buryTicks / (float) BURY_ANIMATION_TICKS);

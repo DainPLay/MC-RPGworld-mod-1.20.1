@@ -91,7 +91,6 @@ public abstract class BetterAdvancementWidgetMixin implements IBetterAdvancement
 		return this.advancementProgress;
 	}
 
-
 	@Unique
 	private boolean multiparents$isDone(Advancement adv) {
 		Minecraft mc = Minecraft.getInstance();
@@ -156,7 +155,6 @@ public abstract class BetterAdvancementWidgetMixin implements IBetterAdvancement
 		return null;
 	}
 
-
 	@Inject(method = "getAdvancementProgress", at = @At("TAIL"))
 	private void mp$onSetProgress(AdvancementProgress pProgress, CallbackInfo ci) {
 		if (this.betterAdvancementTabGui instanceof IAdvancementTabAccess acc) {
@@ -213,7 +211,6 @@ public abstract class BetterAdvancementWidgetMixin implements IBetterAdvancement
 			return;
 		}
 
-
 		if (!multiparents$isVisible()) {
 			for (BetterAdvancementWidget child : this.children) {
 				child.drawConnectivity(g, pX, pY, shadow);
@@ -221,7 +218,6 @@ public abstract class BetterAdvancementWidgetMixin implements IBetterAdvancement
 			ci.cancel();
 			return;
 		}
-
 
 		List<Advancement> parentsAdv = MultiParentHelper.getAllParents(this.advancement);
 		List<BetterAdvancementWidget> pws = new ArrayList<>();
@@ -232,17 +228,16 @@ public abstract class BetterAdvancementWidgetMixin implements IBetterAdvancement
 			}
 		}
 
-
 		if (pws.size() <= 1) {
-
 			this.parent = pws.isEmpty() ? null : pws.get(0);
 			return;
 		}
 
-
 		ci.cancel();
 
-		int lineColor = MultiParentHelper.isGreyscale(this.advancement) ? 0xFF5555FF : -1;
+
+		Integer customColor = MultiParentHelper.getLineColor(this.advancement);
+		int lineColor = customColor != null ? customColor : -1;
 
 		int trunkX = pX + this.x - 4;
 		for (BetterAdvancementWidget pw : pws) {
@@ -253,7 +248,6 @@ public abstract class BetterAdvancementWidgetMixin implements IBetterAdvancement
 		for (BetterAdvancementWidget pw : pws) {
 			multiparents$drawMultiLine(g, pw, pX, pY, shadow, trunkX, lineColor);
 		}
-
 
 		for (BetterAdvancementWidget child : this.children) {
 			child.drawConnectivity(g, pX, pY, shadow);

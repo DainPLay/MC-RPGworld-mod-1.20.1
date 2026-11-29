@@ -1066,9 +1066,9 @@ public class HeartOfTheSeaScrollItem extends ScrollItem {
 
 	public static class PlayerUseData {
 		private final UUID playerId;
+		private final long startTime;
 		public UUID currentTargetUUID = null;
 		public int attackTime = 0;
-		private final long startTime;
 		private int useTicks;
 		private int lastManaTick;
 

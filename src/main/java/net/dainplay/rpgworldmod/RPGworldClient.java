@@ -29,6 +29,7 @@ import net.dainplay.rpgworldmod.render.PottedStareblossomBlockEntityRenderer;
 import net.dainplay.rpgworldmod.render.ScrollGlintItemModel;
 import net.dainplay.rpgworldmod.render.ScrollGlintItemModelSupport;
 import net.dainplay.rpgworldmod.render.StareblossomBlockEntityRenderer;
+import net.dainplay.rpgworldmod.render.WeatherClockBlockRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
@@ -465,6 +466,7 @@ public class RPGworldClient {
 		ItemBlockRenderTypes.setRenderLayer(ModBlocks.CHEESE_CAP.get(), RenderType.cutout());
 		ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_CHEESE_CAP.get(), RenderType.cutout());
 		ItemBlockRenderTypes.setRenderLayer(ModBlocks.BLOWER.get(), RenderType.cutout());
+		ItemBlockRenderTypes.setRenderLayer(ModBlocks.WEATHER_CLOCK.get(), RenderType.cutout());
 		ItemBlockRenderTypes.setRenderLayer(ModBlocks.WINGOLD_BLOCK.get(), RenderType.cutout());
 		ItemBlockRenderTypes.setRenderLayer(ModBlocks.LIVING_WOOD_LOG.get(), RenderType.cutout());
 		ItemBlockRenderTypes.setRenderLayer(ModBlocks.LIVING_WOOD_WOOD.get(), RenderType.cutout());
@@ -484,6 +486,7 @@ public class RPGworldClient {
 		BlockEntityRenderers.register(ModBlockEntities.ENT_FACE_BLOCK_ENTITY.get(), BreakingEntFaceRenderer::new);
 		BlockEntityRenderers.register(ModBlockEntities.BOUND_CAMPFIRE_BLOCK_ENTITY.get(), BoundCampfireBlockRenderer::new);
 		BlockEntityRenderers.register(ModBlockEntities.COILCARROTS_BLOCK_ENTITY.get(), CoilcarrotBlockRenderer::new);
+		BlockEntityRenderers.register(ModBlockEntities.WEATHER_CLOCK_BLOCK_ENTITY.get(), WeatherClockBlockRenderer::new);
 		CurioRenderers.register();
 
 
@@ -534,6 +537,18 @@ public class RPGworldClient {
 
 				if (tag != null && tag.contains("Growing", Tag.TAG_INT)) {
 					return (float) tag.getInt("Growing");
+				}
+				return 0.0F;
+			});
+
+			ItemProperties.register(ModBlocks.WEATHER_CLOCK.get().asItem(), new ResourceLocation("arm"), (stack, world, entity, seed) -> {
+				if (stack.isEmpty()) {
+					return 0.0F;
+				}
+				CompoundTag tag = stack.getTag();
+
+				if (tag != null && tag.contains("Arm", Tag.TAG_INT)) {
+					return (float) tag.getInt("Arm");
 				}
 				return 0.0F;
 			});

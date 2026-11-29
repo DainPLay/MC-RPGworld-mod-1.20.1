@@ -40,6 +40,36 @@ public interface RPGtooltip {
 				getSecondPredicate(item));
 	}
 
+	default MutableComponent getWeather(ItemStack item) {
+		return Component.translatable(((Item) this).getDescriptionId(item) + ".weather",
+				getFirstPredicate(item),
+				getSecondPredicate(item));
+	}
+
+	default MutableComponent getWeather1(ItemStack item) {
+		return Component.translatable(((Item) this).getDescriptionId(item) + ".weather_1",
+				getFirstPredicate(item),
+				getSecondPredicate(item));
+	}
+
+	default MutableComponent getWeather2(ItemStack item) {
+		return Component.translatable(((Item) this).getDescriptionId(item) + ".weather_2",
+				getFirstPredicate(item),
+				getSecondPredicate(item));
+	}
+
+	default MutableComponent getWeather3(ItemStack item) {
+		return Component.translatable(((Item) this).getDescriptionId(item) + ".weather_3",
+				getFirstPredicate(item),
+				getSecondPredicate(item));
+	}
+
+	default MutableComponent getWeather4(ItemStack item) {
+		return Component.translatable(((Item) this).getDescriptionId(item) + ".weather_4",
+				getFirstPredicate(item),
+				getSecondPredicate(item));
+	}
+
 	default String getFirstPredicate(ItemStack item) {
 		return "";
 	}

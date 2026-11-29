@@ -10,11 +10,10 @@ import net.dainplay.rpgworldmod.block.custom.TreeHollowBlock;
 import net.dainplay.rpgworldmod.block.custom.YoungRazorleafBlock;
 import net.dainplay.rpgworldmod.block.entity.custom.EntFaceBlockEntity;
 import net.dainplay.rpgworldmod.block.entity.custom.TreeHollowBlockEntity;
-import net.dainplay.rpgworldmod.data.tags.DepressionDeathCheck;
 import net.dainplay.rpgworldmod.data.ModAdvancements;
+import net.dainplay.rpgworldmod.data.tags.DepressionDeathCheck;
 import net.dainplay.rpgworldmod.effect.ModEffects;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
-import net.dainplay.rpgworldmod.entity.ModEntities;
 import net.dainplay.rpgworldmod.entity.projectile.ThrownHurricarrot;
 import net.dainplay.rpgworldmod.item.ModItems;
 import net.dainplay.rpgworldmod.item.custom.DaggerItem;
@@ -83,7 +82,6 @@ import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.trading.MerchantOffer;
@@ -733,11 +731,9 @@ public class ModEvents {
 			return;
 		}
 
-		if (hollowEntity.getItem(0).getItem() instanceof SpawnEggItem egg) {
-			if (egg.getType(hollowEntity.getItem(0).getTag()) == ModEntities.BIBBIT.get()) {
-				if (event.getPlayer() instanceof ServerPlayer serverPlayer) {
-					ModAdvancements.GROW_A_BIBBIT_TRIGGER.trigger(serverPlayer);
-				}
+		if (hollowEntity.getItem(0).getItem() == ModItems.BIBBIT_SPAWN_EGG.get()) {
+			if (event.getPlayer() instanceof ServerPlayer serverPlayer) {
+				ModAdvancements.GROW_A_BIBBIT_TRIGGER.trigger(serverPlayer);
 			}
 		}
 	}

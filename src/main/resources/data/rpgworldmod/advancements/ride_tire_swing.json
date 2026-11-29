@@ -1,6 +1,6 @@
 {
   "parent": "rpgworldmod:shoot_projectruffle",
-  "greyscale": true,
+  "line_color": "#5555FF",
   "parents": [
     "rpgworldmod:shoot_projectruffle",
     "rpgworldmod:get_depressed"

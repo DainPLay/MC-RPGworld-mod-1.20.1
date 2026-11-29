@@ -1199,11 +1199,11 @@ public class PillagerScrollItem extends ScrollItem {
 	}
 
 	public static class PlayerUseData {
+		private final int lastManaTick;
 		public boolean active;
 		public UUID currentTargetUUID = null;
 		public int attackTime = 0;
 		private int useTicks;
-		private final int lastManaTick;
 
 		public PlayerUseData(UUID playerId, long startTime) {
 			this.useTicks = 0;

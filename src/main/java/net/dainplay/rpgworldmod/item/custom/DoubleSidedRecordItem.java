@@ -24,6 +24,7 @@ import java.util.List;
 public class DoubleSidedRecordItem extends RecordItem implements RPGtooltip {
 	private static final String TAG_FLIP_STAGE = "flip_stage";
 	private static final String TAG_FLIP_REMAINING = "flip_remaining";
+
 	public DoubleSidedRecordItem(int analogOutput, SoundEvent sound, Properties properties, int lengthInSeconds) {
 		super(analogOutput, sound, properties, lengthInSeconds);
 	}

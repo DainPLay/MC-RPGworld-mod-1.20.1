@@ -1,6 +1,7 @@
 {
   "parent": "rpgworldmod:mossiosis_convert_mobs",
   "show_depth": 2,
+  "line_color": "#EB7114",
   "parents": [
     "rpgworldmod:mossiosis_convert_mobs",
     "rpgworldmod:fly_in_oil"
