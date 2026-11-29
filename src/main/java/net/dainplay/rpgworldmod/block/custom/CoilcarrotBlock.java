@@ -230,13 +230,13 @@ public class CoilcarrotBlock extends BushBlock implements EntityBlock {
 
 			if (player instanceof ServerPlayer serverPlayer) {
 				ModAdvancements.SILVER_INACARROT_TRIGGER.trigger(serverPlayer);
+				ModAdvancements.GOLDEN_INACARROT_TRIGGER.trigger(serverPlayer);
 			}
 
 			if (EnchantmentHelper.hasSilkTouch(tool)) {
 				Block.popResource(level, pos, new ItemStack(ModItems.HURRICARROT.get()));
 
 				if (player instanceof ServerPlayer serverPlayer) {
-					ModAdvancements.GOLDEN_INACARROT_TRIGGER.trigger(serverPlayer);
 					ModAdvancements.SILK_TOUCH_INACARROT_TRIGGER.trigger(serverPlayer);
 				}
 			}
