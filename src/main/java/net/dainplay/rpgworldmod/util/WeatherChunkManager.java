@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -106,6 +107,46 @@ public class WeatherChunkManager extends SavedData {
 		if (dimClocks != null && dimClocks.remove(pos) != null) {
 			rebuildCache(dimension);
 			setDirty();
+		}
+	}
+
+	/**
+	 * Проверяет, что все сохранённые часы реально существуют в мире, и синхронизирует
+	 * их состояние (weather/active) с блоками. Убирает "застрявшие" чанки, которые
+	 * остались в SavedData после отката мира, взрыва, /setblock и т.п.
+	 */
+	public void validateClocks(ServerLevel level) {
+		ResourceKey<Level> dimension = level.dimension();
+		Map<BlockPos, ClockInfo> dimClocks = clocks.get(dimension);
+		if (dimClocks == null || dimClocks.isEmpty()) return;
+
+		boolean changed = false;
+		Iterator<Entry<BlockPos, ClockInfo>> iter = dimClocks.entrySet().iterator();
+		while (iter.hasNext()) {
+			Entry<BlockPos, ClockInfo> entry = iter.next();
+			BlockPos pos = entry.getKey();
+			if (!level.isLoaded(pos)) continue;
+			BlockState state = level.getBlockState(pos);
+			if (!(state.getBlock() instanceof WeatherClockBlock)) {
+				pendingSyncChanges.remove(pos);
+				iter.remove();
+				changed = true;
+			} else {
+				ClockInfo info = entry.getValue();
+				int w = state.getValue(WeatherClockBlock.WEATHER);
+				boolean a = state.getValue(WeatherClockBlock.ACTIVE);
+				if (info.weather != w || info.active != a) {
+					info.weather = w;
+					info.active = a;
+					changed = true;
+				}
+			}
+		}
+
+		if (changed) {
+			rebuildCache(dimension);
+			setDirty();
+			notifyChanged(level);
 		}
 	}
 

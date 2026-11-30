@@ -20,8 +20,6 @@ public final class ClientWeatherChunkData {
 
     private ClientWeatherChunkData() {}
 
-    
-
     public static void handlePacket(WeatherChunkSyncPacket.Operation op,
                                     List<WeatherChunkSyncPacket.Entry> entries) {
         Level level = Minecraft.getInstance().level;
@@ -50,8 +48,10 @@ public final class ClientWeatherChunkData {
                     Map.Entry<Long, ChunkData> en = iter.next();
                     if (newKeys.contains(en.getKey())) continue;
                     ChunkData d = en.getValue();
-                    if (d.pendingRemove) continue;
-                    beginRemoval(d, gameTime);
+                    long k = en.getKey();
+                    int cx = (int) (k >> 32);
+                    int cz = (int) k;
+                    beginRemoval(d, gameTime, level, cx, cz, isRaining);
                 }
             }
             case ADD -> {
@@ -73,7 +73,7 @@ public final class ClientWeatherChunkData {
                     long k = key(e.chunkX, e.chunkZ);
                     ChunkData d = CHUNKS.get(k);
                     if (d == null) continue;
-                    beginRemoval(d, gameTime);
+                    beginRemoval(d, gameTime, level, e.chunkX, e.chunkZ, isRaining);
                 }
             }
         }
@@ -100,14 +100,55 @@ public final class ClientWeatherChunkData {
         }
     }
 
-    private static void beginRemoval(ChunkData d, long gameTime) {
-        if (d.pendingRemove && (!d.fading || !d.fadeIn)) return;
+    /**
+     * Начинает плавный переход чанка к ванильному состоянию, после чего чанк снимается
+     * с управления и ванильная погода продолжается без "щёлчка".
+     */
+    private static void beginRemoval(ChunkData d, long gameTime, Level level,
+                                     int chunkX, int chunkZ, boolean isRaining) {
+        if (d.pendingRemove) return;
+
+        Biome.Precipitation vp = isRaining
+                ? vanillaPrecipAt(level, chunkX, chunkZ)
+                : Biome.Precipitation.NONE;
+        boolean vanillaPrecip = vp != Biome.Precipitation.NONE;
+        boolean currentlyPrecipitating = (d.weather == 1 || d.weather == 2)
+                && (d.forceRain || isRaining);
+
         d.pendingRemove = true;
         d.forceRain = false;
         d.activeWeather3 = false;
-        d.weather = 3;
-        if (!d.fading || d.fadeIn) {
-            d.startWeightFade(gameTime, false, d.weight);
+
+        if (vanillaPrecip) {
+            int targetWeather = (vp == Biome.Precipitation.SNOW) ? 2 : 1;
+            float targetSnow = (vp == Biome.Precipitation.SNOW) ? 1f : 0f;
+            d.weather = targetWeather;
+
+            if (currentlyPrecipitating) {
+                // Чанк уже показывает осадки — нужно лишь сменить тип (дождь/снег) при необходимости
+                d.weight = 1f;
+                d.fading = false;
+                if (d.snowFraction != targetSnow) {
+                    d.startSnowFade(gameTime, targetSnow);
+                } else {
+                    d.snowFading = false;
+                }
+            } else {
+                // Чанк блокировал осадки — плавно вводим ванильные осадки
+                d.snowFraction = targetSnow;
+                d.snowStart = targetSnow;
+                d.snowTarget = targetSnow;
+                d.snowFading = false;
+                d.startWeightFade(gameTime, true, 0f);
+            }
+        } else {
+            if (currentlyPrecipitating) {
+                d.startWeightFade(gameTime, false, 1f);
+            } else {
+                d.weight = 0f;
+                d.fading = false;
+                d.snowFading = false;
+            }
         }
     }
 
@@ -140,18 +181,24 @@ public final class ClientWeatherChunkData {
         boolean wasEffective = (wasWeather == 1 || wasWeather == 2) && (wasForceRain || isRaining);
         boolean currentlyVisible = wasEffective || (wasFading && prevWeight > 0.01f);
 
-        if (newEffective && (d.weather == 1 || d.weather == 2)) {
+        // ВАЖНО: синхронизируем snowFraction ВСЕГДА, даже когда чанк не виден.
+        // Иначе при переключении weather 1 -> 2 без дождя на клиенте останется snowFraction = 0,
+        // и когда дождь начнётся, будет показан дождь вместо снега.
+        if (d.weather == 1 || d.weather == 2) {
             float targetSnow = (d.weather == 2) ? 1f : 0f;
-            if (currentlyVisible) {
-                if (d.snowTarget != targetSnow || (!d.snowFading && d.snowFraction != targetSnow)) {
-                    d.startSnowFade(gameTime, targetSnow);
-                }
-            } else {
+            if (!currentlyVisible) {
                 d.snowFraction = targetSnow;
                 d.snowStart = targetSnow;
                 d.snowTarget = targetSnow;
                 d.snowFading = false;
+            } else if (newEffective) {
+                if (d.snowTarget != targetSnow
+                        || (!d.snowFading && d.snowFraction != targetSnow)) {
+                    d.startSnowFade(gameTime, targetSnow);
+                }
             }
+            // Иначе: чанк был виден и уходит — оставляем snowFraction как есть,
+            // плавное затухание обеспечит weight fade.
         }
 
         if (wasFading) {
@@ -169,8 +216,6 @@ public final class ClientWeatherChunkData {
         else baseline = prevWeight;
         d.startWeightFade(gameTime, newEffective, baseline);
     }
-
-    
 
     public static void tick() {
         Level level = Minecraft.getInstance().level;
@@ -195,6 +240,14 @@ public final class ClientWeatherChunkData {
             if (rainingChanged && !d.forceRain && !d.pendingRemove
                     && (d.weather == 1 || d.weather == 2)) {
                 if (!d.fading || d.fadeIn != isRaining) {
+                    if (isRaining && !d.snowFading) {
+                        float targetSnow = (d.weather == 2) ? 1f : 0f;
+                        if (d.snowFraction != targetSnow) {
+                            d.snowFraction = targetSnow;
+                            d.snowStart = targetSnow;
+                            d.snowTarget = targetSnow;
+                        }
+                    }
                     d.startWeightFade(gameTime, isRaining, vanillaLevel);
                 }
             }
@@ -210,16 +263,12 @@ public final class ClientWeatherChunkData {
         rainLevel = Math.min(1.0F, totalWeight / 25.0F);
     }
 
-    
-
-    
     public static int getChunkWeather(int chunkX, int chunkZ) {
         ChunkData d = CHUNKS.get(key(chunkX, chunkZ));
         if (d == null || d.pendingRemove) return -1;
         return d.weather;
     }
 
-    
     public static boolean hasActiveWeather3(int chunkX, int chunkZ) {
         ChunkData d = CHUNKS.get(key(chunkX, chunkZ));
         return d != null && !d.pendingRemove && d.activeWeather3;
@@ -235,7 +284,7 @@ public final class ClientWeatherChunkData {
         if (d.weather == 2) return false;
         if (d.weather != 1) return false;
         if (d.snowFraction >= 0.999f) return false;
-        if (d.fading) return true;
+        if (d.fading) return d.weight > 0f;
         if (d.forceRain) return true;
         return isRaining;
     }
@@ -244,14 +293,14 @@ public final class ClientWeatherChunkData {
         ChunkData d = CHUNKS.get(key(chunkX, chunkZ));
         if (d == null) return false;
         if (d.weather != 2) return false;
-        if (d.fading) return true;
+        if (d.fading) return d.weight > 0f;
         return d.forceRain || isRaining;
     }
 
     public static boolean shouldPrecipitateInChunk(int chunkX, int chunkZ, boolean isRaining) {
         ChunkData d = CHUNKS.get(key(chunkX, chunkZ));
         if (d == null) return false;
-        if (d.fading) return true;
+        if (d.fading) return d.weight > 0f;
         if (d.weather != 1 && d.weather != 2) return false;
         if (d.forceRain) return true;
         return isRaining;
@@ -259,7 +308,10 @@ public final class ClientWeatherChunkData {
 
     public static boolean blocksPrecipitation(int chunkX, int chunkZ) {
         ChunkData d = CHUNKS.get(key(chunkX, chunkZ));
-        return d != null && (d.weather == 3 || d.weather == 4);
+        if (d == null) return false;
+        // Во время fade-in/fade-out не блокируем — иначе исчезает плавность
+        if (d.fading) return false;
+        return d.weather == 3 || d.weather == 4;
     }
 
     public static boolean allowsRainyChunkOverlay(int chunkX, int chunkZ) {
@@ -333,8 +385,6 @@ public final class ClientWeatherChunkData {
         return biome.getPrecipitationAt(pos);
     }
 
-    
-
     private static class ChunkData {
         int weather = 3;
         boolean forceRain = false;
@@ -381,7 +431,7 @@ public final class ClientWeatherChunkData {
                     float eased = progress * progress * (3f - 2f * progress);
                     weight = startWeight + (targetWeight - startWeight) * eased;
                 }
-            } else {
+            } else if (!pendingRemove) {
                 weight = forceRain ? 1.0f : 0.0f;
             }
 
@@ -398,8 +448,13 @@ public final class ClientWeatherChunkData {
             }
         }
 
+        /**
+         * Чанк считается "удалённым" только когда завершились все анимации.
+         * Значение weight на этот момент уже соответствует ванильному состоянию,
+         * поэтому переход из управляемого режима в ванильный происходит бесшовно.
+         */
         boolean isExpired() {
-            return pendingRemove && !fading && !snowFading && weight <= 0.0f;
+            return pendingRemove && !fading && !snowFading;
         }
     }
 }

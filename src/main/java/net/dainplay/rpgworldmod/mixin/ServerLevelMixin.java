@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import java.util.function.Supplier;
 
-@Mixin(ServerLevel.class)
+@Mixin(value = ServerLevel.class, priority = 900)
 public class ServerLevelMixin {
 
 	@ModifyVariable(method = "tickChunk", at = @At("STORE"), ordinal = 0)

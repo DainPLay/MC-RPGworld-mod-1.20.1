@@ -2,7 +2,9 @@ package net.dainplay.rpgworldmod.util;
 
 import net.dainplay.rpgworldmod.network.ModMessages;
 import net.dainplay.rpgworldmod.network.WeatherChunkSyncPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -21,6 +23,9 @@ public class WeatherChunkSyncEvents {
 	}
 
 	private static void sync(ServerPlayer player) {
+		if (player.level() instanceof ServerLevel sl && sl.dimension() == Level.OVERWORLD) {
+			WeatherChunkManager.get(sl).validateClocks(sl);
+		}
 		WeatherChunkManager manager = WeatherChunkManager.get(player.level());
 		var entries = manager.getAllChunks(player.level().dimension());
 		ModMessages.sendToPlayer(new WeatherChunkSyncPacket(

@@ -48,7 +48,8 @@
     "ZombieMixin",
     "ZombifiedPiglinMixin",
     "compat.betteradvancements.BetterAdvancementTabMixin",
-    "compat.betteradvancements.BetterAdvancementWidgetMixin"
+    "compat.betteradvancements.BetterAdvancementWidgetMixin",
+    "compat.snowrealmagic.SnowRealMagicWorldTickHandlerMixin"
   ],
   "client": [
     "AbstractContainerScreenMixin",
