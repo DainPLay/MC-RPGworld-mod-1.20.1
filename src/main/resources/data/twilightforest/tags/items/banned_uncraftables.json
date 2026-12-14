@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "rpgworldmod:blaze_staff",
+    "rpgworldmod:bubble_coral_staff",
+    "rpgworldmod:brain_coral_staff",
+    "rpgworldmod:fire_coral_staff",
+    "rpgworldmod:horn_coral_staff",
+    "rpgworldmod:tube_coral_staff",
+    "rpgworldmod:living_wood_staff",
+    "rpgworldmod:sculk_staff",
+    "rpgworldmod:ember_scroll",
+    "rpgworldmod:heart_of_the_sea_scroll",
+    "rpgworldmod:ender_eye_scroll",
+    "rpgworldmod:pillager_scroll",
+    "rpgworldmod:nether_star_scroll"
+  ]
+}

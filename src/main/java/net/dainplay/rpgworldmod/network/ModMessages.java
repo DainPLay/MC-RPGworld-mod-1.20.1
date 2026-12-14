@@ -268,6 +268,18 @@ public class ModMessages {
 				.encoder(MirroringSeedSyncPacket::toBytes)
 				.consumerMainThread(MirroringSeedSyncPacket::handle)
 				.add();
+
+		net.messageBuilder(SyncBottomlessStonePacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+				.decoder(SyncBottomlessStonePacket::new)
+				.encoder(SyncBottomlessStonePacket::toBytes)
+				.consumerMainThread(SyncBottomlessStonePacket::handle)
+				.add();
+
+		net.messageBuilder(C2SForceSyncBottomlessStonePacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+				.decoder(C2SForceSyncBottomlessStonePacket::new)
+				.encoder(C2SForceSyncBottomlessStonePacket::toBytes)
+				.consumerMainThread(C2SForceSyncBottomlessStonePacket::handle)
+				.add();
 	}
 
 	public static <MSG> void sendToServer(MSG message) {

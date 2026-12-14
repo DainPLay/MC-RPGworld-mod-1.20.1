@@ -1,0 +1,33 @@
+{
+  "parent": "rpgworldmod:kill_pebble_size_4",
+  "criteria": {
+    "fill_bottomless_stone": {
+      "conditions": {},
+      "trigger": "rpgworldmod:fill_bottomless_stone"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.rpgworldmod.fill_bottomless_stone.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "rpgworldmod:bottomless_stone"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.rpgworldmod.fill_bottomless_stone.title"
+    }
+  },
+  "requirements": [
+    [
+      "fill_bottomless_stone"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  },
+  "sends_telemetry_event": true
+}

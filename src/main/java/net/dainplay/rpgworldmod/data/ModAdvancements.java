@@ -13,6 +13,7 @@ import net.dainplay.rpgworldmod.data.tags.EatSweetsParanoidTrigger;
 import net.dainplay.rpgworldmod.data.tags.EffectDaggerTrigger;
 import net.dainplay.rpgworldmod.data.tags.FeedTireToRazorleafTrigger;
 import net.dainplay.rpgworldmod.data.tags.FeedZombieToRazorleafTrigger;
+import net.dainplay.rpgworldmod.data.tags.FillBottomlessStoneTrigger;
 import net.dainplay.rpgworldmod.data.tags.FindRieWealdFirstTrigger;
 import net.dainplay.rpgworldmod.data.tags.FlyInOilTrigger;
 import net.dainplay.rpgworldmod.data.tags.FrightenInacarrotsTrigger;
@@ -165,6 +166,7 @@ public class ModAdvancements {
 	public static final SilkTouchInacarrotTrigger SILK_TOUCH_INACARROT_TRIGGER = CriteriaTriggers.register(new SilkTouchInacarrotTrigger());
 	public static final SyncWeatherClockTrigger SYNC_WEATHER_CLOCK_TRIGGER = CriteriaTriggers.register(new SyncWeatherClockTrigger());
 	public static final GoldenKillPebbleTrigger GOLDEN_KILL_PEBBLE_TRIGGER = CriteriaTriggers.register(new GoldenKillPebbleTrigger());
+	public static final FillBottomlessStoneTrigger FILL_BOTTOMLESS_STONE_TRIGGER = CriteriaTriggers.register(new FillBottomlessStoneTrigger());
 
 	public static void init() {
 	}

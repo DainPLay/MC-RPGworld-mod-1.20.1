@@ -14,6 +14,8 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.BHLEE_FLOP;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BHLEE_HURT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BIBBIT_DEATH;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BIBBIT_HURT;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_EXTRACT;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_INSERT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BRAMBLEFOX_AGGRO;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BRAMBLEFOX_AMBIENT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BRAMBLEFOX_DEATH;
@@ -109,6 +111,7 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.PARALISED;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.PEBBLE_FUSION;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.PEBBLE_HURT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.PEBBLE_POOF;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.PEBBLE_SPLIT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.PLATINUMFISH_AMBIENT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.PLATINUMFISH_DEATH;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.PLATINUMFISH_FLOP;
@@ -445,6 +448,10 @@ public class ModSounds {
 		PEBBLE_FUSION = registerSound("rpgworldmod.pebble.fusion");
 		PEBBLE_POOF = registerSound("rpgworldmod.pebble.poof");
 		PEBBLE_HURT = registerSound("rpgworldmod.pebble.hurt");
+		PEBBLE_SPLIT = registerSound("rpgworldmod.pebble.split");
+
+		BOTTOMLESS_STONE_INSERT = registerSound("rpgworldmod.bottomless_stone.insert");
+		BOTTOMLESS_STONE_EXTRACT = registerSound("rpgworldmod.bottomless_stone.extract");
 	}
 
 	private static RegistryObject<SoundEvent> registerSound(String name) {

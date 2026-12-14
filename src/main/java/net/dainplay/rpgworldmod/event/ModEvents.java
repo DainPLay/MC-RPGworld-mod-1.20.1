@@ -16,6 +16,7 @@ import net.dainplay.rpgworldmod.effect.ModEffects;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.entity.projectile.ThrownHurricarrot;
 import net.dainplay.rpgworldmod.item.ModItems;
+import net.dainplay.rpgworldmod.item.custom.BottomlessStoneItem;
 import net.dainplay.rpgworldmod.item.custom.DaggerItem;
 import net.dainplay.rpgworldmod.item.custom.EmptyScrollItem;
 import net.dainplay.rpgworldmod.item.custom.EnderEyeScrollItem;
@@ -29,6 +30,7 @@ import net.dainplay.rpgworldmod.item.custom.SculkStaffItem;
 import net.dainplay.rpgworldmod.item.custom.StaffItem;
 import net.dainplay.rpgworldmod.item.custom.WealdBladeItem;
 import net.dainplay.rpgworldmod.network.BoundEntitySyncPacket;
+import net.dainplay.rpgworldmod.network.ClientBottomlessStoneData;
 import net.dainplay.rpgworldmod.network.IllusionForceDataSyncS2CPacket;
 import net.dainplay.rpgworldmod.network.IsManaRegenBlockedDataSyncS2CPacket;
 import net.dainplay.rpgworldmod.network.ManaDataSyncS2CPacket;
@@ -41,6 +43,7 @@ import net.dainplay.rpgworldmod.network.PlayerManaProvider;
 import net.dainplay.rpgworldmod.network.PlayerSculkStaffCD;
 import net.dainplay.rpgworldmod.network.PlayerSculkStaffCDProvider;
 import net.dainplay.rpgworldmod.network.SculkStaffCDDataSyncS2CPacket;
+import net.dainplay.rpgworldmod.network.SyncBottomlessStonePacket;
 import net.dainplay.rpgworldmod.network.TotemEffectPacket;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;
 import net.dainplay.rpgworldmod.util.BoundEntityHelper;
@@ -94,6 +97,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.GrindstoneEvent;
@@ -279,8 +283,16 @@ public class ModEvents {
 	}
 
 	@SubscribeEvent
+	public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+		if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+			syncToPlayer(serverPlayer);
+		}
+	}
+
+	@SubscribeEvent
 	public static void onPlayerJoinWorld(PlayerEvent.PlayerLoggedInEvent event) {
 		if (event.getEntity() instanceof ServerPlayer player) {
+			syncToPlayer(player);
 			player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
 				mana.recalculateMaxMana(player);
 				ModMessages.sendToPlayer(new ManaDataSyncS2CPacket(mana.getMana()), player);
@@ -308,6 +320,9 @@ public class ModEvents {
 
 	@SubscribeEvent
 	public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+		if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+			syncToPlayer(serverPlayer);
+		}
 		if (event.isEndConquered()) return;
 		if (event.getEntity() instanceof ServerPlayer player) {
 			player.getServer().execute(() -> {
@@ -993,6 +1008,17 @@ public class ModEvents {
 		if (!level.isClientSide()) {
 			RemoteOpenContainerRegistry.removeAllForLevel(level);
 		}
+	}
+
+	private static void syncToPlayer(ServerPlayer player) {
+		ItemStack template = BottomlessStoneItem.getStoredTemplate(player).orElse(ItemStack.EMPTY);
+		long count = BottomlessStoneItem.getStoredCount(player);
+		ModMessages.sendToPlayer(new SyncBottomlessStonePacket(template, count), player);
+	}
+
+	@SubscribeEvent
+	public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+		ClientBottomlessStoneData.clear();
 	}
 
 }

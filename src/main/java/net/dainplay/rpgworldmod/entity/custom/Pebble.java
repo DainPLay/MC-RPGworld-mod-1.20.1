@@ -56,6 +56,8 @@ import java.util.UUID;
 
 public class Pebble extends Monster implements NeutralMob {
 	public static final int ANIMATION_DURATION = 20;
+	public static final int SPLIT_GLOW_DURATION = 10;
+
 	private static final EntityDataAccessor<Boolean> DATA_DEALT_DAMAGE = SynchedEntityData.defineId(Pebble.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> DATA_MODEL = SynchedEntityData.defineId(Pebble.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_SIZE = SynchedEntityData.defineId(Pebble.class, EntityDataSerializers.INT);
@@ -65,12 +67,20 @@ public class Pebble extends Monster implements NeutralMob {
 	private static final EntityDataAccessor<Integer> DATA_SPAWN_TICKS = SynchedEntityData.defineId(Pebble.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_MERGE_TARGET_ID = SynchedEntityData.defineId(Pebble.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_MERGE_SLOT = SynchedEntityData.defineId(Pebble.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> DATA_SPLIT_GLOW_TICKS = SynchedEntityData.defineId(Pebble.class, EntityDataSerializers.INT);
+
 	private static final String TAG_ANGER_TIME = "AngerTime";
 	private static final String TAG_ANGER_END = "AngerEnd";
 	private static final int FLEE_DURATION = 200;
+
 	private UUID persistentAngerTarget;
 	private int remainingPersistentAngerTime;
 	private int fleeTicks = 0;
+
+	// Небольшое откидывание при разделении (только серверная логика)
+	private int splitKnockbackTicks = 0;
+	private double splitKnockbackDirX = 0.0;
+	private double splitKnockbackDirZ = 0.0;
 
 	public Pebble(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
@@ -117,6 +127,17 @@ public class Pebble extends Monster implements NeutralMob {
 				&& !level.getLevelData().isRaining()
 				&& !level.getLevelData().isThundering()
 				&& level.getBlockState(pos.below()).isSolid();
+	}
+
+	@Override
+	public int getExperienceReward() {
+		return switch (getSize()) {
+			case 1 -> 1;
+			case 2 -> 2;
+			case 3 -> 5;
+			case 4 -> 10;
+			default -> 1;
+		};
 	}
 
 	public int getSize() {
@@ -212,6 +233,7 @@ public class Pebble extends Monster implements NeutralMob {
 		this.entityData.define(DATA_SPAWN_TICKS, 0);
 		this.entityData.define(DATA_MERGE_TARGET_ID, -1);
 		this.entityData.define(DATA_MERGE_SLOT, 0);
+		this.entityData.define(DATA_SPLIT_GLOW_TICKS, 0);
 	}
 
 	@Override
@@ -235,6 +257,18 @@ public class Pebble extends Monster implements NeutralMob {
 
 	public boolean isSpawning() {
 		return this.entityData.get(DATA_SPAWNING);
+	}
+
+	public boolean isSplitGlowing() {
+		return this.entityData.get(DATA_SPLIT_GLOW_TICKS) > 0;
+	}
+
+	public float getSplitGlowAlpha() {
+		return Mth.clamp(this.entityData.get(DATA_SPLIT_GLOW_TICKS) / (float) SPLIT_GLOW_DURATION, 0.0F, 1.0F);
+	}
+
+	public void startSplitGlow() {
+		this.entityData.set(DATA_SPLIT_GLOW_TICKS, SPLIT_GLOW_DURATION);
 	}
 
 	public boolean isInAnimation() {
@@ -344,6 +378,7 @@ public class Pebble extends Monster implements NeutralMob {
 			}
 			this.entityData.set(DATA_MERGE_TICKS, Math.max(0, t));
 		}
+
 		if (this.isSpawning()) {
 			int t = this.entityData.get(DATA_SPAWN_TICKS) - 1;
 			this.entityData.set(DATA_SPAWN_TICKS, Math.max(0, t));
@@ -352,6 +387,13 @@ public class Pebble extends Monster implements NeutralMob {
 				this.setNoAi(false);
 				this.setInvulnerable(false);
 				this.setNoGravity(false);
+			}
+		}
+
+		if (!this.level().isClientSide) {
+			int glowTicks = this.entityData.get(DATA_SPLIT_GLOW_TICKS);
+			if (glowTicks > 0) {
+				this.entityData.set(DATA_SPLIT_GLOW_TICKS, glowTicks - 1);
 			}
 		}
 
@@ -366,6 +408,19 @@ public class Pebble extends Monster implements NeutralMob {
 	}
 
 	@Override
+	public void aiStep() {
+		super.aiStep();
+		if (!this.level().isClientSide && this.splitKnockbackTicks > 0) {
+			Vec3 dm = this.getDeltaMovement();
+			this.setDeltaMovement(
+					dm.x + this.splitKnockbackDirX * 0.04,
+					dm.y,
+					dm.z + this.splitKnockbackDirZ * 0.04);
+			this.splitKnockbackTicks--;
+		}
+	}
+
+	@Override
 	public void addAdditionalSaveData(CompoundTag tag) {
 		super.addAdditionalSaveData(tag);
 		tag.putInt("PebbleModel", this.getModel());
@@ -375,9 +430,9 @@ public class Pebble extends Monster implements NeutralMob {
 		tag.putInt("FleeTicks", this.fleeTicks);
 		tag.putBoolean("Dealt damage", this.entityData.get(DATA_DEALT_DAMAGE));
 
-
 		tag.putBoolean("PebbleMerging", this.isMerging());
 		tag.putBoolean("PebbleSpawning", this.isSpawning());
+		tag.putInt("SplitGlowTicks", this.entityData.get(DATA_SPLIT_GLOW_TICKS));
 	}
 
 	@Override
@@ -390,9 +445,11 @@ public class Pebble extends Monster implements NeutralMob {
 		this.fleeTicks = tag.getInt("FleeTicks");
 		this.entityData.set(DATA_DEALT_DAMAGE, tag.getBoolean("Dealt damage"));
 
+		if (tag.contains("SplitGlowTicks")) {
+			this.entityData.set(DATA_SPLIT_GLOW_TICKS, tag.getInt("SplitGlowTicks"));
+		}
 
 		if (tag.getBoolean("PebbleMerging")) {
-
 			this.entityData.set(DATA_MERGING, true);
 			this.entityData.set(DATA_MERGE_TICKS, 1);
 			this.setNoAi(true);
@@ -400,8 +457,6 @@ public class Pebble extends Monster implements NeutralMob {
 			this.getNavigation().stop();
 			this.setDeltaMovement(0, this.getDeltaMovement().y, 0);
 		} else if (tag.getBoolean("PebbleSpawning")) {
-
-
 			this.entityData.set(DATA_SPAWNING, true);
 			this.entityData.set(DATA_SPAWN_TICKS, 1);
 			this.setNoAi(true);
@@ -486,11 +541,7 @@ public class Pebble extends Monster implements NeutralMob {
 
 	private void splitIntoSize1() {
 		if (!level().isClientSide) {
-			ServerLevel serverLevel = (ServerLevel) level();
-			serverLevel.sendParticles(ModParticles.SUMMON_REVOKE.get(),
-					getX(), getY() + getBbHeight() / 2.0, getZ(),
-					1, 0, 0, 0, 0);
-			this.playSound(RPGSounds.PEBBLE_POOF.get(), 1.0F, 1.0F);
+			this.playSound(RPGSounds.PEBBLE_SPLIT.get(), 1.0F, 1.0F);
 		}
 
 		int[] childModels;
@@ -510,6 +561,17 @@ public class Pebble extends Monster implements NeutralMob {
 			child.setModel(m);
 			child.setHealth(child.getMaxHealth());
 			child.startFleeing();
+			child.startSplitGlow();
+
+			// Небольшое откидывание в случайном направлении от центра
+			double angle = this.random.nextDouble() * Math.PI * 2.0;
+			double dirX = Math.cos(angle);
+			double dirZ = Math.sin(angle);
+			child.splitKnockbackDirX = dirX;
+			child.splitKnockbackDirZ = dirZ;
+			child.splitKnockbackTicks = 4;
+			child.setDeltaMovement(dirX * 0.15, 0.1, dirZ * 0.15);
+
 			this.level().addFreshEntity(child);
 		}
 		this.discard();
@@ -544,7 +606,6 @@ public class Pebble extends Monster implements NeutralMob {
 
 		this.startMerging(merged.getId(), 0);
 		other.startMerging(merged.getId(), 1);
-
 
 		float pitch = 1.0F + (this.getRandom().nextFloat() - 0.5F) * 0.4F;
 		this.playSound(RPGSounds.PEBBLE_FUSION.get(), 1.0F, pitch);
@@ -796,7 +857,6 @@ public class Pebble extends Monster implements NeutralMob {
 				return;
 			}
 
-
 			double mergeDist = Pebble.this.getBbWidth() * 0.5
 					+ partner.getBbWidth() * 0.5
 					+ 0.4;
@@ -811,7 +871,6 @@ public class Pebble extends Monster implements NeutralMob {
 			double distSq = dx * dx + dz * dz;
 			if (distSq < 1.0E-4) return;
 			double dist = Math.sqrt(distSq);
-
 
 			if (dist > 1.5) {
 				Pebble.this.getNavigation().moveTo(partner, 1.0D);

@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
-
 public class PebbleFusionLayer extends RenderLayer<Pebble, EntityModel<Pebble>> {
 
 	private static final RenderType FUSION = RenderType.eyes(
@@ -26,10 +25,21 @@ public class PebbleFusionLayer extends RenderLayer<Pebble, EntityModel<Pebble>> 
 	public void render(PoseStack ps, MultiBufferSource buffer, int packedLight, Pebble entity,
 					   float limbSwing, float limbSwingAmount, float partialTicks,
 					   float ageInTicks, float netHeadYaw, float headPitch) {
-		if (!entity.isInAnimation()) return;
+		boolean merging = entity.isMerging();
+		boolean spawning = entity.isSpawning();
+		boolean splitGlowing = entity.isSplitGlowing();
 
-		float progress = entity.isMerging() ? entity.getMergeProgress() : entity.getSpawnProgress();
-		float alpha = 1.0F - progress;
+		if (!merging && !spawning && !splitGlowing) return;
+
+		float alpha;
+		if (merging) {
+			alpha = 1.0F - entity.getMergeProgress();
+		} else if (spawning) {
+			alpha = 1.0F - entity.getSpawnProgress();
+		} else {
+			alpha = entity.getSplitGlowAlpha();
+		}
+
 		if (alpha <= 0.01F) return;
 
 		VertexConsumer vc = buffer.getBuffer(FUSION);

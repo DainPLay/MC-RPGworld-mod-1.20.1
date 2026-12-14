@@ -6,6 +6,7 @@ import net.dainplay.rpgworldmod.entity.ModEntities;
 import net.dainplay.rpgworldmod.entity.custom.ModBoat;
 import net.dainplay.rpgworldmod.fluid.ModFluids;
 import net.dainplay.rpgworldmod.item.custom.BlazeStaffItem;
+import net.dainplay.rpgworldmod.item.custom.BottomlessStoneItem;
 import net.dainplay.rpgworldmod.item.custom.BrainCoralStaffItem;
 import net.dainplay.rpgworldmod.item.custom.BubbleCoralStaffItem;
 import net.dainplay.rpgworldmod.item.custom.CheeseItem;
@@ -227,7 +228,7 @@ public class ModItems {
 	public static final RegistryObject<Item> EMBER_GEM = ITEMS.register("ember_gem",
 			() -> new EmberGemItem(new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON).stacksTo(1), 1, -65536, "textures/entity/spells/spark", 2, 6));
 	public static final RegistryObject<Item> BOTTOMLESS_STONE = ITEMS.register("bottomless_stone",
-			() -> new Item(new Item.Properties()));
+			() -> new BottomlessStoneItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
 	public static final RegistryObject<Item> FIREPROOF_PETALS = ITEMS.register("fireproof_petals",
 			() -> new Item(new Item.Properties().fireResistant()));
 	public static final RegistryObject<Item> MOSQUITO_BOTTLE = ITEMS.register("mosquito_bottle",

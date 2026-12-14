@@ -50,6 +50,7 @@ public class ModTags {
 		public static final TagKey<Item> BRAMBLEFOX_FOOD = forgeTag("bramblefox_food");
 		public static final TagKey<Item> LIVING_WOOD_LOGS = modTag("living_wood_logs");
 		public static final TagKey<Item> SWEET_FOOD = forgeTag("sweet_food");
+		public static final TagKey<Item> BOTTOMLESS_STONE_UNFITTABLE = forgeTag("bottomless_stone_unfittable");
 
 		private static TagKey<Item> forgeTag(String name) {
 			return ItemTags.create(new ResourceLocation("forge", name));

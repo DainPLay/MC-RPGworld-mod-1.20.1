@@ -19,18 +19,33 @@ public final class PebbleRenderHelper {
 			PebbleMergeRenderContext context,
 			boolean glowOnly) {
 
-
 		if (!merging && !spawning) {
-			body.render(ps, vc, packedLight, packedOverlay, red, green, blue, alpha);
-			for (ModelPart leg : legs)
-				leg.render(ps, vc, packedLight, packedOverlay, red, green, blue, alpha);
+			if (glowOnly) {
+				ModelPart[] hiddenGems = new ModelPart[gemNames.length];
+				for (int i = 0; i < gemNames.length; i++) {
+					hiddenGems[i] = body.children.remove(gemNames[i]);
+				}
+
+				body.render(ps, vc, packedLight, packedOverlay, red, green, blue, alpha);
+				for (ModelPart leg : legs) {
+					leg.render(ps, vc, packedLight, packedOverlay, red, green, blue, alpha);
+				}
+
+				for (int i = 0; i < gemNames.length; i++) {
+					if (hiddenGems[i] != null) body.children.put(gemNames[i], hiddenGems[i]);
+				}
+			} else {
+				body.render(ps, vc, packedLight, packedOverlay, red, green, blue, alpha);
+				for (ModelPart leg : legs) {
+					leg.render(ps, vc, packedLight, packedOverlay, red, green, blue, alpha);
+				}
+			}
 			return;
 		}
 
 		float rawScale = merging ? (1.0F - progress) : progress;
 		float scale = Math.max(0.01F, rawScale);
 		boolean bodyVisible = rawScale > 0.01F;
-
 
 		ModelPart[] gems = new ModelPart[gemNames.length];
 		for (int i = 0; i < gemNames.length; i++)
@@ -98,7 +113,6 @@ public final class PebbleRenderHelper {
 				}
 			}
 
-
 		} else {
 
 			if (bodyVisible) {
@@ -114,7 +128,6 @@ public final class PebbleRenderHelper {
 					leg.xScale = leg.yScale = leg.zScale = ls;
 				}
 			}
-
 
 			if (!glowOnly) {
 				ps.pushPose();
@@ -145,7 +158,6 @@ public final class PebbleRenderHelper {
 				ps.popPose();
 			}
 		}
-
 
 		for (int i = 0; i < gemNames.length; i++) {
 			if (gems[i] != null) body.children.put(gemNames[i], gems[i]);

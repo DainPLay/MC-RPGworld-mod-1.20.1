@@ -1564,5 +1564,23 @@
       }
     ],
     "subtitle": "subtitles.rpgworldmod.pebble.hurt"
+  },
+  "rpgworldmod.pebble.split": {
+    "sounds": [
+      "rpgworldmod:pebble/split"
+    ],
+    "subtitle": "subtitles.rpgworldmod.pebble.split"
+  },
+  "rpgworldmod.bottomless_stone.insert": {
+    "sounds": [
+      "rpgworldmod:pebble/insert"
+    ],
+    "subtitle": "subtitles.rpgworldmod.item.bottomless_stone.insert"
+  },
+  "rpgworldmod.bottomless_stone.extract": {
+    "sounds": [
+      "rpgworldmod:pebble/insert"
+    ],
+    "subtitle": "subtitles.rpgworldmod.item.bottomless_stone.extract"
   }
 }

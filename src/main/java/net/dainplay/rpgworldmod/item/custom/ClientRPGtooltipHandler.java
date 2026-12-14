@@ -28,9 +28,14 @@ import static net.minecraft.world.item.alchemy.PotionUtils.getMobEffects;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientRPGtooltipHandler {
+
 	public static void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltip, TooltipFlag pFlag, RPGtooltip tooltipItem) {
 		if (Minecraft.getInstance().player == null) return;
 
+		// ============ 1) Leading lines (empty/stored у BottomlessStone и т.п.) ============
+		tooltipItem.getLeadingLines(pStack).forEach(pTooltip::add);
+
+		// ---------- Dagger potion effects ----------
 		Potion potionType = PotionUtils.getPotion(pStack);
 		if (pStack.getItem() instanceof DaggerItem daggerItem && potionType != Potions.EMPTY) {
 			List<MobEffectInstance> effects = getMobEffects(pStack);
@@ -96,11 +101,16 @@ public class ClientRPGtooltipHandler {
 			pTooltip.addAll(getDisplayCooldownWithLineBreaks(pStack, item));
 		}
 
-		if (InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), Minecraft.getInstance().options.keyShift.getKey().getValue())) {
+		boolean shiftHeld = InputConstants.isKeyDown(
+				Minecraft.getInstance().getWindow().getWindow(),
+				Minecraft.getInstance().options.keyShift.getKey().getValue());
+
+		if (shiftHeld) {
+			// ============ 2) Features (показывается через RPGtooltip) ============
 			if (tooltipItem.hasFeatures(pStack)) {
-				List<Component> featureLines = getDisplayFeaturesWithLineBreaks(pStack, tooltipItem);
-				pTooltip.addAll(featureLines);
+				pTooltip.addAll(getDisplayFeaturesWithLineBreaks(pStack, tooltipItem));
 			}
+
 			if (tooltipItem instanceof NetherStarScrollItem && pStack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
 				MutableComponent effectText = Component.literal("- ").withStyle(ChatFormatting.GRAY)
 						.append(Component.translatable("effect.minecraft.speed").withStyle(ChatFormatting.BLUE))
@@ -128,6 +138,7 @@ public class ClientRPGtooltipHandler {
 						.append(tooltipItem.getEffectDuration3(pStack).withStyle(ChatFormatting.BLUE));
 				pTooltip.add(effectText);
 			}
+
 			if (tooltipItem instanceof TooltipBlockItem blockItem && blockItem.getBlock() instanceof WeatherClockBlock) {
 				MutableComponent weatherText = tooltipItem.getWeather(pStack).withStyle(ChatFormatting.GRAY);
 				pTooltip.add(weatherText);
@@ -144,20 +155,49 @@ public class ClientRPGtooltipHandler {
 						.append(tooltipItem.getWeather4(pStack).withStyle(style -> style.withColor(0x1C992F)));
 				pTooltip.add(weatherText);
 			}
+
+			// ============ 3) Guides (BottomlessStone и подобные) ============
 			if (tooltipItem.hasControls(pStack)) {
-				List<Component> controlsLines = getDisplayControlsWithLineBreaks(pStack, tooltipItem);
-				pTooltip.addAll(controlsLines);
+				pTooltip.addAll(getDisplayControlsWithLineBreaks(pStack, tooltipItem));
+			}
+			if (tooltipItem.hasGuides(pStack)) {
+				pTooltip.addAll(getDisplayGuidesWithLineBreaks(pStack, tooltipItem));
 			}
 		} else {
 			if (tooltipItem.hasFeatures(pStack)) {
-				List<Component> combinedLines = getHoldShiftTooltipWithLineBreaks(pStack, tooltipItem);
-				pTooltip.addAll(combinedLines);
+				pTooltip.addAll(getHoldShiftTooltipWithLineBreaks(pStack, tooltipItem));
 			}
 		}
+
+		// ============ 4) Comment / desc (красный курсив) ============
 		if (tooltipItem.hasComment(pStack)) {
 			pTooltip.addAll(getDisplayCommentWithLineBreaks(pStack, tooltipItem));
 		}
 	}
+
+	// ==================== Guides ====================
+
+	private static List<Component> getDisplayGuidesWithLineBreaks(ItemStack item, RPGtooltip tooltipItem) {
+		List<Component> result = new ArrayList<>();
+		int maxLineLength = getMaxLineLength(item, tooltipItem, 0);
+
+		addGuideLine(result, tooltipItem.getGuideHeader1(item).getString(), ChatFormatting.DARK_GRAY, maxLineLength);
+		addGuideLine(result, tooltipItem.getGuideLine1(item).getString(), ChatFormatting.DARK_GRAY, maxLineLength);
+		addGuideLine(result, tooltipItem.getGuideLine2(item).getString(), ChatFormatting.DARK_GRAY, maxLineLength);
+		addGuideLine(result, tooltipItem.getGuideHeader2(item).getString(), ChatFormatting.DARK_GRAY, maxLineLength);
+		addGuideLine(result, tooltipItem.getGuideLine3(item).getString(), ChatFormatting.DARK_GRAY, maxLineLength);
+		addGuideLine(result, tooltipItem.getGuideLine4(item).getString(), ChatFormatting.DARK_GRAY, maxLineLength);
+
+		return result;
+	}
+
+	private static void addGuideLine(List<Component> result, String text, ChatFormatting color, int maxLineLength) {
+		for (String line : wrapText(text, maxLineLength)) {
+			result.add(Component.literal(line).withStyle(color));
+		}
+	}
+
+	// ==================== Остальные методы — без изменений ====================
 
 	private static List<Component> getDisplayTargetWithLineBreaks(ItemStack item, RPGtooltip tooltipItem) {
 		List<Component> result = new ArrayList<>();

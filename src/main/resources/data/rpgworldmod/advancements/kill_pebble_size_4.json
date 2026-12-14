@@ -26,7 +26,7 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "rpgworldmod:bottomless_stone"
+      "item": "minecraft:stone_button"
     },
     "show_toast": true,
     "title": {

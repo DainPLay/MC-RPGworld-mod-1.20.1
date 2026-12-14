@@ -204,4 +204,7 @@ public class RPGSounds {
 	public static RegistryObject<SoundEvent> PEBBLE_FUSION;
 	public static RegistryObject<SoundEvent> PEBBLE_POOF;
 	public static RegistryObject<SoundEvent> PEBBLE_HURT;
+	public static RegistryObject<SoundEvent> PEBBLE_SPLIT;
+	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_INSERT;
+	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_EXTRACT;
 }
