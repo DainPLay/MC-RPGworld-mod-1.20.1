@@ -11,11 +11,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(WalkNodeEvaluator.class)
 public abstract class WalkNodeEvaluatorMixin {
 
-    @Inject(method = "getMobJumpHeight", at = @At("HEAD"), cancellable = true)
-    private void onGetMobJumpHeight(CallbackInfoReturnable<Double> cir) {
-        Mob mob = ((NodeEvaluatorAccessor) this).getMob();
-        if (mob instanceof Pebble pebble && pebble.getSize() == 1) {
-            cir.setReturnValue((double) mob.maxUpStep());
-        }
-    }
+	@Inject(method = "getMobJumpHeight", at = @At("HEAD"), cancellable = true)
+	private void onGetMobJumpHeight(CallbackInfoReturnable<Double> cir) {
+		Mob mob = ((NodeEvaluatorAccessor) this).getMob();
+		if (mob instanceof Pebble pebble && pebble.getSize() == 1) {
+			cir.setReturnValue((double) mob.maxUpStep());
+		}
+	}
 }

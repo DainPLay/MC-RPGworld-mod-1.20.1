@@ -32,10 +32,10 @@ public class ClientRPGtooltipHandler {
 	public static void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltip, TooltipFlag pFlag, RPGtooltip tooltipItem) {
 		if (Minecraft.getInstance().player == null) return;
 
-		// ============ 1) Leading lines (empty/stored у BottomlessStone и т.п.) ============
+
 		tooltipItem.getLeadingLines(pStack).forEach(pTooltip::add);
 
-		// ---------- Dagger potion effects ----------
+
 		Potion potionType = PotionUtils.getPotion(pStack);
 		if (pStack.getItem() instanceof DaggerItem daggerItem && potionType != Potions.EMPTY) {
 			List<MobEffectInstance> effects = getMobEffects(pStack);
@@ -106,7 +106,7 @@ public class ClientRPGtooltipHandler {
 				Minecraft.getInstance().options.keyShift.getKey().getValue());
 
 		if (shiftHeld) {
-			// ============ 2) Features (показывается через RPGtooltip) ============
+
 			if (tooltipItem.hasFeatures(pStack)) {
 				pTooltip.addAll(getDisplayFeaturesWithLineBreaks(pStack, tooltipItem));
 			}
@@ -156,7 +156,7 @@ public class ClientRPGtooltipHandler {
 				pTooltip.add(weatherText);
 			}
 
-			// ============ 3) Guides (BottomlessStone и подобные) ============
+
 			if (tooltipItem.hasControls(pStack)) {
 				pTooltip.addAll(getDisplayControlsWithLineBreaks(pStack, tooltipItem));
 			}
@@ -169,13 +169,12 @@ public class ClientRPGtooltipHandler {
 			}
 		}
 
-		// ============ 4) Comment / desc (красный курсив) ============
+
 		if (tooltipItem.hasComment(pStack)) {
 			pTooltip.addAll(getDisplayCommentWithLineBreaks(pStack, tooltipItem));
 		}
 	}
 
-	// ==================== Guides ====================
 
 	private static List<Component> getDisplayGuidesWithLineBreaks(ItemStack item, RPGtooltip tooltipItem) {
 		List<Component> result = new ArrayList<>();
@@ -197,7 +196,6 @@ public class ClientRPGtooltipHandler {
 		}
 	}
 
-	// ==================== Остальные методы — без изменений ====================
 
 	private static List<Component> getDisplayTargetWithLineBreaks(ItemStack item, RPGtooltip tooltipItem) {
 		List<Component> result = new ArrayList<>();

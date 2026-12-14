@@ -31,15 +31,14 @@ import java.util.Optional;
 
 public class BottomlessStoneItem extends Item implements RPGtooltip {
 
-	private static final String DATA_KEY  = "BottomlessStoneData";
-	private static final String ITEM_KEY  = "StoredItem";
+	private static final String DATA_KEY = "BottomlessStoneData";
+	private static final String ITEM_KEY = "StoredItem";
 	private static final String COUNT_KEY = "StoredCount";
 
 	public BottomlessStoneItem(Properties properties) {
 		super(properties);
 	}
 
-	// ==================== Хранилище ====================
 
 	private static CompoundTag getOrCreateData(Player player) {
 		CompoundTag persisted = player.getPersistentData();
@@ -124,10 +123,16 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 		if (data == null || !data.contains(ITEM_KEY, 10)) return ItemStack.EMPTY;
 
 		long count = data.getLong(COUNT_KEY);
-		if (count <= 0) { clearStorage(player); return ItemStack.EMPTY; }
+		if (count <= 0) {
+			clearStorage(player);
+			return ItemStack.EMPTY;
+		}
 
 		ItemStack template = ItemStack.of(data.getCompound(ITEM_KEY));
-		if (template.isEmpty()) { clearStorage(player); return ItemStack.EMPTY; }
+		if (template.isEmpty()) {
+			clearStorage(player);
+			return ItemStack.EMPTY;
+		}
 
 		int take = (int) Math.min(Math.min(count, maxToTake), template.getMaxStackSize());
 		if (take <= 0) return ItemStack.EMPTY;
@@ -172,7 +177,6 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 		}
 	}
 
-	// ==================== Звуки ====================
 
 	private void playRemoveSound(Player player) {
 		player.playSound(RPGSounds.BOTTOMLESS_STONE_EXTRACT.get(), 0.8F,
@@ -184,7 +188,6 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 				0.8F + player.level().getRandom().nextFloat() * 0.4F);
 	}
 
-	// ==================== Предсказание (только клиент, creative) ====================
 
 	private void predictTakeFromSlot(Slot slot) {
 		long count = ClientBottomlessStoneData.getStoredCount();
@@ -244,14 +247,13 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 		ModMessages.sendToServer(new C2SForceSyncBottomlessStonePacket(template, newCount));
 	}
 
-	// ==================== Взаимодействие ====================
 
 	@Override
 	public boolean overrideStackedOnOther(ItemStack stoneStack, Slot slot, ClickAction action, Player player) {
 		if (action != ClickAction.SECONDARY) return false;
 		if (stoneStack.getCount() != 1) return false;
 
-		// --- Клиентская сторона ---
+
 		if (player.level().isClientSide) {
 			ItemStack slotItem = slot.getItem();
 
@@ -271,10 +273,7 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 			return true;
 		}
 
-		// --- Серверная сторона ---
-		// В креативе клиент уже сделал предсказание и отправил force-sync.
-		// Сервер НЕ должен повторно выполнять логику, иначе возникает двойная обработка
-		// (например, 2 -> 1 от force-sync, затем 1 -> 0 от этой ветки).
+
 		if (player.isCreative()) {
 			return true;
 		}
@@ -313,7 +312,7 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 		if (stoneStack.getCount() != 1) return false;
 		if (!slot.allowModification(player)) return false;
 
-		// --- Клиентская сторона ---
+
 		if (player.level().isClientSide) {
 			if (other.isEmpty()) {
 				if (ClientBottomlessStoneData.getStoredCount() > 0) {
@@ -331,8 +330,7 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 			return true;
 		}
 
-		// --- Серверная сторона ---
-		// Та же защита от двойной обработки в креативе.
+
 		if (player.isCreative()) {
 			return true;
 		}
@@ -359,7 +357,6 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 		return false;
 	}
 
-	// ==================== Делегирование тултипа ====================
 
 	@Override
 	public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltip, TooltipFlag pFlag) {
@@ -367,7 +364,6 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 				ClientRPGtooltipHandler.appendHoverText(pStack, pLevel, pTooltip, pFlag, this));
 	}
 
-	// ==================== RPGtooltip ====================
 
 	@Override
 	public boolean hasControls(ItemStack item) {

@@ -72,7 +72,6 @@ public interface RPGtooltip {
 				getSecondPredicate(item));
 	}
 
-	// ============ Guides (для предметов с многострочной инструкцией) ============
 
 	default boolean hasGuides(ItemStack item) {
 		return false;
@@ -106,13 +105,11 @@ public interface RPGtooltip {
 				getFirstPredicate(item));
 	}
 
-	// ============ Leading lines (строки, рисуемые самыми первыми) ============
 
 	default List<Component> getLeadingLines(ItemStack item) {
 		return List.of();
 	}
 
-	// ============ Остальные члены интерфейса ============
 
 	default String getFirstPredicate(ItemStack item) {
 		return "";

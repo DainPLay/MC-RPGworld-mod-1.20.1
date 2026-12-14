@@ -7,6 +7,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(NodeEvaluator.class)
 public interface NodeEvaluatorAccessor {
-    @Accessor("mob")
-    Mob getMob();
+	@Accessor("mob")
+	Mob getMob();
 }

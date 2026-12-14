@@ -2087,11 +2087,7 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 
 
 			BlockEntity be = mosquito.level().getBlockEntity(targetCoilcarrot);
-			if (!(be instanceof CoilcarrotBlockEntity coil) || !coil.isInacarrot() || coil.isFleeing()) {
-				return false;
-			}
-
-			return true;
+			return be instanceof CoilcarrotBlockEntity coil && coil.isInacarrot() && !coil.isFleeing();
 		}
 
 		@Override

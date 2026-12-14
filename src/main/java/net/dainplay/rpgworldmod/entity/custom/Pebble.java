@@ -77,7 +77,7 @@ public class Pebble extends Monster implements NeutralMob {
 	private int remainingPersistentAngerTime;
 	private int fleeTicks = 0;
 
-	// Небольшое откидывание при разделении (только серверная логика)
+
 	private int splitKnockbackTicks = 0;
 	private double splitKnockbackDirX = 0.0;
 	private double splitKnockbackDirZ = 0.0;
@@ -563,7 +563,7 @@ public class Pebble extends Monster implements NeutralMob {
 			child.startFleeing();
 			child.startSplitGlow();
 
-			// Небольшое откидывание в случайном направлении от центра
+
 			double angle = this.random.nextDouble() * Math.PI * 2.0;
 			double dirX = Math.cos(angle);
 			double dirZ = Math.sin(angle);

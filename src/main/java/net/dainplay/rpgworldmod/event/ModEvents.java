@@ -891,6 +891,17 @@ public class ModEvents {
 		}
 	}
 
+	private static void syncToPlayer(ServerPlayer player) {
+		ItemStack template = BottomlessStoneItem.getStoredTemplate(player).orElse(ItemStack.EMPTY);
+		long count = BottomlessStoneItem.getStoredCount(player);
+		ModMessages.sendToPlayer(new SyncBottomlessStonePacket(template, count), player);
+	}
+
+	@SubscribeEvent
+	public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+		ClientBottomlessStoneData.clear();
+	}
+
 	@SubscribeEvent
 	public void onLivingBreathe(LivingBreatheEvent event) {
 		LivingEntity entity = event.getEntity();
@@ -1008,17 +1019,6 @@ public class ModEvents {
 		if (!level.isClientSide()) {
 			RemoteOpenContainerRegistry.removeAllForLevel(level);
 		}
-	}
-
-	private static void syncToPlayer(ServerPlayer player) {
-		ItemStack template = BottomlessStoneItem.getStoredTemplate(player).orElse(ItemStack.EMPTY);
-		long count = BottomlessStoneItem.getStoredCount(player);
-		ModMessages.sendToPlayer(new SyncBottomlessStonePacket(template, count), player);
-	}
-
-	@SubscribeEvent
-	public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-		ClientBottomlessStoneData.clear();
 	}
 
 }
