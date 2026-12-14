@@ -115,6 +115,8 @@ public class ModItems {
 			() -> new DaggerItem(ModTiers.MASKONITE, 0, -1.75F, new Item.Properties()));
 	public static final RegistryObject<Item> FLINT_DAGGER = ITEMS.register("flint_dagger",
 			() -> new FlintDaggerItem(ModTiers.FLINT, 0, -1.75F, new Item.Properties()));
+	public static final RegistryObject<Item> RED_SPOT = ITEMS.register("red_spot",
+			() -> new DaggerItem(ModTiers.JASPER, 0, -1.75F, new Item.Properties().rarity(Rarity.UNCOMMON)));
 	public static final RegistryObject<Item> WEALD_BLADE = ITEMS.register("weald_blade",
 			() -> new WealdBladeItem(ModTiers.BURR, 3, -2.4f, new Item.Properties().rarity(Rarity.RARE)));
 	public static final RegistryObject<Item> DRILL_SPEAR = ITEMS.register("drill_spear",
@@ -224,6 +226,8 @@ public class ModItems {
 			() -> new Item(new Item.Properties()));
 	public static final RegistryObject<Item> EMBER_GEM = ITEMS.register("ember_gem",
 			() -> new EmberGemItem(new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON).stacksTo(1), 1, -65536, "textures/entity/spells/spark", 2, 6));
+	public static final RegistryObject<Item> BOTTOMLESS_STONE = ITEMS.register("bottomless_stone",
+			() -> new Item(new Item.Properties()));
 	public static final RegistryObject<Item> FIREPROOF_PETALS = ITEMS.register("fireproof_petals",
 			() -> new Item(new Item.Properties().fireResistant()));
 	public static final RegistryObject<Item> MOSQUITO_BOTTLE = ITEMS.register("mosquito_bottle",
@@ -292,6 +296,8 @@ public class ModItems {
 			() -> new InacarrotSpawnEggItem(0xFF8E09, 0x33BE30, new Item.Properties()));
 	public static final RegistryObject<Item> BIBBIT_SPAWN_EGG = ITEMS.register("bibbit_spawn_egg",
 			() -> new ForgeSpawnEggItem(ModEntities.BIBBIT, 0x0D3821, 0xFFFF00, new Item.Properties()));
+	public static final RegistryObject<Item> PEBBLE_SPAWN_EGG = ITEMS.register("pebble_spawn_egg",
+			() -> new ForgeSpawnEggItem(ModEntities.PEBBLE, 0x4A7272, 0x8AB2B2, new Item.Properties()));
 	public static final RegistryObject<CurioItem> LAPIS_CHARM = ITEMS.register("lapis_charm",
 			() -> new CurioItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
 	public static final RegistryObject<CurioItem> BRAMBLEFOX_SCARF = ITEMS.register("bramblefox_scarf", () -> new CurioItem(new Item.Properties().rarity(Rarity.UNCOMMON)));

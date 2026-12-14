@@ -132,17 +132,25 @@
         "type": "rpgworldmod:bramblefox",
         "maxCount": 2,
         "minCount": 1,
-        "weight": 6
+        "weight": 16
       },
       {
         "type": "rpgworldmod:bibbit",
         "maxCount": 1,
         "minCount": 1,
-        "weight": 6
+        "weight": 16
       }
     ],
     "misc": [],
     "monster": [],
+    "rpgworldmod:pebbles": [
+      {
+        "type": "rpgworldmod:pebble",
+        "maxCount": 1,
+        "minCount": 1,
+        "weight": 6
+      }
+    ],
     "rpgworldmod:rie_monster": [
       {
         "type": "rpgworldmod:mintobat",

@@ -104,6 +104,7 @@ public class Razorleaf extends Monster {
 	private static final EntityDataAccessor<Boolean> DATA_CAN_SEE_TARGET = SynchedEntityData.defineId(Razorleaf.class, EntityDataSerializers.BOOLEAN);
 	private static final int VISIBILITY_CHECK_INTERVAL = 5;
 	private final List<FireProjectileData> fireProjectiles = new ArrayList<>();
+	private final float targetTongueExtension = 0;
 	private int tongueCooldown = 0;
 	private int fireCooldown = 0;
 	private int randomSeed = 0;
@@ -154,10 +155,10 @@ public class Razorleaf extends Monster {
 	private float targetTongueYRot = 0;
 	private float targetTongueZRot = 0;
 	private float targetTongueXRot = 0;
-	private final float targetTongueExtension = 0;
 	private float targetHeadXRot = 0;
 	private State prevState = State.IDLE;
 	private int prevAttackType = 0;
+
 	public Razorleaf(EntityType<? extends Monster> entityType, Level level) {
 		super(entityType, level);
 		this.lookControl = new RazorleafLookControl(this);

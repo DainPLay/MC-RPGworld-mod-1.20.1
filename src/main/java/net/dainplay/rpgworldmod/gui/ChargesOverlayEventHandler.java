@@ -4,10 +4,12 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.dainplay.rpgworldmod.RPGworldMod;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
+import net.dainplay.rpgworldmod.entity.custom.Pebble;
 import net.dainplay.rpgworldmod.item.custom.DaggerItem;
 import net.dainplay.rpgworldmod.item.custom.SculkStaffItem;
 import net.dainplay.rpgworldmod.item.custom.StaffItem;
 import net.dainplay.rpgworldmod.network.ClientSculkStaffCDData;
+import net.dainplay.rpgworldmod.util.ModTags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.Tag;
@@ -68,7 +70,7 @@ public class ChargesOverlayEventHandler implements IGuiOverlay {
 				Vec3 vec3 = target.getViewVector(1.0F);
 				Vec3 vec31 = vec32.vectorTo(target.position()).normalize();
 				vec31 = new Vec3(vec31.x, 0.0D, vec31.z);
-				if (vec31.dot(vec3) >= 0.0D) {
+				if (vec31.dot(vec3) >= 0.0D && !target.getType().is(ModTags.Entity.SPINELESS) && !(target instanceof Pebble pebble && pebble.getSize() == 4)) {
 					int x = screenWidth / 2 - 8;
 					int y = screenHeight / 2 - 7 + 16;
 					guiGraphics.blit(ICONS, x, y, 85, 27, 16, 16);

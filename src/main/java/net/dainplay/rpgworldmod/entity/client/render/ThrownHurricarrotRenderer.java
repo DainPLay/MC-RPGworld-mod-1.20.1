@@ -50,8 +50,7 @@ public class ThrownHurricarrotRenderer extends EntityRenderer<ThrownHurricarrot>
 		poseStack.mulPose(Axis.YP.rotationDegrees(yaw - 90.0F));
 		poseStack.mulPose(Axis.ZP.rotationDegrees(pitch + 90.0F));
 
-		
-		
+
 		float spin;
 		if (entity.isBurying()) {
 			spin = (entity.tickCount + partialTicks) * 15.0F;

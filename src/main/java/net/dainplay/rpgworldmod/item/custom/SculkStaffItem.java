@@ -523,9 +523,10 @@ public class SculkStaffItem extends StaffItem {
 									RPGSounds.STAFF_HEART_OF_THE_SEA_SCULK.get(),
 									SoundSource.PLAYERS, 1.0F, 1.0F
 							);
-							if (target instanceof ServerPlayer player)
+							if (target instanceof ServerPlayer player) {
+								player.stopFallFlying();
 								ModMessages.sendToPlayer(new PullDownPlayerPacket(), player);
-							else {
+							} else {
 								if (!target.isPassenger()) {
 									Vec3 vec3 = target.getDeltaMovement();
 									target.setDeltaMovement(vec3.x, vec3.y - 10D, vec3.z);

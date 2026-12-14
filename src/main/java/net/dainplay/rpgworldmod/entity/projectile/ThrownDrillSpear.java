@@ -19,6 +19,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -40,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Map;
 
 public class ThrownDrillSpear extends AbstractArrow {
 	private static final EntityDataAccessor<Byte> ID_LOYALTY = SynchedEntityData.defineId(ThrownDrillSpear.class, EntityDataSerializers.BYTE);
@@ -207,8 +209,9 @@ public class ThrownDrillSpear extends AbstractArrow {
 				if (!player.getInventory().add(itemStack)) {
 					Block.popResource(level, pos, itemStack);
 				}
-				if (player instanceof ServerPlayer && !enchants.containsKey(Enchantments.SILK_TOUCH))
-					player.giveExperiencePoints(exp);
+				if (player instanceof ServerPlayer && !enchants.containsKey(Enchantments.SILK_TOUCH)) {
+					player.giveExperiencePoints(repairPlayerItems(player, exp));
+				}
 			} else {
 				Block.popResource(level, pos, itemStack);
 				if (!enchants.containsKey(Enchantments.SILK_TOUCH))
@@ -219,6 +222,19 @@ public class ThrownDrillSpear extends AbstractArrow {
 		level.destroyBlock(pos, false);
 		this.entityData.set(ID_POWER, this.entityData.get(ID_POWER) - blockstate.getBlock().defaultDestroyTime());
 		this.playSound(RPGSounds.DRILL.get(), 0.5F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+	}
+
+	private int repairPlayerItems(Player pPlayer, int pRepairAmount) {
+		Map.Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.MENDING, pPlayer, ItemStack::isDamaged);
+		if (entry != null) {
+			ItemStack itemstack = entry.getValue();
+			int i = Math.min((int) (pRepairAmount * itemstack.getXpRepairRatio()), itemstack.getDamageValue());
+			itemstack.setDamageValue(itemstack.getDamageValue() - i);
+			int j = pRepairAmount - i / 2;
+			return j > 0 ? this.repairPlayerItems(pPlayer, j) : 0;
+		} else {
+			return pRepairAmount;
+		}
 	}
 
 	private boolean isAcceptibleReturnOwner() {

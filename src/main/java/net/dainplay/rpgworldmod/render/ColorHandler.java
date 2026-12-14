@@ -32,7 +32,8 @@ public class ColorHandler {
 				ModItems.DIAMOND_DAGGER.get(),
 				ModItems.NETHERITE_DAGGER.get(),
 				ModItems.MASKONITE_DAGGER.get(),
-				ModItems.FLINT_DAGGER.get());
+				ModItems.FLINT_DAGGER.get(),
+				ModItems.RED_SPOT.get());
 	}
 
 	@SubscribeEvent

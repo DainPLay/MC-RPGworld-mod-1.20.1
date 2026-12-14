@@ -110,11 +110,7 @@ public class WeatherChunkManager extends SavedData {
 		}
 	}
 
-	/**
-	 * Проверяет, что все сохранённые часы реально существуют в мире, и синхронизирует
-	 * их состояние (weather/active) с блоками. Убирает "застрявшие" чанки, которые
-	 * остались в SavedData после отката мира, взрыва, /setblock и т.п.
-	 */
+
 	public void validateClocks(ServerLevel level) {
 		ResourceKey<Level> dimension = level.dimension();
 		Map<BlockPos, ClockInfo> dimClocks = clocks.get(dimension);

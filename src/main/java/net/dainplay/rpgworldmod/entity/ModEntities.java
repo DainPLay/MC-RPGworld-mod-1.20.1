@@ -17,6 +17,7 @@ import net.dainplay.rpgworldmod.entity.custom.ModBoat;
 import net.dainplay.rpgworldmod.entity.custom.ModChestBoat;
 import net.dainplay.rpgworldmod.entity.custom.MosquitoSwarm;
 import net.dainplay.rpgworldmod.entity.custom.Mossfront;
+import net.dainplay.rpgworldmod.entity.custom.Pebble;
 import net.dainplay.rpgworldmod.entity.custom.Platinumfish;
 import net.dainplay.rpgworldmod.entity.custom.Razorleaf;
 import net.dainplay.rpgworldmod.entity.custom.Sheentrout;
@@ -48,6 +49,7 @@ import java.util.function.Supplier;
 @Mod.EventBusSubscriber(modid = RPGworldMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ModEntities {
 	public static final MobCategory RIE_MONSTER = MobCategory.create("rie_monster", "rpgworldmod:rie_monster", 12, false, false, 128);
+	public static final MobCategory PEBBLES = MobCategory.create("pebbles", "rpgworldmod:pebbles", 12, false, false, 128);
 	public static DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, RPGworldMod.MOD_ID);
 	public static final RegistryObject<EntityType<ProjectruffleArrowEntity>> PROJECTRUFFLE_ARROW = ENTITY_TYPES.register("projectruffle_arrow",
 			() -> EntityType.Builder.of((EntityType.EntityFactory<ProjectruffleArrowEntity>) ProjectruffleArrowEntity::new, MobCategory.MISC)
@@ -126,6 +128,11 @@ public class ModEntities {
 			() -> EntityType.Builder.of(Razorleaf::new, RIE_MONSTER).sized(1.8F, 2F).clientTrackingRange(8).build("razorleaf"));
 	public static final RegistryObject<EntityType<Bibbit>> BIBBIT = ENTITY_TYPES.register("bibbit",
 			() -> EntityType.Builder.of(Bibbit::new, MobCategory.CREATURE).sized(0.6F, 0.9F).clientTrackingRange(8).build("bibbit"));
+	public static final RegistryObject<EntityType<Pebble>> PEBBLE = ENTITY_TYPES.register("pebble",
+			() -> EntityType.Builder.of(Pebble::new, PEBBLES)
+					.sized(0.5F, 0.5F)
+					.clientTrackingRange(8)
+					.build("pebble"));
 	public static final RegistryObject<EntityType<Platinumfish>> PLATINUMFISH = ENTITY_TYPES.register("platinumfish",
 			() -> EntityType.Builder.of(Platinumfish::new, MobCategory.WATER_AMBIENT).sized(0.5F, 0.3F).clientTrackingRange(4).build("platinumfish"));
 	public static final RegistryObject<EntityType<Mossfront>> MOSSFRONT = ENTITY_TYPES.register("mossfront",
@@ -144,6 +151,7 @@ public class ModEntities {
 	@SubscribeEvent
 	public static void registerEntities(SpawnPlacementRegisterEvent event) {
 		event.register(BIBBIT.get(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Bibbit::checkBibbitSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+		event.register(PEBBLE.get(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Pebble::checkPebbleSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
 		event.register(BRAMBLEFOX.get(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Bramblefox::checkBramblefoxSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
 		event.register(MINTOBAT.get(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mintobat::checkMintobatSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
 		event.register(FIREFLANTERN.get(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Fireflantern::checkFireflanternSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);

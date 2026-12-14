@@ -14,38 +14,38 @@ import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConf
 
 public class CoilcarrotAwareSimpleBlockFeature extends Feature<SimpleBlockConfiguration> {
 
-    private static final float INACARROT_CHANCE = 0.10f;
+	private static final float INACARROT_CHANCE = 0.10f;
 
-    public CoilcarrotAwareSimpleBlockFeature() {
-        super(SimpleBlockConfiguration.CODEC);
-    }
+	public CoilcarrotAwareSimpleBlockFeature() {
+		super(SimpleBlockConfiguration.CODEC);
+	}
 
-    @Override
-    public boolean place(FeaturePlaceContext<SimpleBlockConfiguration> context) {
-        SimpleBlockConfiguration config = context.config();
-        BlockPos pos = context.origin();
-        WorldGenLevel level = context.level();
-        RandomSource random = context.random();
+	@Override
+	public boolean place(FeaturePlaceContext<SimpleBlockConfiguration> context) {
+		SimpleBlockConfiguration config = context.config();
+		BlockPos pos = context.origin();
+		WorldGenLevel level = context.level();
+		RandomSource random = context.random();
 
-        BlockState state = config.toPlace().getState(random, pos);
-        if (state.isAir()) {
-            return false;
-        }
-        if (!state.canSurvive(level, pos)) {
-            return false;
-        }
+		BlockState state = config.toPlace().getState(random, pos);
+		if (state.isAir()) {
+			return false;
+		}
+		if (!state.canSurvive(level, pos)) {
+			return false;
+		}
 
-        level.setBlock(pos, state, 2);
+		level.setBlock(pos, state, 2);
 
-        if (state.getBlock() instanceof CoilcarrotBlock) {
-            if (random.nextFloat() < INACARROT_CHANCE) {
-                BlockEntity be = level.getBlockEntity(pos);
-                if (be instanceof CoilcarrotBlockEntity coil) {
-                    coil.setInacarrot(true);
-                }
-            }
-        }
+		if (state.getBlock() instanceof CoilcarrotBlock) {
+			if (random.nextFloat() < INACARROT_CHANCE) {
+				BlockEntity be = level.getBlockEntity(pos);
+				if (be instanceof CoilcarrotBlockEntity coil) {
+					coil.setInacarrot(true);
+				}
+			}
+		}
 
-        return true;
-    }
+		return true;
+	}
 }

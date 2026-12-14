@@ -32,7 +32,7 @@ public class ClientRPGtooltipHandler {
 		if (Minecraft.getInstance().player == null) return;
 
 		Potion potionType = PotionUtils.getPotion(pStack);
-		if (pStack.getItem() instanceof DaggerItem && potionType != Potions.EMPTY) {
+		if (pStack.getItem() instanceof DaggerItem daggerItem && potionType != Potions.EMPTY) {
 			List<MobEffectInstance> effects = getMobEffects(pStack);
 			if (!effects.isEmpty()) {
 				MutableComponent prefix = Component.translatable("tooltip.rpgworldmod.on_stab")
@@ -60,7 +60,7 @@ public class ClientRPGtooltipHandler {
 					}
 					if (!mobeffectinstance.endsWithin(20)) {
 						line = Component.translatable("potion.withDuration", line,
-								MobEffectUtil.formatDuration(mobeffectinstance, 0.125F));
+								MobEffectUtil.formatDuration(mobeffectinstance, daggerItem == ModItems.RED_SPOT.get() ? 0.25F : 0.125F));
 					}
 
 					pTooltip.add(line.withStyle(mobeffect.getCategory().getTooltipFormatting()));

@@ -1,5 +1,7 @@
 package net.dainplay.rpgworldmod.enchantment;
 
+import net.dainplay.rpgworldmod.item.custom.EmptyScrollItem;
+import net.dainplay.rpgworldmod.item.custom.ScrollItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -32,7 +34,7 @@ public class MagicScrollEnchantment extends Enchantment {
 	}
 
 	public boolean canApplyAtEnchantingTable(ItemStack stack) {
-		return true;
+		return (stack.getItem() instanceof EmptyScrollItem || stack.getItem() instanceof ScrollItem);
 	}
 
 	public boolean canEnchant(ItemStack pStack) {

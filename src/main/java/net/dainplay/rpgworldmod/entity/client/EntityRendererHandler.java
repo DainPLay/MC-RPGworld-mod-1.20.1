@@ -15,6 +15,14 @@ import net.dainplay.rpgworldmod.entity.client.model.GasbassModel;
 import net.dainplay.rpgworldmod.entity.client.model.LivingWoodArmorModel;
 import net.dainplay.rpgworldmod.entity.client.model.MintobatModel;
 import net.dainplay.rpgworldmod.entity.client.model.MossfrontModel;
+import net.dainplay.rpgworldmod.entity.client.model.PebbleModel_1_1;
+import net.dainplay.rpgworldmod.entity.client.model.PebbleModel_1_2;
+import net.dainplay.rpgworldmod.entity.client.model.PebbleModel_1_3;
+import net.dainplay.rpgworldmod.entity.client.model.PebbleModel_2_1;
+import net.dainplay.rpgworldmod.entity.client.model.PebbleModel_2_2;
+import net.dainplay.rpgworldmod.entity.client.model.PebbleModel_2_3;
+import net.dainplay.rpgworldmod.entity.client.model.PebbleModel_3;
+import net.dainplay.rpgworldmod.entity.client.model.PebbleModel_4;
 import net.dainplay.rpgworldmod.entity.client.model.PlatinumfishModel;
 import net.dainplay.rpgworldmod.entity.client.model.PrismarineShardModel;
 import net.dainplay.rpgworldmod.entity.client.model.RazorleafModel;
@@ -40,6 +48,7 @@ import net.dainplay.rpgworldmod.entity.client.render.MintobatRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.ModBoatRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.MosquitoSwarmRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.MossfrontRenderer;
+import net.dainplay.rpgworldmod.entity.client.render.PebbleRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.PlatinumfishRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.PrismarineShardRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.ProjectruffleArrowRenderer;
@@ -79,6 +88,14 @@ public class EntityRendererHandler {
 	@SubscribeEvent
 	public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
 		event.registerLayerDefinition(BibbitModel.LAYER_LOCATION, BibbitModel::createBodyLayer);
+		event.registerLayerDefinition(PebbleModel_1_1.LAYER_LOCATION, PebbleModel_1_1::createBodyLayer);
+		event.registerLayerDefinition(PebbleModel_1_2.LAYER_LOCATION, PebbleModel_1_2::createBodyLayer);
+		event.registerLayerDefinition(PebbleModel_1_3.LAYER_LOCATION, PebbleModel_1_3::createBodyLayer);
+		event.registerLayerDefinition(PebbleModel_2_1.LAYER_LOCATION, PebbleModel_2_1::createBodyLayer);
+		event.registerLayerDefinition(PebbleModel_2_2.LAYER_LOCATION, PebbleModel_2_2::createBodyLayer);
+		event.registerLayerDefinition(PebbleModel_2_3.LAYER_LOCATION, PebbleModel_2_3::createBodyLayer);
+		event.registerLayerDefinition(PebbleModel_3.LAYER_LOCATION, PebbleModel_3::createBodyLayer);
+		event.registerLayerDefinition(PebbleModel_4.LAYER_LOCATION, PebbleModel_4::createBodyLayer);
 		event.registerLayerDefinition(BibbitArmorModel.LAYER_LOCATION, BibbitArmorModel::createBodyLayer);
 		event.registerLayerDefinition(BramblefoxModel.LAYER_LOCATION, BramblefoxModel::createBodyLayer);
 		event.registerLayerDefinition(MintobatModel.LAYER_LOCATION, MintobatModel::createBodyLayer);
@@ -109,6 +126,7 @@ public class EntityRendererHandler {
 		event.registerEntityRenderer(ModEntities.MODBOAT.get(), m -> new ModBoatRenderer(m, false));
 		event.registerEntityRenderer(ModEntities.MODCHESTBOAT.get(), m -> new ModBoatRenderer(m, true));
 		event.registerEntityRenderer(ModEntities.BIBBIT.get(), BibbitRenderer::new);
+		event.registerEntityRenderer(ModEntities.PEBBLE.get(), PebbleRenderer::new);
 		event.registerEntityRenderer(ModEntities.PLATINUMFISH.get(), PlatinumfishRenderer::new);
 		event.registerEntityRenderer(ModEntities.MOSSFRONT.get(), MossfrontRenderer::new);
 		event.registerEntityRenderer(ModEntities.SHEENTROUT.get(), SheentroutRenderer::new);

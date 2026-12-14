@@ -634,6 +634,13 @@ public class RPGworldClient {
 					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
 				return 0.0F;
 			});
+			ItemProperties.register(ModItems.RED_SPOT.get().asItem(), new ResourceLocation("stabbing"), (stack, world, entity, seed) -> {
+				if (entity != null && entity.isUsingItem() && entity.getUseItem() == stack)
+					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
+				if (entity instanceof Player player && player.getCooldowns().isOnCooldown(stack.getItem()) && player.swinging && player.getItemInHand(player.swingingArm) == stack)
+					return stack.getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) > 0 ? 2.0F : 1.0F;
+				return 0.0F;
+			});
 			ItemProperties.register(ModItems.WOODEN_DAGGER.get().asItem(), new ResourceLocation("effect"), (stack, world, entity, seed) -> {
 				Potion potionType = PotionUtils.getPotion(stack);
 				if (potionType != Potions.EMPTY)
@@ -677,6 +684,12 @@ public class RPGworldClient {
 				return 0.0F;
 			});
 			ItemProperties.register(ModItems.FLINT_DAGGER.get().asItem(), new ResourceLocation("effect"), (stack, world, entity, seed) -> {
+				Potion potionType = PotionUtils.getPotion(stack);
+				if (potionType != Potions.EMPTY)
+					return 1.0F;
+				return 0.0F;
+			});
+			ItemProperties.register(ModItems.RED_SPOT.get().asItem(), new ResourceLocation("effect"), (stack, world, entity, seed) -> {
 				Potion potionType = PotionUtils.getPotion(stack);
 				if (potionType != Potions.EMPTY)
 					return 1.0F;

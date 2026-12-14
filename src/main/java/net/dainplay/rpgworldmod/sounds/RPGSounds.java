@@ -201,4 +201,7 @@ public class RPGSounds {
 	public static RegistryObject<SoundEvent> WEATHER_CLOCK_SWITCH_2;
 	public static RegistryObject<SoundEvent> WEATHER_CLOCK_SWITCH_3;
 	public static RegistryObject<SoundEvent> WEATHER_CLOCK_SWITCH_4;
+	public static RegistryObject<SoundEvent> PEBBLE_FUSION;
+	public static RegistryObject<SoundEvent> PEBBLE_POOF;
+	public static RegistryObject<SoundEvent> PEBBLE_HURT;
 }

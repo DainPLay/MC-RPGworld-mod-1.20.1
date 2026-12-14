@@ -84,6 +84,20 @@
     "silver_inacarrot": {
       "conditions": {},
       "trigger": "rpgworldmod:silver_inacarrot"
+    },
+    "rpgworldmod:pebble": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "rpgworldmod:pebble"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
     }
   },
   "display": {
@@ -126,6 +140,9 @@
     ],
     [
       "silver_inacarrot"
+    ],
+    [
+      "rpgworldmod:pebble"
     ]
   ],
   "rewards": {

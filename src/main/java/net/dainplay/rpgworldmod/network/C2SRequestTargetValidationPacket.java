@@ -4,7 +4,11 @@ import net.dainplay.rpgworldmod.util.ModTags;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.network.NetworkEvent;
 
@@ -34,16 +38,17 @@ public class C2SRequestTargetValidationPacket {
 				return;
 			}
 
-
 			Entity target = player.level().getEntity(targetId);
 			boolean isValid = true;
 
-
 			if (target instanceof Player targetPlayer) {
-				if (ForgeHooks.shouldSuppressEnderManAnger(
-						null,
-						targetPlayer,
-						targetPlayer.getInventory().armor.get(3))) {
+				EnderMan contextEnderman = EntityType.ENDERMAN.create(player.level());
+				if (contextEnderman == null) {
+					contextEnderman = new EnderMan(EntityType.ENDERMAN, player.level());
+				}
+				ItemStack headSlot = targetPlayer.getItemBySlot(EquipmentSlot.HEAD);
+				if (contextEnderman != null
+						&& ForgeHooks.shouldSuppressEnderManAnger(contextEnderman, targetPlayer, headSlot)) {
 					isValid = false;
 				}
 				AtomicBoolean isDepressed = new AtomicBoolean(false);
@@ -55,8 +60,9 @@ public class C2SRequestTargetValidationPacket {
 				if (isDepressed.get()) isValid = false;
 			}
 
-			if (target.getType().is(ModTags.Entity.SOULLESS)) isValid = false;
-
+			if (target == null || target.getType().is(ModTags.Entity.SOULLESS)) {
+				isValid = false;
+			}
 
 			ModMessages.sendToPlayer(new S2CTargetValidationResultPacket(
 					targetId, isValid), player);

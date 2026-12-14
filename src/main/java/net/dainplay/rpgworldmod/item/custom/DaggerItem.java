@@ -9,7 +9,10 @@ import com.mojang.math.Axis;
 import net.dainplay.rpgworldmod.damage.ModDamageTypes;
 import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
+import net.dainplay.rpgworldmod.entity.custom.Pebble;
+import net.dainplay.rpgworldmod.item.ModItems;
 import net.dainplay.rpgworldmod.network.PlayerManaProvider;
+import net.dainplay.rpgworldmod.util.ModTags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.LocalPlayer;
@@ -268,7 +271,7 @@ public class DaggerItem extends TieredItem implements Vanishable, RPGtooltip {
 			}
 			for (MobEffectInstance mobeffectinstance : potion.getEffects()) {
 				player.addEffect(new MobEffectInstance(mobeffectinstance.getEffect(), Math.max(mobeffectinstance.mapDuration((p_268168_) -> {
-					return p_268168_ / 8;
+					return p_268168_ / (daggerStack.getItem() == ModItems.RED_SPOT.get() ? 4 : 8);
 				}), 1), mobeffectinstance.getAmplifier(), mobeffectinstance.isAmbient(), mobeffectinstance.isVisible()));
 			}
 
@@ -395,7 +398,7 @@ public class DaggerItem extends TieredItem implements Vanishable, RPGtooltip {
 			Vec3 vec3 = target.getViewVector(1.0F);
 			Vec3 vec31 = vec32.vectorTo(target.position()).normalize();
 			vec31 = new Vec3(vec31.x, 0.0D, vec31.z);
-			boolean backstab = vec31.dot(vec3) >= 0.0D;
+			boolean backstab = vec31.dot(vec3) >= 0.0D && !target.getType().is(ModTags.Entity.SPINELESS) && !(target instanceof Pebble pebble && pebble.getSize() == 4);
 			if (backstab) {
 				totalDamage *= 10.0F;
 			}
@@ -435,7 +438,7 @@ public class DaggerItem extends TieredItem implements Vanishable, RPGtooltip {
 				for (MobEffectInstance mobeffectinstance : potion.getEffects()) {
 					if (mobeffectinstance.getEffect() == MobEffects.INVISIBILITY) hasInvis = true;
 					target.addEffect(new MobEffectInstance(mobeffectinstance.getEffect(), Math.max(mobeffectinstance.mapDuration((p_268168_) -> {
-						return p_268168_ / 8;
+						return p_268168_ / (daggerStack.getItem() == ModItems.RED_SPOT.get() ? 4 : 8);
 					}), 1), mobeffectinstance.getAmplifier(), mobeffectinstance.isAmbient(), mobeffectinstance.isVisible()));
 				}
 
@@ -575,7 +578,7 @@ public class DaggerItem extends TieredItem implements Vanishable, RPGtooltip {
 			}
 			for (MobEffectInstance mobeffectinstance : potion.getEffects()) {
 				target.addEffect(new MobEffectInstance(mobeffectinstance.getEffect(), Math.max(mobeffectinstance.mapDuration((p_268168_) -> {
-					return p_268168_ / 8;
+					return p_268168_ / (daggerStack.getItem() == ModItems.RED_SPOT.get() ? 4 : 8);
 				}), 1), mobeffectinstance.getAmplifier(), mobeffectinstance.isAmbient(), mobeffectinstance.isVisible()));
 			}
 

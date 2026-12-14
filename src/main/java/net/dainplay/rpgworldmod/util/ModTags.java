@@ -15,6 +15,7 @@ public class ModTags {
 	public static class Blocks {
 		public static final TagKey<Block> STICKY_FOR_MOSQUITOS = forgeTag("sticky_for_mosquitos");
 		public static final TagKey<Block> SWEET_FOOD = forgeTag("sweet_food");
+		public static final TagKey<Block> SWEET_FOOD_SNEAK = forgeTag("sweet_food_sneak");
 		public static final TagKey<Block> LIVING_WOOD_LOGS = modTag("living_wood_logs");
 
 		private static TagKey<Block> forgeTag(String name) {
@@ -28,6 +29,7 @@ public class ModTags {
 
 	public static class Entity {
 		public static final TagKey<EntityType<?>> SOULLESS = forgeTag("soulless");
+		public static final TagKey<EntityType<?>> SPINELESS = forgeTag("spineless");
 
 		private static TagKey<EntityType<?>> forgeTag(String name) {
 			return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("forge", name));

@@ -106,6 +106,9 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.MUSIC_DISC_RAIN_A_SIDE;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.MUSIC_DISC_RAIN_B_SIDE;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.MUSIC_DISC_TIRE;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.PARALISED;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.PEBBLE_FUSION;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.PEBBLE_HURT;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.PEBBLE_POOF;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.PLATINUMFISH_AMBIENT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.PLATINUMFISH_DEATH;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.PLATINUMFISH_FLOP;
@@ -438,6 +441,10 @@ public class ModSounds {
 		WEATHER_CLOCK_SWITCH_2 = registerSound("rpgworldmod.block.weather_clock.switch_2");
 		WEATHER_CLOCK_SWITCH_3 = registerSound("rpgworldmod.block.weather_clock.switch_3");
 		WEATHER_CLOCK_SWITCH_4 = registerSound("rpgworldmod.block.weather_clock.switch_4");
+
+		PEBBLE_FUSION = registerSound("rpgworldmod.pebble.fusion");
+		PEBBLE_POOF = registerSound("rpgworldmod.pebble.poof");
+		PEBBLE_HURT = registerSound("rpgworldmod.pebble.hurt");
 	}
 
 	private static RegistryObject<SoundEvent> registerSound(String name) {

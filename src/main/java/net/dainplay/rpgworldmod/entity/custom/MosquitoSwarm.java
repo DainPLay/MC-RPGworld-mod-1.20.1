@@ -2021,19 +2021,17 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 	}
 
 	private class CircleCoilcarrotGoal extends Goal {
+		private static final int SEARCH_RADIUS = 12;
+		private static final int SEARCH_COOLDOWN_TICKS = 40;
+		private static final double ORBIT_RADIUS = 0.5D;
+		private static final int MOVE_INTERVAL = 10;
+		private static final double MAX_START_DISTANCE_SQR = 256.0D;
 		private final MosquitoSwarm mosquito;
-
 		@Nullable
 		private BlockPos targetCoilcarrot;
 		private int searchCooldown = 0;
 		private int orbitAngle = 0;
 		private int orbitDirection = 1;
-
-		private static final int SEARCH_RADIUS = 12;
-		private static final int SEARCH_COOLDOWN_TICKS = 40; 
-		private static final double ORBIT_RADIUS = 0.5D;
-		private static final int MOVE_INTERVAL = 10;
-		private static final double MAX_START_DISTANCE_SQR = 256.0D; 
 
 		public CircleCoilcarrotGoal(MosquitoSwarm mosquito) {
 			this.mosquito = mosquito;
@@ -2058,7 +2056,7 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 			BlockPos found = findNearestInacarrot(owner.blockPosition(), SEARCH_RADIUS);
 			if (found == null) return false;
 
-			
+
 			if (mosquito.distanceToSqr(found.getX() + 0.5, found.getY() + 0.5, found.getZ() + 0.5)
 					> MAX_START_DISTANCE_SQR) {
 				return false;
@@ -2078,7 +2076,7 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 			if (owner == null) return false;
 			if (!mosquito.level().dimension().equals(owner.level().dimension())) return false;
 
-			
+
 			double ownerDistSqr = owner.distanceToSqr(
 					targetCoilcarrot.getX() + 0.5,
 					targetCoilcarrot.getY() + 0.5,
@@ -2087,7 +2085,7 @@ public class MosquitoSwarm extends Monster implements OwnableEntity {
 				return false;
 			}
 
-			
+
 			BlockEntity be = mosquito.level().getBlockEntity(targetCoilcarrot);
 			if (!(be instanceof CoilcarrotBlockEntity coil) || !coil.isInacarrot() || coil.isFleeing()) {
 				return false;

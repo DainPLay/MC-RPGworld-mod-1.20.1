@@ -15,13 +15,13 @@ public class ClientRainyChunkData {
 	private static final int FADE_DURATION = 40;
 	private static float rainLevel = 0.0F;
 
-	
+
 	public static boolean isRainyChunk(int chunkX, int chunkZ, long gameTime) {
 		ChunkRainData data = RAINY_CHUNKS.get(getChunkKey(chunkX, chunkZ));
 		return data != null && data.weight > 0;
 	}
 
-	
+
 	public static boolean isRainyAtPos(int x, int z, long gameTime) {
 		ChunkRainData data = RAINY_CHUNKS.get(getChunkKey(x >> 4, z >> 4));
 		if (data == null) return false;
@@ -63,8 +63,7 @@ public class ClientRainyChunkData {
 			}
 		}
 
-		
-		
+
 		rainLevel = Math.min(1.0F, totalWeight / 25.0F);
 	}
 
@@ -92,13 +91,13 @@ public class ClientRainyChunkData {
 						applyAdd(data, e, gameTime);
 					}
 				}
-				
+
 				Iterator<Map.Entry<Long, ChunkRainData>> iter = RAINY_CHUNKS.entrySet().iterator();
 				while (iter.hasNext()) {
 					Map.Entry<Long, ChunkRainData> en = iter.next();
 					if (newKeys.contains(en.getKey())) continue;
 					ChunkRainData d = en.getValue();
-					if (d.fading && !d.fadeIn) continue; 
+					if (d.fading && !d.fadeIn) continue;
 					if (level != null) {
 						d.startFade(gameTime, false);
 					} else {
@@ -130,7 +129,7 @@ public class ClientRainyChunkData {
 						RAINY_CHUNKS.remove(key);
 						continue;
 					}
-					
+
 					if (!data.fading || data.fadeIn) {
 						data.startFade(gameTime, false);
 					}
@@ -144,15 +143,15 @@ public class ClientRainyChunkData {
 		d.expiryTime = e.expiryTime;
 		if (d.fading) {
 			if (!d.fadeIn) {
-				
+
 				d.startFade(gameTime, true);
 			}
-			
+
 		} else if (d.weight < 1.0f) {
-			
+
 			d.startFade(gameTime, true);
 		}
-		
+
 	}
 
 	public static void clear() {
@@ -160,9 +159,9 @@ public class ClientRainyChunkData {
 		rainLevel = 0;
 	}
 
-	
+
 	private static float hashFloat(int x, int z) {
-		int h = x * 374761393 + z * 668265263 + 1274126177; 
+		int h = x * 374761393 + z * 668265263 + 1274126177;
 		h = (h ^ (h >>> 13)) * 1274126177;
 		h = h ^ (h >>> 16);
 		return (h & 0xFFFF) / 65536.0f;
@@ -203,7 +202,7 @@ public class ClientRainyChunkData {
 					fading = false;
 					fadeStartTime = -1;
 				} else {
-					
+
 					float eased = progress * progress * (3f - 2f * progress);
 					weight = startWeight + (targetWeight - startWeight) * eased;
 				}

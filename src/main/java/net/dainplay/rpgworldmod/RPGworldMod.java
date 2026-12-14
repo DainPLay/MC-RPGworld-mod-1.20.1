@@ -332,6 +332,7 @@ public class RPGworldMod {
 			event.accept(ModItems.MASKONITE_HOE);
 			event.accept(ModItems.MASKONITE_SWORD);
 			event.accept(ModItems.MASKONITE_DAGGER);
+			event.accept(ModItems.RED_SPOT);
 			event.accept(ModItems.FLINT_SHOVEL);
 			event.accept(ModItems.FLINT_PICKAXE);
 			event.accept(ModItems.FLINT_AXE);
@@ -353,6 +354,7 @@ public class RPGworldMod {
 			event.accept(ModItems.SHEENTROUT_BUCKET);
 			event.accept(ModItems.GASBASS_BUCKET);
 			event.accept(ModItems.ARBOR_FUEL_BUCKET);
+			event.accept(ModItems.BOTTOMLESS_STONE);
 			event.accept(ModItems.EMBER_GEM);
 			event.accept(EmberScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.RESTORATION.get(), ModEnchantments.RESTORATION.get().getMaxLevel())));
 			event.accept(EmberScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.DESTRUCTION.get(), ModEnchantments.DESTRUCTION.get().getMaxLevel())));
@@ -537,6 +539,7 @@ public class RPGworldMod {
 			event.accept(ModItems.SAMARAGUARD);
 			event.accept(ModItems.BURR_SPIKE);
 			event.accept(ModBlocks.DRILL_TUSK);
+			event.accept(ModItems.BOTTOMLESS_STONE);
 			event.accept(ModItems.CHITIN_POWDER);
 			event.accept(ModItems.MOSQUITO_BOTTLE);
 			event.accept(ModItems.FIREPROOF_PETALS);
@@ -575,6 +578,7 @@ public class RPGworldMod {
 		if (event.getTab() == ModCreativeModeTab.RPGWORLD_SPAWN_EGGS_TAB.get()) {
 			event.accept(ModItems.BRAMBLEFOX_SPAWN_EGG);
 			event.accept(ModItems.BIBBIT_SPAWN_EGG);
+			event.accept(ModItems.PEBBLE_SPAWN_EGG);
 			event.accept(ModItems.BURR_PURR_SPAWN_EGG);
 			event.accept(ModItems.MINTOBAT_SPAWN_EGG);
 			event.accept(ModItems.FIREFLANTERN_SPAWN_EGG);

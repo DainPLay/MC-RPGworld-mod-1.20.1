@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 public class CoilcarrotBlockRenderer implements BlockEntityRenderer<CoilcarrotBlockEntity> {
 
 	private static final RenderType TRANSLUCENT_ITEM = Sheets.translucentItemSheet();
-	
+
 	private static final float FLEE_DESCENT = 0.5f;
 
 	private final ItemRenderer itemRenderer;
@@ -50,9 +50,9 @@ public class CoilcarrotBlockRenderer implements BlockEntityRenderer<CoilcarrotBl
 			poseStack.translate(0f, -FLEE_DESCENT * fleeProgress, 0f);
 		}
 
-		
+
 		if (inserting) {
-			
+
 			float stageFloat = Mth.lerp(insertEased, be.getInsertFromStage(), be.getInsertToStage());
 			int lower = Mth.floor(stageFloat);
 			int upper = lower + 1;
@@ -74,19 +74,19 @@ public class CoilcarrotBlockRenderer implements BlockEntityRenderer<CoilcarrotBl
 					poseStack, buffer, combinedLight, combinedOverlay);
 		}
 
-		
+
 		float rot;
 		float yOffset;
 
 		if (inserting) {
-			
+
 			rot = Mth.lerp(
 					insertEased,
 					be.getInsertFromStage() * 90f,
 					be.getInsertToStage() * 90f
 			);
 
-			
+
 			yOffset = Mth.lerp(insertEased, 0f, -6f / 16f);
 		} else {
 			rot = Mth.lerp(eased, be.getRotationStart(), be.getRotationEnd());

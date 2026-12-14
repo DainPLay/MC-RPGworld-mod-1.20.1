@@ -267,7 +267,6 @@ public class ClientClicksHandler {
 
 				if ((useItem.getItem() instanceof BrainCoralStaffItem brainCoralStaff && brainCoralStaff.isOffCooldown(useItem, player))
 						|| (useItem.getItem() instanceof TubeCoralStaffItem tubeCoralStaff && tubeCoralStaff.isOffCooldown(useItem, player))
-						|| (useItem.getItem() instanceof FireCoralStaffItem fireCoralStaff && fireCoralStaff.isOffCooldown(useItem, player))
 						|| (useItem.getItem() instanceof BubbleCoralStaffItem bubbleCoralStaff && bubbleCoralStaff.isOffCooldown(useItem, player))) {
 					List<ItemEntity> targets = ClientItemTargetData.getTargets();
 					if (targets != null && !targets.isEmpty()) {
@@ -279,6 +278,12 @@ public class ClientClicksHandler {
 						ClientItemTargetData.clear();
 						player.swing(player.getUsedItemHand());
 					}
+				}
+
+
+				if (useItem.getItem() instanceof FireCoralStaffItem fireCoralStaff && fireCoralStaff.isOffCooldown(useItem, player)) {
+					ModMessages.sendToServer(new UseOnItemTargetPacket(player.getId(), List.of()));
+					player.swing(player.getUsedItemHand());
 				}
 
 				if (useItem.getItem() instanceof HornCoralStaffItem staff && staff.isOffCooldown(useItem, player)) {

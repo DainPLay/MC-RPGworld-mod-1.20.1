@@ -15,6 +15,7 @@ import net.dainplay.rpgworldmod.entity.custom.Gasbass;
 import net.dainplay.rpgworldmod.entity.custom.Mintobat;
 import net.dainplay.rpgworldmod.entity.custom.MosquitoSwarm;
 import net.dainplay.rpgworldmod.entity.custom.Mossfront;
+import net.dainplay.rpgworldmod.entity.custom.Pebble;
 import net.dainplay.rpgworldmod.entity.custom.Platinumfish;
 import net.dainplay.rpgworldmod.entity.custom.Razorleaf;
 import net.dainplay.rpgworldmod.entity.custom.Sheentrout;
@@ -37,6 +38,7 @@ public class EntityHandler {
 		event.put(ModEntities.MOSQUITO_SWARM.get(), MosquitoSwarm.createAttributes().build());
 		event.put(ModEntities.RAZORLEAF.get(), Razorleaf.createAttributes().build());
 		event.put(ModEntities.BIBBIT.get(), Bibbit.createAttributes().build());
+		event.put(ModEntities.PEBBLE.get(), Pebble.createAttributes().build());
 		event.put(ModEntities.PLATINUMFISH.get(), Platinumfish.createAttributes().build());
 		event.put(ModEntities.MOSSFRONT.get(), Mossfront.createAttributes().build());
 		event.put(ModEntities.BHLEE.get(), Bhlee.createAttributes().build());

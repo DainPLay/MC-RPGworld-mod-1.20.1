@@ -7,6 +7,7 @@ import net.dainplay.rpgworldmod.effect.MossiosisEffect;
 import net.dainplay.rpgworldmod.render.ModRenderTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -14,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -29,6 +31,8 @@ public class LayerMoss extends RenderLayer {
 			new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/mossiosis_overlay_half.png");
 
 
+	private static final int[] MISSING = new int[0];
+
 	private static final Map<ResourceLocation, int[]> TEX_DIM_CACHE = new ConcurrentHashMap<>();
 
 	private final RenderLayerParent parent;
@@ -39,11 +43,23 @@ public class LayerMoss extends RenderLayer {
 	}
 
 	private static int[] readDimensions(ResourceLocation tex) {
-		try (var stream = Minecraft.getInstance().getResourceManager().getResource(tex).get().open()) {
+		var resourceOpt = Minecraft.getInstance().getResourceManager().getResource(tex);
+		if (resourceOpt.isEmpty()) {
+			return MISSING;
+		}
+		try (var stream = resourceOpt.get().open()) {
 			BufferedImage img = ImageIO.read(stream);
-			return new int[]{img.getWidth(), img.getHeight()};
+			if (img == null) {
+				return MISSING;
+			}
+			int w = img.getWidth();
+			int h = img.getHeight();
+			if (w <= 0 || h <= 0) {
+				return MISSING;
+			}
+			return new int[]{w, h};
 		} catch (IOException e) {
-			return null;
+			return MISSING;
 		}
 	}
 
@@ -54,24 +70,37 @@ public class LayerMoss extends RenderLayer {
 		if (!(entity instanceof LivingEntity living)) return;
 		if (living.getAttribute(Attributes.MAX_HEALTH).getModifier(MossiosisEffect.MODIFIER_UUID) == null) return;
 
+
+		if (entity instanceof Player) {
+			VertexConsumer oldBuffer = bufferIn.getBuffer(RenderType.entityCutout(MOSS_64x64));
+			pose.pushPose();
+			this.getParentModel().renderToBuffer(
+					pose,
+					oldBuffer,
+					packedLight,
+					LivingEntityRenderer.getOverlayCoords(living, 0),
+					1.0F, 1.0F, 1.0F, 1.0F
+			);
+			pose.popPose();
+			return;
+		}
+
+
 		ResourceLocation entityTex = getTextureLocation(entity);
 		int[] dims = TEX_DIM_CACHE.computeIfAbsent(entityTex, LayerMoss::readDimensions);
-		if (dims == null) return;
+		if (dims == MISSING) return;
 
 		int bodyW = dims[0];
 		int bodyH = dims[1];
 		if (bodyW <= 0 || bodyH <= 0) return;
-
 
 		boolean halfMoss = (bodyW / bodyH) != 1;
 		ResourceLocation mossTex = halfMoss ? MOSS_64x32 : MOSS_64x64;
 		int mossW = 64;
 		int mossH = halfMoss ? 32 : 64;
 
-
 		float scaleU = bodyW / (float) mossW;
 		float scaleV = bodyH / (float) mossH;
-
 
 		ModRenderTypes.ensureRepeatWrap(mossTex);
 

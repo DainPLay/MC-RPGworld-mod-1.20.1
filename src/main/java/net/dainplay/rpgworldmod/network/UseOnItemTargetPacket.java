@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.ArrayList;
@@ -40,6 +41,29 @@ public class UseOnItemTargetPacket {
 			ServerPlayer player = ctx.get().getSender();
 			if (player == null) return;
 
+			ItemStack itemInHand = player.getItemInHand(player.getUsedItemHand());
+
+
+			if (itemInHand.getItem() instanceof FireCoralStaffItem staff) {
+				ItemEntity randomItem = getRandomItemInRadius(player, 64.0);
+				if (randomItem != null) {
+					List<ItemEntity> targets = new ArrayList<>();
+					targets.add(randomItem);
+
+					player.stopUsingItem();
+
+					player.level().playSound(null,
+							player.getX(), player.getY(), player.getZ(),
+							RPGSounds.STAFF_STOP.get(),
+							SoundSource.PLAYERS, 1.0F, 1.0F
+					);
+
+					staff.cast(player, targets, itemInHand);
+				}
+				return;
+			}
+
+
 			List<ItemEntity> targets = new ArrayList<>();
 			for (int id : msg.targetIds) {
 				Entity entity = player.level().getEntity(id);
@@ -48,12 +72,9 @@ public class UseOnItemTargetPacket {
 				}
 			}
 			if (!targets.isEmpty()) {
-				ItemStack itemInHand = player.getItemInHand(player.getUsedItemHand());
-
 				if (itemInHand.getItem() instanceof BrainCoralStaffItem
 						|| itemInHand.getItem() instanceof TubeCoralStaffItem
-						|| itemInHand.getItem() instanceof BubbleCoralStaffItem
-						|| itemInHand.getItem() instanceof FireCoralStaffItem) {
+						|| itemInHand.getItem() instanceof BubbleCoralStaffItem) {
 					player.stopUsingItem();
 
 					player.level().playSound(null,
@@ -67,13 +88,17 @@ public class UseOnItemTargetPacket {
 						staff.cast(player, targets, itemInHand);
 					if (itemInHand.getItem() instanceof BubbleCoralStaffItem staff)
 						staff.cast(player, targets, itemInHand);
-					if (itemInHand.getItem() instanceof FireCoralStaffItem staff)
-						staff.cast(player, targets, itemInHand);
-
 				}
 			}
 		});
 		ctx.get().setPacketHandled(true);
+	}
+
+	private static ItemEntity getRandomItemInRadius(ServerPlayer player, double radius) {
+		AABB searchBox = player.getBoundingBox().inflate(radius);
+		List<ItemEntity> items = player.level().getEntitiesOfClass(ItemEntity.class, searchBox);
+		if (items.isEmpty()) return null;
+		return items.get(player.getRandom().nextInt(items.size()));
 	}
 
 	public void toBytes(FriendlyByteBuf buf) {

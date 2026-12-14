@@ -177,6 +177,18 @@
         "token": 29.0
       },
       "model": "rpgworldmod:item/inacarrot_golden_token"
+    },
+    {
+      "predicate": {
+        "token": 30.0
+      },
+      "model": "rpgworldmod:item/pebble_silver_token"
+    },
+    {
+      "predicate": {
+        "token": 31.0
+      },
+      "model": "rpgworldmod:item/pebble_golden_token"
     }
   ]
 }

@@ -1,0 +1,42 @@
+{
+  "parent": "rpgworldmod:golden_token_pebble",
+  "show_depth": 5,
+  "criteria": {
+    "rpgworldmod:pebble_size_4": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "rpgworldmod:pebble",
+              "nbt": "{PebbleSize:4}"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.rpgworldmod.kill_pebble_size_4.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "rpgworldmod:bottomless_stone"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.rpgworldmod.kill_pebble_size_4.title"
+    }
+  },
+  "requirements": [
+    [
+      "rpgworldmod:pebble_size_4"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

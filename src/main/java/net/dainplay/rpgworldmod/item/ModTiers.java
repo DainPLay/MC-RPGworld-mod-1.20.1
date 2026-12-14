@@ -17,4 +17,6 @@ public class ModTiers {
 			() -> Ingredient.of(ModItems.BURR_SPIKE.get()));
 	public static final ForgeTier CONJURED = new ForgeTier(4, 2031, 35.0F, 4.0F, 15, BlockTags.MINEABLE_WITH_PICKAXE,
 			() -> Ingredient.EMPTY);
+	public static final ForgeTier JASPER = new ForgeTier(1, 131, 7.0F, 2.0F, 7, BlockTags.NEEDS_STONE_TOOL,
+			() -> Ingredient.of(ModBlocks.JASPER.get()));
 }

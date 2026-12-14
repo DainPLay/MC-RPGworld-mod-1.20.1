@@ -1543,5 +1543,26 @@
       "rpgworldmod:weather_clock/switch_4"
     ],
     "subtitle": "subtitles.rpgworldmod.weather_clock.switch"
+  },
+  "rpgworldmod.pebble.fusion": {
+    "sounds": [
+      "rpgworldmod:pebble/fusion"
+    ],
+    "subtitle": "subtitles.rpgworldmod.pebble.fusion"
+  },
+  "rpgworldmod.pebble.poof": {
+    "sounds": [
+      "rpgworldmod:spell/conjuration_stop"
+    ],
+    "subtitle": "subtitles.rpgworldmod.pebble.poof"
+  },
+  "rpgworldmod.pebble.hurt": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.stone.break"
+      }
+    ],
+    "subtitle": "subtitles.rpgworldmod.pebble.hurt"
   }
 }

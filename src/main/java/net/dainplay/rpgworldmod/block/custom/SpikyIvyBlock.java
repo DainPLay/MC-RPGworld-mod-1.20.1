@@ -372,6 +372,7 @@ public class SpikyIvyBlock extends Block implements BonemealableBlock {
 				&& pEntity.getType() != ModEntities.BRAMBLEFOX.get()
 				&& pEntity.getType() != ModEntities.MINTOBAT.get()
 				&& pEntity.getType() != ModEntities.BIBBIT.get()
+				&& pEntity.getType() != ModEntities.PEBBLE.get()
 				&& pEntity.getType() != ModEntities.BURR_PURR.get()
 				&& pEntity.getType() != ModEntities.DRILLHOG.get()
 				&& pEntity.getType() != ModEntities.MOSQUITO_SWARM.get()

@@ -250,6 +250,24 @@ public class ModGlobalLootModifiersProvider extends GlobalLootModifierProvider {
 				1F,
 				false
 		));
+
+		add("red_spot_in_ocean_ruin_warm",
+				new AddItemWithDurabilityModifier(new LootItemCondition[]{
+						new LootTableIdCondition.Builder(new ResourceLocation("minecraft:archaeology/ocean_ruin_warm")).build(),
+						LootItemRandomChanceCondition.randomChance(0.1F).build()
+				}));
+
+		add("red_spot_in_ocean_ruin_cold",
+				new AddItemWithDurabilityModifier(new LootItemCondition[]{
+						new LootTableIdCondition.Builder(new ResourceLocation("minecraft:archaeology/ocean_ruin_cold")).build(),
+						LootItemRandomChanceCondition.randomChance(0.1F).build()
+				}));
+
+		add("red_spot_in_trail_ruins_rare",
+				new AddItemWithDurabilityModifier(new LootItemCondition[]{
+						new LootTableIdCondition.Builder(new ResourceLocation("minecraft:archaeology/trail_ruins_rare")).build(),
+						LootItemRandomChanceCondition.randomChance(0.1F).build()
+				}));
 	}
 
 }

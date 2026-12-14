@@ -30,6 +30,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -98,6 +101,9 @@ public class EntFaceBlockEntity extends BlockEntity {
 	private int lookingCycleTimer = 0;
 	private boolean isPatrolling = false;
 	private int currentLookingIndex = 0;
+
+
+	private EnderMan dummyEnderman = null;
 
 	public EntFaceBlockEntity(BlockPos pWorldPosition, BlockState pBlockState) {
 		super(ModBlockEntities.ENT_FACE_BLOCK_ENTITY.get(), pWorldPosition, pBlockState);
@@ -598,6 +604,19 @@ public class EntFaceBlockEntity extends BlockEntity {
 		}
 	}
 
+
+	private EnderMan getDummyEnderman() {
+		if (this.dummyEnderman == null && this.level != null) {
+			EnderMan created = EntityType.ENDERMAN.create(this.level);
+			if (created == null) {
+
+				created = new EnderMan(EntityType.ENDERMAN, this.level);
+			}
+			this.dummyEnderman = created;
+		}
+		return this.dummyEnderman;
+	}
+
 	private void performForceLookEffect(Player player) {
 		if (player.isCreative() || player.isSpectator()) {
 			return;
@@ -611,7 +630,11 @@ public class EntFaceBlockEntity extends BlockEntity {
 			return;
 		}
 
-		if (net.minecraftforge.common.ForgeHooks.shouldSuppressEnderManAnger(null, player, player.getInventory().armor.get(3))) {
+
+		EnderMan contextEnderman = getDummyEnderman();
+		ItemStack headSlot = player.getItemBySlot(EquipmentSlot.HEAD);
+		if (contextEnderman != null
+				&& net.minecraftforge.common.ForgeHooks.shouldSuppressEnderManAnger(contextEnderman, player, headSlot)) {
 			return;
 		}
 
@@ -1520,6 +1543,13 @@ public class EntFaceBlockEntity extends BlockEntity {
 		if (!level.isClientSide) {
 			updateFacing();
 		}
+	}
+
+
+	@Override
+	public void setRemoved() {
+		super.setRemoved();
+		this.dummyEnderman = null;
 	}
 
 	public List<BlockPos> getRelatedBlocks() {

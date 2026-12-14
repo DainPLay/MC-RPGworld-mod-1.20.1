@@ -26,6 +26,7 @@ import net.dainplay.rpgworldmod.data.tags.GoldenKillEntTrigger;
 import net.dainplay.rpgworldmod.data.tags.GoldenKillFireflanternTrigger;
 import net.dainplay.rpgworldmod.data.tags.GoldenKillMintobatTrigger;
 import net.dainplay.rpgworldmod.data.tags.GoldenKillMosquitoSwarmTrigger;
+import net.dainplay.rpgworldmod.data.tags.GoldenKillPebbleTrigger;
 import net.dainplay.rpgworldmod.data.tags.GoldenKillRazorleafTrigger;
 import net.dainplay.rpgworldmod.data.tags.GrowABibbitTrigger;
 import net.dainplay.rpgworldmod.data.tags.InvisBackstabKillTrigger;
@@ -163,6 +164,7 @@ public class ModAdvancements {
 	public static final FrightenInacarrotsTrigger FRIGHTEN_INACARROTS_TRIGGER = CriteriaTriggers.register(new FrightenInacarrotsTrigger());
 	public static final SilkTouchInacarrotTrigger SILK_TOUCH_INACARROT_TRIGGER = CriteriaTriggers.register(new SilkTouchInacarrotTrigger());
 	public static final SyncWeatherClockTrigger SYNC_WEATHER_CLOCK_TRIGGER = CriteriaTriggers.register(new SyncWeatherClockTrigger());
+	public static final GoldenKillPebbleTrigger GOLDEN_KILL_PEBBLE_TRIGGER = CriteriaTriggers.register(new GoldenKillPebbleTrigger());
 
 	public static void init() {
 	}

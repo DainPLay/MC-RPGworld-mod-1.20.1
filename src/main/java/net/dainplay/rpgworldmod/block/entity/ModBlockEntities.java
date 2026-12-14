@@ -32,20 +32,23 @@ public class ModBlockEntities {
 	public static final RegistryObject<BlockEntityType<BoundCampfireBlockEntity>> BOUND_CAMPFIRE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("bound_campfire_block_entity", () ->
 			BlockEntityType.Builder.of(BoundCampfireBlockEntity::new, ModBlocks.BOUND_CAMPFIRE.get()).build(null));
 	public static final RegistryObject<BlockEntityType<ModSignBlockEntity>> SIGN_BLOCK_ENTITIES = BLOCK_ENTITY_TYPES.register("sign_block_entity", () ->
-			BlockEntityType.Builder.of(ModSignBlockEntity::new, ModBlocks.RIE_WALL_SIGN.get(), ModBlocks.RIE_SIGN.get()).build(null));	public static final RegistryObject<BlockEntityType<HoltsReflectionBlockEntity>> HOLTS_REFLECTION_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("holts_reflection_block_entity", () ->
-			BlockEntityType.Builder.of(HoltsReflectionBlockEntity::new, ModBlocks.HOLTS_REFLECTION.get()).build(null));
+			BlockEntityType.Builder.of(ModSignBlockEntity::new, ModBlocks.RIE_WALL_SIGN.get(), ModBlocks.RIE_SIGN.get()).build(null));
 	public static final RegistryObject<BlockEntityType<ModHangingSignBlockEntity>> HANGING_SIGN_BLOCK_ENTITIES = BLOCK_ENTITY_TYPES.register("hanging_sign_block_entity", () ->
 			BlockEntityType.Builder.of(ModHangingSignBlockEntity::new,
-					ModBlocks.RIE_HANGING_SIGN.get(), ModBlocks.RIE_WALL_HANGING_SIGN.get()).build(null));
+					ModBlocks.RIE_HANGING_SIGN.get(), ModBlocks.RIE_WALL_HANGING_SIGN.get()).build(null));	public static final RegistryObject<BlockEntityType<HoltsReflectionBlockEntity>> HOLTS_REFLECTION_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("holts_reflection_block_entity", () ->
+			BlockEntityType.Builder.of(HoltsReflectionBlockEntity::new, ModBlocks.HOLTS_REFLECTION.get()).build(null));
 
 	public static void register(IEventBus eventBus) {
 		BLOCK_ENTITY_TYPES.register(eventBus);
-	}	public static final RegistryObject<BlockEntityType<GlossomBlockEntity>> GLOSSOM_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("glossom_block_entity", () ->
+	}
+
+
+
+	public static final RegistryObject<BlockEntityType<GlossomBlockEntity>> GLOSSOM_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("glossom_block_entity", () ->
 			BlockEntityType.Builder.of(GlossomBlockEntity::new, ModBlocks.GLOSSOM.get()).build(null));
 
 	public static final RegistryObject<BlockEntityType<TyphonBlockEntity>> TYPHON_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("typhon_block_entity", () ->
 			BlockEntityType.Builder.of(TyphonBlockEntity::new, ModBlocks.TYPHON.get()).build(null));
-
 
 
 	public static final RegistryObject<BlockEntityType<StareblossomBlockEntity>> STAREBLOSSOM_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("stareblossom_block_entity", () ->

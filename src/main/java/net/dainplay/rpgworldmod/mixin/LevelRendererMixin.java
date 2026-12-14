@@ -2,18 +2,27 @@ package net.dainplay.rpgworldmod.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.dainplay.rpgworldmod.block.ModBlocks;
+import net.dainplay.rpgworldmod.network.ClientAnimateTargetData;
+import net.dainplay.rpgworldmod.network.ClientItemTargetData;
 import net.dainplay.rpgworldmod.network.ClientRainyChunkData;
+import net.dainplay.rpgworldmod.network.ClientStorageTargetData;
 import net.dainplay.rpgworldmod.network.ClientWeatherChunkData;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.ContainerEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -164,6 +173,64 @@ public class LevelRendererMixin {
 		if (pType == 1501 && isAnyAdjacentWater(level, pPos) && isAnyAdjacentFuelBlock(level, pPos)) {
 			level.playLocalSound(pPos, RPGSounds.ARBOR_FUEL_EMULSION.get(), SoundSource.BLOCKS, 0.5F, 2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F, false);
 			ci.cancel();
+		}
+	}
+
+	@WrapOperation(
+			method = "renderLevel",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/renderer/OutlineBufferSource;setColor(IIII)V"
+			)
+	)
+	private void wrapSetColor(OutlineBufferSource instance,
+							  int red, int green, int blue, int alpha,
+							  Operation<Void> original,
+							  @Local Entity renderedEntity) {
+
+		if (renderedEntity == null) {
+			original.call(instance, red, green, blue, alpha);
+			return;
+		}
+
+		boolean isTarget = false;
+
+
+		Entity animateTarget = ClientAnimateTargetData.get();
+		if (animateTarget instanceof LivingEntity livingTarget
+				&& ClientAnimateTargetData.isValidTarget(livingTarget)
+				&& renderedEntity.getId() == animateTarget.getId()) {
+			isTarget = true;
+		}
+
+
+		if (!isTarget && renderedEntity instanceof ItemEntity) {
+			ItemEntity singleItem = ClientItemTargetData.get();
+			if (singleItem != null && singleItem.getId() == renderedEntity.getId()) {
+				isTarget = true;
+			}
+		}
+
+
+		if (!isTarget && renderedEntity instanceof ItemEntity itemEntity
+				&& ClientItemTargetData.contains(itemEntity)) {
+			isTarget = true;
+		}
+
+
+		if (!isTarget && renderedEntity instanceof ContainerEntity) {
+			Entity storageTarget = ClientStorageTargetData.getEntityTarget();
+			if (storageTarget != null && storageTarget.getId() == renderedEntity.getId()) {
+				isTarget = true;
+			}
+		}
+
+		if (isTarget) {
+
+			original.call(instance, 60, 82, 244, 255);
+		} else {
+
+			original.call(instance, red, green, blue, alpha);
 		}
 	}
 }

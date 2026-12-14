@@ -26,6 +26,9 @@ public class ModLootModifiers {
 			LOOT_MODIFIER_SERIALIZERS.register("nether_star_pickaxe", () -> NetherStarScrollPickaxeModifier.CODEC);
 	public static final RegistryObject<Codec<? extends IGlobalLootModifier>> ADD_DAGGER =
 			LOOT_MODIFIER_SERIALIZERS.register("add_dagger", AddDaggerModifier.CODEC);
+	public static final RegistryObject<Codec<AddItemWithDurabilityModifier>> ADD_ITEM_WITH_DURABILITY =
+			LOOT_MODIFIER_SERIALIZERS.register("add_item_with_durability",
+					() -> AddItemWithDurabilityModifier.CODEC);
 
 
 	public static void register(IEventBus eventBus) {

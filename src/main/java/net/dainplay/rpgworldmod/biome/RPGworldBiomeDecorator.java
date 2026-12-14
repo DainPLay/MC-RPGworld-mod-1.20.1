@@ -56,8 +56,8 @@ public class RPGworldBiomeDecorator {
 		spawnSettings.addSpawn(MobCategory.AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.BAT, 10, 8, 8));
 
 
-		spawnSettings.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(ModEntities.BRAMBLEFOX.get(), 6, 1, 2));
-		spawnSettings.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(ModEntities.BIBBIT.get(), 6, 1, 1));
+		spawnSettings.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(ModEntities.BRAMBLEFOX.get(), 16, 1, 2));
+		spawnSettings.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(ModEntities.BIBBIT.get(), 16, 1, 1));
 		spawnSettings.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(ModEntities.PLATINUMFISH.get(), 1, 1, 1));
 		spawnSettings.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(ModEntities.MOSSFRONT.get(), 5, 1, 2));
 		spawnSettings.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(ModEntities.BHLEE.get(), 5, 1, 3));
@@ -68,6 +68,7 @@ public class RPGworldBiomeDecorator {
 		spawnSettings.addSpawn(ModEntities.RIE_MONSTER, new MobSpawnSettings.SpawnerData(ModEntities.MOSQUITO_SWARM.get(), 6, 1, 1));
 		spawnSettings.addSpawn(ModEntities.RIE_MONSTER, new MobSpawnSettings.SpawnerData(ModEntities.FIREFLANTERN.get(), 10, 1, 1));
 		spawnSettings.addSpawn(ModEntities.RIE_MONSTER, new MobSpawnSettings.SpawnerData(ModEntities.BURR_PURR.get(), 6, 1, 3));
+		spawnSettings.addSpawn(ModEntities.PEBBLES, new MobSpawnSettings.SpawnerData(ModEntities.PEBBLE.get(), 6, 1, 1));
 
 
 		BiomeDefaultFeatures.addDefaultCarversAndLakes(biomeFeatures);

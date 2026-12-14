@@ -116,6 +116,7 @@ public class Bramblefox extends Animal {
 	private float interestedAngle;
 	private float interestedAngleO;
 	private int ticksSinceEaten;
+
 	public Bramblefox(EntityType<? extends Bramblefox> pEntityType, Level p_28452_) {
 		super(pEntityType, p_28452_);
 		this.lookControl = new Bramblefox.BramblefoxLookControl();

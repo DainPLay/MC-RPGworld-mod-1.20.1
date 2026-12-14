@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 public class RainyChunkSyncPacket {
 	private final Operation operation;
 	private final List<Entry> entries;
+
 	public RainyChunkSyncPacket(Operation operation, List<Entry> entries) {
 		this.operation = operation;
 		this.entries = entries;

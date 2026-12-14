@@ -184,7 +184,7 @@ public class StorageHighlightHandler {
 				pos.getX() - camX,
 				pos.getY() - camY,
 				pos.getZ() - camZ,
-				1.0f, 1.0f, 1.0f, 1.0f
+				60 / 255f, 82 / 255f, 244 / 255f, 1.0f
 		);
 	}
 
@@ -272,6 +272,7 @@ public class StorageHighlightHandler {
 		Object target;
 		double angle;
 		double distanceToPlayer;
+
 		Candidate(Type type, Object target, double angle, double distanceToPlayer) {
 			this.type = type;
 			this.target = target;

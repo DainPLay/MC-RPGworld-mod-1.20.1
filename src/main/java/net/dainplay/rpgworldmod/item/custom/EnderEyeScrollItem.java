@@ -36,10 +36,13 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
@@ -103,7 +106,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 		if (player == null) return;
 		player.stopUsingItem();
 
-
 		PlayerUseData data = getPlayerUseData(level).get(player.getUUID());
 		if (data != null) {
 			data.active = false;
@@ -124,7 +126,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 			UUID playerId = entry.getKey();
 			PlayerUseData data = entry.getValue();
 
-
 			if (!data.active) {
 				continue;
 			}
@@ -134,7 +135,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 				levelPlayerUseData.remove(playerId);
 				continue;
 			}
-
 
 			data.ownedClouds.removeIf(cloudId -> {
 				Entity e = level.getEntity(cloudId);
@@ -185,14 +185,12 @@ public class EnderEyeScrollItem extends ScrollItem {
 				}
 			}
 
-
 			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), usingItem) > 0) {
 				processGazeControl(level, player, data, usingItem);
 			}
 			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), usingItem) > 0) {
 				int healInterval = 10;
 				double searchRadius = 32.0D;
-
 
 				if (data.nearestCrystalId == null) {
 					List<EndCrystal> crystals = level.getEntitiesOfClass(EndCrystal.class, player.getBoundingBox().inflate(searchRadius));
@@ -210,7 +208,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 						data.wasCrystalAliveLastTick = true;
 					}
 				}
-
 
 				if (data.nearestCrystalId != null) {
 					Entity crystalEntity = level.getEntity(data.nearestCrystalId);
@@ -265,7 +262,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 
 		Vec3 targetPos = player.getEyePosition();
 
-
 		List<Mob> mobs = level.getEntitiesOfClass(Mob.class, aabb,
 				mob -> mob.isAlive() && mob.distanceToSqr(player) <= radius * radius);
 		for (Mob mob : mobs) {
@@ -294,7 +290,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 			mob.yBodyRot = yaw;
 		}
 
-
 		List<Player> nearbyPlayers = level.getEntitiesOfClass(Player.class, aabb,
 				p -> p != player && p.isAlive() && !p.isSpectator() && !p.isCreative() &&
 						p.distanceToSqr(player) <= radius * radius);
@@ -312,7 +307,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 					visibilityHit.getLocation().distanceToSqr(targetEyePos) < 0.01;
 			if (!visible) continue;
 
-
 			AtomicBoolean alreadyHasIllusion = new AtomicBoolean(false);
 			target.getCapability(PlayerIllusionForceProvider.PLAYER_ILLUSION_FORCE).ifPresent(illusionForce -> {
 				if (illusionForce.getIllusionForce() > 0) {
@@ -328,7 +322,10 @@ public class EnderEyeScrollItem extends ScrollItem {
 			if (alreadyHasIllusion.get()) continue;
 
 
-			if (net.minecraftforge.common.ForgeHooks.shouldSuppressEnderManAnger(null, target, target.getInventory().armor.get(3))) {
+			EnderMan contextEnderman = getOrCreateContextEnderman(data, level);
+			ItemStack headSlot = target.getItemBySlot(EquipmentSlot.HEAD);
+			if (contextEnderman != null
+					&& net.minecraftforge.common.ForgeHooks.shouldSuppressEnderManAnger(contextEnderman, target, headSlot)) {
 				continue;
 			}
 
@@ -347,28 +344,33 @@ public class EnderEyeScrollItem extends ScrollItem {
 		}
 	}
 
+
+	private static EnderMan getOrCreateContextEnderman(PlayerUseData data, ServerLevel level) {
+		if (data.contextEnderman == null) {
+			EnderMan created = EntityType.ENDERMAN.create(level);
+			if (created == null) {
+				created = new EnderMan(EntityType.ENDERMAN, level);
+			}
+			data.contextEnderman = created;
+		}
+		return data.contextEnderman;
+	}
+
 	private static boolean isInPlayerViewCone(Player player, Player owner) {
 		if (player.isCreative() || player.isSpectator()) return false;
 
-
 		Vec3 ownerPos = owner.getEyePosition();
-
 
 		Vec3 playerEyePos = player.getEyePosition();
 
-
 		Vec3 toEnt = ownerPos.subtract(playerEyePos).normalize();
 
-
 		Vec3 lookVec = player.getViewVector(1.0F).normalize();
-
 
 		double dot = lookVec.dot(toEnt);
 		double angle = Math.acos(dot) * (180.0 / Math.PI);
 
-
 		float playerViewCone = 120.0f;
-
 
 		boolean inViewCone = angle <= playerViewCone / 2;
 
@@ -390,7 +392,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 				net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, null);
 
 		net.minecraft.world.phys.BlockHitResult hitResult = player.level().clip(context);
-
 
 		if (hitResult.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
 			double distanceToHit = hitResult.getLocation().distanceTo(eyePos);
@@ -417,7 +418,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 			ModAdvancements.SPELL_DESTRUCTION_ENDER_EYE_TRIGGER.trigger(serverPlayer);
 		}
 
-
 		double closestCloudDist = Double.MAX_VALUE;
 		AreaEffectCloud closestCloud = null;
 		for (UUID cloudId : useData.ownedClouds) {
@@ -434,14 +434,12 @@ public class EnderEyeScrollItem extends ScrollItem {
 			}
 		}
 
-
 		BlockHitResult blockHit = level.clip(new ClipContext(eyePos, maxEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		double blockDist = blockHit.getType() == HitResult.Type.BLOCK ? eyePos.distanceToSqr(blockHit.getLocation()) : Double.MAX_VALUE;
 
 		Vec3 targetPos;
 		BlockPos targetBlockPos;
 		AreaEffectCloud targetCloud = null;
-
 
 		if (blockDist < closestCloudDist) {
 			targetPos = blockHit.getLocation();
@@ -489,17 +487,13 @@ public class EnderEyeScrollItem extends ScrollItem {
 
 			useData.breathProgress++;
 
-
 			float currentRadius = targetCloud.getRadius();
 			if (currentRadius < CLOUD_MAX_RADIUS) {
 				float newRadius = Math.min(currentRadius + RADIUS_INCREMENT_PER_TICK, CLOUD_MAX_RADIUS);
 				targetCloud.setRadius(newRadius);
 			}
 
-
 			targetCloud.setDuration(targetCloud.tickCount + CLOUD_DURATION);
-
-
 		}
 	}
 
@@ -811,11 +805,9 @@ public class EnderEyeScrollItem extends ScrollItem {
 				return handleNecromancy(level, player, itemstack);
 			}
 
-
 			if (!canUse(player, itemstack)) {
 				return InteractionResultHolder.fail(itemstack);
 			}
-
 
 			Map<UUID, PlayerUseData> map = getPlayerUseData(level);
 			PlayerUseData data = map.get(player.getUUID());
@@ -1085,7 +1077,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 		Vec3 muzzlePos = getMuzzlePositionForParticles(player);
 		RandomSource random = level.random;
 
-
 		ClipContext context = new ClipContext(
 				muzzlePos,
 				muzzlePos.add(lookVec.scale(MAX_BREATH_DISTANCE)),
@@ -1102,7 +1093,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 			if (maxDist < 0.5) return;
 		}
 
-
 		double baseSpeed = MAX_BREATH_DISTANCE / 8.5 * 15 * 0.03;
 		double speedFactor = baseSpeed * (0.8 + random.nextDouble() * 0.4);
 
@@ -1112,7 +1102,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 			double distFactor = random.nextDouble();
 			double distAlong = maxDist * distFactor;
 			Vec3 pos = muzzlePos.add(lookVec.scale(distAlong));
-
 
 			Vec3 up = new Vec3(0, 1, 0);
 			Vec3 right = lookVec.cross(up).normalize();
@@ -1124,7 +1113,6 @@ public class EnderEyeScrollItem extends ScrollItem {
 			double offsetX = (random.nextDouble() - 0.5) * 0.6;
 			double offsetY = (random.nextDouble() - 0.5) * 0.6;
 			pos = pos.add(right.scale(offsetX)).add(upReal.scale(offsetY));
-
 
 			double velX = lookVec.x * speedFactor + (random.nextDouble() - 0.5) * 0.05;
 			double velY = lookVec.y * speedFactor + (random.nextDouble() - 0.5) * 0.05;
@@ -1151,6 +1139,7 @@ public class EnderEyeScrollItem extends ScrollItem {
 	public static class PlayerUseData {
 		public final List<UUID> ownedClouds = new ArrayList<>();
 		private final UUID playerId;
+		public EnderMan contextEnderman;
 		public BlockPos lastBreathTargetPos;
 		public int breathProgress;
 		public boolean active;

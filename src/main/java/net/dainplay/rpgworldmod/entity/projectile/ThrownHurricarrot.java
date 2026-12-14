@@ -17,11 +17,11 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.NeutralMob;
@@ -32,6 +32,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -46,6 +47,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class ThrownHurricarrot extends AbstractArrow {
@@ -86,9 +88,9 @@ public class ThrownHurricarrot extends AbstractArrow {
 
 	private static final double FLIGHT_STEP = 2.5;
 	private static final double BURY_REACH_DISTANCE = 0.4;
-	
+
 	private static final int BURY_ANIMATION_TICKS = 20;
-	
+
 	private static final double BURY_DEPTH = 1.5;
 
 	private static final float LATCHED_SPIN_PER_TICK = 4.0F;
@@ -112,10 +114,10 @@ public class ThrownHurricarrot extends AbstractArrow {
 
 	private float spinAccumulator = 0.0F;
 
-	
+
 	@Nullable
 	private Vec3 buryTarget = null;
-	
+
 	@Nullable
 	private Vec3 buryStartPos = null;
 	private int buryTicks = 0;
@@ -174,7 +176,11 @@ public class ThrownHurricarrot extends AbstractArrow {
 			double inv = 1.0 / dir.x;
 			double t1 = (expanded.minX - a.x) * inv;
 			double t2 = (expanded.maxX - a.x) * inv;
-			if (t1 > t2) { double tmp = t1; t1 = t2; t2 = tmp; }
+			if (t1 > t2) {
+				double tmp = t1;
+				t1 = t2;
+				t2 = tmp;
+			}
 			tMin = Math.max(tMin, t1);
 			tMax = Math.min(tMax, t2);
 			if (tMin > tMax) return false;
@@ -186,7 +192,11 @@ public class ThrownHurricarrot extends AbstractArrow {
 			double inv = 1.0 / dir.y;
 			double t1 = (expanded.minY - a.y) * inv;
 			double t2 = (expanded.maxY - a.y) * inv;
-			if (t1 > t2) { double tmp = t1; t1 = t2; t2 = tmp; }
+			if (t1 > t2) {
+				double tmp = t1;
+				t1 = t2;
+				t2 = tmp;
+			}
 			tMin = Math.max(tMin, t1);
 			tMax = Math.min(tMax, t2);
 			if (tMin > tMax) return false;
@@ -198,7 +208,11 @@ public class ThrownHurricarrot extends AbstractArrow {
 			double inv = 1.0 / dir.z;
 			double t1 = (expanded.minZ - a.z) * inv;
 			double t2 = (expanded.maxZ - a.z) * inv;
-			if (t1 > t2) { double tmp = t1; t1 = t2; t2 = tmp; }
+			if (t1 > t2) {
+				double tmp = t1;
+				t1 = t2;
+				t2 = tmp;
+			}
 			tMin = Math.max(tMin, t1);
 			tMax = Math.min(tMax, t2);
 			return !(tMin > tMax);
@@ -235,24 +249,41 @@ public class ThrownHurricarrot extends AbstractArrow {
 				ModEnchantments.TARGETING.get(), this.getHurricarrotItem()) > 0;
 	}
 
-	public byte getBites() { return this.entityData.get(ID_BITES); }
-	public void setBites(byte value) { this.entityData.set(ID_BITES, value); }
+	public byte getBites() {
+		return this.entityData.get(ID_BITES);
+	}
 
-	public boolean isReturning() { return this.entityData.get(ID_RETURNING); }
-	public void setReturning(boolean value) { this.entityData.set(ID_RETURNING, value); }
+	public void setBites(byte value) {
+		this.entityData.set(ID_BITES, value);
+	}
 
-	public boolean isSemiReturning() { return this.entityData.get(ID_SEMI_RETURNING); }
-	public void setSemiReturning(boolean value) { this.entityData.set(ID_SEMI_RETURNING, value); }
+	public boolean isReturning() {
+		return this.entityData.get(ID_RETURNING);
+	}
 
-	public boolean isLatched() { return this.entityData.get(ID_LATCHED); }
+	public void setReturning(boolean value) {
+		this.entityData.set(ID_RETURNING, value);
+	}
+
+	public boolean isSemiReturning() {
+		return this.entityData.get(ID_SEMI_RETURNING);
+	}
+
+	public void setSemiReturning(boolean value) {
+		this.entityData.set(ID_SEMI_RETURNING, value);
+	}
+
+	public boolean isLatched() {
+		return this.entityData.get(ID_LATCHED);
+	}
+
 	public void setLatched(boolean value) {
 		if (!isLatched() && value) {
 			LivingEntity ownerEntity = this.getOwner() instanceof LivingEntity l ? l : null;
 			if (ownerEntity == null) {
 				this.playSound(RPGSounds.INACARROT_HISS.get(), 1F,
 						1.0F + (this.level().random.nextFloat() - this.level().random.nextFloat()) * 0.4F);
-			}
-			else {
+			} else {
 				this.playSound(RPGSounds.HURRICARROT_HISS.get(), 1F,
 						1.0F + (this.level().random.nextFloat() - this.level().random.nextFloat()) * 0.4F);
 			}
@@ -260,17 +291,37 @@ public class ThrownHurricarrot extends AbstractArrow {
 		this.entityData.set(ID_LATCHED, value);
 	}
 
-	public ItemStack getHurricarrotItem() { return this.entityData.get(ID_ITEM_STACK); }
-	public void setHurricarrotItem(ItemStack value) { this.entityData.set(ID_ITEM_STACK, value); }
+	public ItemStack getHurricarrotItem() {
+		return this.entityData.get(ID_ITEM_STACK);
+	}
 
-	public boolean isBounced() { return this.bounced; }
-	public void setBounced(boolean value) { this.bounced = value; }
+	public void setHurricarrotItem(ItemStack value) {
+		this.entityData.set(ID_ITEM_STACK, value);
+	}
 
-	public boolean isTargetingFlight() { return this.entityData.get(ID_TARGETING_FLIGHT); }
-	private void setTargetingFlight(boolean value) { this.entityData.set(ID_TARGETING_FLIGHT, value); }
+	public boolean isBounced() {
+		return this.bounced;
+	}
 
-	public boolean isBurying() { return this.entityData.get(ID_BURYING); }
-	private void setBurying(boolean value) { this.entityData.set(ID_BURYING, value); }
+	public void setBounced(boolean value) {
+		this.bounced = value;
+	}
+
+	public boolean isTargetingFlight() {
+		return this.entityData.get(ID_TARGETING_FLIGHT);
+	}
+
+	private void setTargetingFlight(boolean value) {
+		this.entityData.set(ID_TARGETING_FLIGHT, value);
+	}
+
+	public boolean isBurying() {
+		return this.entityData.get(ID_BURYING);
+	}
+
+	private void setBurying(boolean value) {
+		this.entityData.set(ID_BURYING, value);
+	}
 
 	private boolean hasActiveForcedTarget() {
 		return this.forcedTargetUUID != null
@@ -300,7 +351,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 
 		this.tickSwooshSound();
 
-		
+
 		if (this.isBurying()) {
 			if (this.tickBuryingAnimation()) {
 				if (!this.isRemoved()) super.tick();
@@ -308,7 +359,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 			return;
 		}
 
-		
+
 		if (this.buryTarget != null
 				&& !this.isLatched()
 				&& (this.isReturning() || this.isSemiReturning() || this.getBites() <= 0)) {
@@ -410,7 +461,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 		super.tick();
 	}
 
-	
+
 	private boolean tickBurying() {
 		Vec3 target = this.buryTarget;
 		if (target == null) return false;
@@ -445,7 +496,7 @@ public class ThrownHurricarrot extends AbstractArrow {
 		this.playSound(RPGSounds.INACARROT_FLEE.get(), 1.0F, (this.level().random.nextFloat() - this.level().random.nextFloat()) * 0.4F);
 	}
 
-	
+
 	private boolean tickBuryingAnimation() {
 		this.buryTicks++;
 		float progress = Math.min(1f, this.buryTicks / (float) BURY_ANIMATION_TICKS);
@@ -612,18 +663,34 @@ public class ThrownHurricarrot extends AbstractArrow {
 		if (!(this.getOwner() instanceof Player player)) return false;
 		if (target instanceof ItemEntity itemEntity) {
 			ItemStack stack = itemEntity.getItem();
-			if (stack.isEmpty()) { itemEntity.discard(); return true; }
+			if (stack.isEmpty()) {
+				itemEntity.discard();
+				return true;
+			}
 			ItemStack copy = stack.copy();
 			if (!player.getInventory().add(copy)) player.drop(copy, false);
 			itemEntity.discard();
 			return true;
 		}
 		if (target instanceof ExperienceOrb orb) {
-			player.giveExperiencePoints(orb.getValue());
+			player.giveExperiencePoints(repairPlayerItems(player, orb.getValue()));
 			orb.discard();
 			return true;
 		}
 		return false;
+	}
+
+	private int repairPlayerItems(Player pPlayer, int pRepairAmount) {
+		Map.Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.MENDING, pPlayer, ItemStack::isDamaged);
+		if (entry != null) {
+			ItemStack itemstack = entry.getValue();
+			int i = Math.min((int) (pRepairAmount * itemstack.getXpRepairRatio()), itemstack.getDamageValue());
+			itemstack.setDamageValue(itemstack.getDamageValue() - i);
+			int j = pRepairAmount - i / 2;
+			return j > 0 ? this.repairPlayerItems(pPlayer, j) : 0;
+		} else {
+			return pRepairAmount;
+		}
 	}
 
 	private void onTargetFound(Entity candidate, @Nullable Entity owner) {
@@ -771,9 +838,15 @@ public class ThrownHurricarrot extends AbstractArrow {
 		for (Entity e : candidates) {
 			double d = this.distanceToSqr(e);
 			if (e == owner) {
-				if (d < closestOwnerDist) { closestOwnerDist = d; closestOwner = e; }
+				if (d < closestOwnerDist) {
+					closestOwnerDist = d;
+					closestOwner = e;
+				}
 			} else {
-				if (d < closestNonOwnerDist) { closestNonOwnerDist = d; closestNonOwner = e; }
+				if (d < closestNonOwnerDist) {
+					closestNonOwnerDist = d;
+					closestNonOwner = e;
+				}
 			}
 		}
 		return closestNonOwner != null ? closestNonOwner : closestOwner;
@@ -789,7 +862,10 @@ public class ThrownHurricarrot extends AbstractArrow {
 		double closestDist = Double.MAX_VALUE;
 		for (Entity e : candidates) {
 			double d = this.distanceToSqr(e);
-			if (d < closestDist) { closestDist = d; closest = e; }
+			if (d < closestDist) {
+				closestDist = d;
+				closest = e;
+			}
 		}
 		return closest;
 	}
@@ -943,15 +1019,17 @@ public class ThrownHurricarrot extends AbstractArrow {
 	}
 
 	private void tryBite(LivingEntity target) {
-		if (this.biteCooldown > 0) { this.biteCooldown--; return; }
+		if (this.biteCooldown > 0) {
+			this.biteCooldown--;
+			return;
+		}
 		if (this.getBites() <= 0) return;
 		if (this.distanceToSqr(target) > BITE_DISTANCE_SQ) return;
 
 		LivingEntity ownerEntity = this.getOwner() instanceof LivingEntity l ? l : null;
 		if (ownerEntity == null) {
 			target.hurt(ModDamageTypes.getDamageSource(this.level(), ModDamageTypes.INACARROT_BITE), 1.5f);
-		}
-		else {
+		} else {
 			DamageSource source = ModDamageTypes.getIndirectEntityDamageSource(
 					this.level(), ModDamageTypes.BITE, this, ownerEntity);
 			target.hurt(source, 1.5F);
@@ -1039,7 +1117,11 @@ public class ThrownHurricarrot extends AbstractArrow {
 		if (this.isLatched() || this.isBurying()) return false;
 		if (this.hasActiveForcedTarget()) return false;
 		if (this.buryTarget != null) return false;
-		return super.tryPickup(pPlayer) || this.isNoPhysics() && this.ownedBy(pPlayer) && pPlayer.getInventory().add(this.getPickupItem());
+
+		if (!this.ownedBy(pPlayer)) return false;
+
+		return super.tryPickup(pPlayer)
+				|| (this.isNoPhysics() && pPlayer.getInventory().add(this.getPickupItem()));
 	}
 
 	@Override

@@ -617,6 +617,16 @@ public class ModEvents {
 					}
 				});
 			}
+		} else if (blockState.is(ModTags.Blocks.SWEET_FOOD_SNEAK)) {
+			if (player.canEat(false) && player instanceof ServerPlayer serverPlayer && player.isShiftKeyDown()) {
+				serverPlayer.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+					if (mana.getMana() > 0) {
+						mana.addMana(serverPlayer, 4);
+						if (serverPlayer.hasEffect(ModEffects.PARANOIA.get()))
+							ModAdvancements.EAT_SWEETS_PARANOID_TRIGGER.trigger(serverPlayer);
+					}
+				});
+			}
 		}
 	}
 

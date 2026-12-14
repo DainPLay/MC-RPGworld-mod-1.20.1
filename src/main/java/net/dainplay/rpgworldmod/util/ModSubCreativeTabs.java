@@ -41,7 +41,7 @@ public class ModSubCreativeTabs {
 						output.accept(ModItems.GOLDEN_DAGGER.get());
 						output.accept(ModItems.DIAMOND_DAGGER.get());
 						output.accept(ModItems.NETHERITE_DAGGER.get());
-						output.accept(ItemStack.EMPTY);
+						output.accept(ModItems.RED_SPOT.get());
 						output.accept(ModItems.FLINT_SWORD.get());
 						output.accept(ModItems.MASKONITE_SWORD.get());
 						output.accept(ModItems.WEALD_BLADE.get());
@@ -60,7 +60,8 @@ public class ModSubCreativeTabs {
 								ModItems.IRON_DAGGER.get(),
 								ModItems.GOLDEN_DAGGER.get(),
 								ModItems.DIAMOND_DAGGER.get(),
-								ModItems.NETHERITE_DAGGER.get()
+								ModItems.NETHERITE_DAGGER.get(),
+								ModItems.RED_SPOT.get()
 						);
 
 						List<Potion> potions = ForgeRegistries.POTIONS.getValues()
