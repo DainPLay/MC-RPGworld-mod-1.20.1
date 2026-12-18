@@ -19,8 +19,16 @@ public final class PebbleRenderHelper {
 			PebbleMergeRenderContext context,
 			boolean glowOnly) {
 
+
+		if (glowOnly) {
+			red *= alpha;
+			green *= alpha;
+			blue *= alpha;
+		}
+
 		if (!merging && !spawning) {
 			if (glowOnly) {
+
 				ModelPart[] hiddenGems = new ModelPart[gemNames.length];
 				for (int i = 0; i < gemNames.length; i++) {
 					hiddenGems[i] = body.children.remove(gemNames[i]);

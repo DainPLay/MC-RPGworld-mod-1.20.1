@@ -42,6 +42,18 @@
         "gem_type": 4.0
       },
       "model": "rpgworldmod:item/living_wood_staff_nether_star"
+    },
+    {
+      "predicate": {
+        "gem_type": 5.0
+      },
+      "model": "rpgworldmod:item/living_wood_staff_bottomless_stone"
+    },
+    {
+      "predicate": {
+        "effect": 1.0
+      },
+      "model": "rpgworldmod:item/living_wood_staff_3d_effect"
     }
   ]
 }

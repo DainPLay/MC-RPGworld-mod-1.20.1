@@ -203,6 +203,15 @@ public class ModSubCreativeTabs {
 						output.accept(Blocks.FIRE_CORAL_BLOCK);
 						output.accept(Blocks.HORN_CORAL_BLOCK);
 						output.accept(Blocks.SCULK_SENSOR);
+						output.accept(ModItems.BOTTOMLESS_STONE.get());
+						output.accept(StaffItem.createForGemType(ModItems.LIVING_WOOD_STAFF.get().getDefaultInstance(), StaffItem.GemType.BOTTOMLESS_STONE));
+						output.accept(StaffItem.createForGemType(ModItems.BLAZE_STAFF.get().getDefaultInstance(), StaffItem.GemType.BOTTOMLESS_STONE));
+						output.accept(StaffItem.createForGemType(ModItems.TUBE_CORAL_STAFF.get().getDefaultInstance(), StaffItem.GemType.BOTTOMLESS_STONE));
+						output.accept(StaffItem.createForGemType(ModItems.BRAIN_CORAL_STAFF.get().getDefaultInstance(), StaffItem.GemType.BOTTOMLESS_STONE));
+						output.accept(StaffItem.createForGemType(ModItems.BUBBLE_CORAL_STAFF.get().getDefaultInstance(), StaffItem.GemType.BOTTOMLESS_STONE));
+						output.accept(StaffItem.createForGemType(ModItems.FIRE_CORAL_STAFF.get().getDefaultInstance(), StaffItem.GemType.BOTTOMLESS_STONE));
+						output.accept(StaffItem.createForGemType(ModItems.HORN_CORAL_STAFF.get().getDefaultInstance(), StaffItem.GemType.BOTTOMLESS_STONE));
+						output.accept(StaffItem.createForGemType(ModItems.SCULK_STAFF.get().getDefaultInstance(), StaffItem.GemType.BOTTOMLESS_STONE));
 						output.accept(ModItems.EMBER_GEM.get());
 						output.accept(StaffItem.createForGemType(ModItems.LIVING_WOOD_STAFF.get().getDefaultInstance(), StaffItem.GemType.EMBER_GEM));
 						output.accept(StaffItem.createForGemType(ModItems.BLAZE_STAFF.get().getDefaultInstance(), StaffItem.GemType.EMBER_GEM));

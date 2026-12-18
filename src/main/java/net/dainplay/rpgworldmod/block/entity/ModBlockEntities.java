@@ -39,10 +39,10 @@ public class ModBlockEntities {
 
 	public static void register(IEventBus eventBus) {
 		BLOCK_ENTITY_TYPES.register(eventBus);
-	}	public static final RegistryObject<BlockEntityType<HoltsReflectionBlockEntity>> HOLTS_REFLECTION_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("holts_reflection_block_entity", () ->
+	}
+
+	public static final RegistryObject<BlockEntityType<HoltsReflectionBlockEntity>> HOLTS_REFLECTION_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("holts_reflection_block_entity", () ->
 			BlockEntityType.Builder.of(HoltsReflectionBlockEntity::new, ModBlocks.HOLTS_REFLECTION.get()).build(null));
-
-
 
 
 	public static final RegistryObject<BlockEntityType<GlossomBlockEntity>> GLOSSOM_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("glossom_block_entity", () ->

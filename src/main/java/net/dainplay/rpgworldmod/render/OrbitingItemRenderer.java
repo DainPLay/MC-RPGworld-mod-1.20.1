@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
@@ -36,9 +37,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
@@ -100,6 +103,71 @@ public class OrbitingItemRenderer {
 		if (player == null) return;
 		if (Minecraft.getInstance().player.isScoping()) {
 			return;
+		}
+		if (event.getItemStack().getItem() instanceof StaffItem staffItem
+				&& StaffItem.getGemType(event.getItemStack()) == StaffItem.GemType.BOTTOMLESS_STONE
+				&& staffItem.isOffCooldown(event.getItemStack(), Minecraft.getInstance().player)
+				&& player.isUsingItem()
+				&& player.getUsedItemHand() == event.getHand()) {
+
+			PoseStack ms = event.getPoseStack();
+			MultiBufferSource buffer = event.getMultiBufferSource();
+			int light = event.getPackedLight();
+
+			boolean rightHand = event.getHand() == InteractionHand.MAIN_HAND ^ (player.getMainArm() == HumanoidArm.LEFT);
+			HumanoidArm arm = rightHand ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
+			int direction = rightHand ? 1 : -1;
+			float equipProgress = event.getEquipProgress();
+			float swingProgress = event.getSwingProgress();
+			float partialTick = event.getPartialTick();
+
+			ItemRenderer itemRenderer = mc.getItemRenderer();
+			ItemStack effectStack = new ItemStack(staffItem.asItem());
+			CompoundTag nbtData = new CompoundTag();
+			nbtData.putInt("Effect", 1);
+			effectStack.setTag(nbtData);
+
+
+			BakedModel swordModel = itemRenderer.getModel(effectStack, mc.level, player, 0);
+
+
+			ResourceLocation spellTexture = new ResourceLocation(
+					RPGworldMod.MOD_ID, "textures/entity/spells/bottomless.png");
+			VertexConsumer consumer = buffer.getBuffer(RenderType.eyes(spellTexture));
+
+			ms.pushPose();
+
+
+			boolean handled = IClientItemExtensions.of(event.getItemStack())
+					.applyForgeHandTransform(ms, mc.player, arm, event.getItemStack(),
+							partialTick, equipProgress, swingProgress);
+			if (!handled) {
+				ms.translate(direction * 0.56F, -0.52F + equipProgress * -0.6F, -0.72F);
+			}
+
+			
+			/*if (swingProgress > 0.0F) {
+				float f  = Mth.sin(swingProgress * swingProgress * (float) Math.PI);
+				float f1 = Mth.sin(Mth.sqrt(swingProgress) * (float) Math.PI);
+				ms.mulPose(Axis.YP.rotationDegrees(direction * (45.0F + f * -20.0F)));
+				ms.mulPose(Axis.ZP.rotationDegrees(direction * f1 * -20.0F));
+				ms.mulPose(Axis.XP.rotationDegrees(f1 * -80.0F));
+				ms.mulPose(Axis.YP.rotationDegrees(direction * -45.0F));
+			}*/
+
+
+			ItemDisplayContext displayContext = rightHand
+					? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+					: ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+			swordModel = ForgeHooksClient.handleCameraTransforms(ms, swordModel, displayContext, !rightHand);
+			ms.translate(-0.5F, -0.5F, -0.5F);
+
+
+			itemRenderer.renderModelLists(swordModel, effectStack, light, OverlayTexture.NO_OVERLAY, ms, consumer);
+
+			ms.popPose();
+
+
 		}
 		if (event.getItemStack().getItem() instanceof NetherStarScrollItem &&
 				event.getItemStack().getEnchantmentLevel(ModEnchantments.CONJURATION.get()) > 0 &&
@@ -432,7 +500,7 @@ public class OrbitingItemRenderer {
 
 			event.setCanceled(true);
 		}
-		if (event.getItemStack().getItem() instanceof StaffItem item1 && Minecraft.getInstance().player != null && item1.isOffCooldown(event.getItemStack(), Minecraft.getInstance().player)) {
+		if (event.getItemStack().getItem() instanceof StaffItem item1 && item1.getTexture(event.getItemStack(), player) != null && Minecraft.getInstance().player != null && item1.isOffCooldown(event.getItemStack(), Minecraft.getInstance().player)) {
 
 			PoseStack ms = event.getPoseStack();
 			MultiBufferSource buffer = event.getMultiBufferSource();

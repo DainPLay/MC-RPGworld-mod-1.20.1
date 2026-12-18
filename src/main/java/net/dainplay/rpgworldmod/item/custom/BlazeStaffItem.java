@@ -2,6 +2,7 @@ package net.dainplay.rpgworldmod.item.custom;
 
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.entity.projectile.PrismarineShardEntity;
+import net.dainplay.rpgworldmod.entity.projectile.SmartFallingBlockEntity;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundSource;
@@ -19,6 +20,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.Tags;
@@ -217,6 +220,27 @@ public class BlazeStaffItem extends StaffItem implements ChooseTargetItem {
 				level.addFreshEntity(skull);
 				break;
 			}
+			case BOTTOMLESS_STONE: {
+				RandomSource random = level.getRandom();
+				float pitch = 1.0F + (random.nextFloat() * 0.4F - 0.2F);
+
+				level.playSound(null,
+						player.getX(), player.getY(), player.getZ(),
+						RPGSounds.STAFF_BOTTOMLESS_STONE_FIRE.get(),
+						SoundSource.PLAYERS, 1.0F, pitch);
+
+				BlockState gravelState = Blocks.GRAVEL.defaultBlockState();
+				SmartFallingBlockEntity fallingBlock = new SmartFallingBlockEntity(
+						level,
+						startPos.x, startPos.y, startPos.z,
+						gravelState
+				);
+				fallingBlock.setHurtsEntities(0.5F, 5);
+				fallingBlock.setPos(startPos.x, startPos.y, startPos.z);
+				fallingBlock.setDeltaMovement(velocity);
+				level.addFreshEntity(fallingBlock);
+				break;
+			}
 		}
 
 		level.gameEvent(GameEvent.PROJECTILE_SHOOT, player.position(), GameEvent.Context.of(player));
@@ -238,6 +262,8 @@ public class BlazeStaffItem extends StaffItem implements ChooseTargetItem {
 			return 200;
 		else if (getGemType(stack) == GemType.ENDER_EYE)
 			return 200;
+		else if (getGemType(stack) == GemType.BOTTOMLESS_STONE)
+			return 40;
 		else
 			return getMaxCooldown(stack);
 	}

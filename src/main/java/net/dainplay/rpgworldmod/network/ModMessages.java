@@ -280,6 +280,12 @@ public class ModMessages {
 				.encoder(C2SForceSyncBottomlessStonePacket::toBytes)
 				.consumerMainThread(C2SForceSyncBottomlessStonePacket::handle)
 				.add();
+
+		net.messageBuilder(S2CRenderWhiteBlocksPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+				.decoder(S2CRenderWhiteBlocksPacket::new)
+				.encoder(S2CRenderWhiteBlocksPacket::toBytes)
+				.consumerMainThread(S2CRenderWhiteBlocksPacket::handle)
+				.add();
 	}
 
 	public static <MSG> void sendToServer(MSG message) {

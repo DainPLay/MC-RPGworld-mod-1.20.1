@@ -1195,6 +1195,11 @@
       }
     ]
   },
+  "rpgworldmod.staff_bottomless_stone.cast": {
+    "sounds": [
+      "rpgworldmod:pebble/strong"
+    ]
+  },
   "rpgworldmod.staff_ember_gem.cast": {
     "sounds": [
       {
@@ -1224,6 +1229,14 @@
       {
         "type": "event",
         "name": "entity.wither.shoot"
+      }
+    ]
+  },
+  "rpgworldmod.staff_bottomless_stone.fire": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.gravel.place"
       }
     ]
   },
@@ -1579,7 +1592,7 @@
   },
   "rpgworldmod.bottomless_stone.extract": {
     "sounds": [
-      "rpgworldmod:pebble/insert"
+      "rpgworldmod:pebble/split"
     ],
     "subtitle": "subtitles.rpgworldmod.item.bottomless_stone.extract"
   }

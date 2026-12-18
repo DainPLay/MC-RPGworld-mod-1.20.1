@@ -30,7 +30,6 @@ import net.dainplay.rpgworldmod.item.custom.SculkStaffItem;
 import net.dainplay.rpgworldmod.item.custom.StaffItem;
 import net.dainplay.rpgworldmod.item.custom.WealdBladeItem;
 import net.dainplay.rpgworldmod.network.BoundEntitySyncPacket;
-import net.dainplay.rpgworldmod.network.ClientBottomlessStoneData;
 import net.dainplay.rpgworldmod.network.IllusionForceDataSyncS2CPacket;
 import net.dainplay.rpgworldmod.network.IsManaRegenBlockedDataSyncS2CPacket;
 import net.dainplay.rpgworldmod.network.ManaDataSyncS2CPacket;
@@ -97,7 +96,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.GrindstoneEvent;
@@ -895,11 +893,6 @@ public class ModEvents {
 		ItemStack template = BottomlessStoneItem.getStoredTemplate(player).orElse(ItemStack.EMPTY);
 		long count = BottomlessStoneItem.getStoredCount(player);
 		ModMessages.sendToPlayer(new SyncBottomlessStonePacket(template, count), player);
-	}
-
-	@SubscribeEvent
-	public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-		ClientBottomlessStoneData.clear();
 	}
 
 	@SubscribeEvent

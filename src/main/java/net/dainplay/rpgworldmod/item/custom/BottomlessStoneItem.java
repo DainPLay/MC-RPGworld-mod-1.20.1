@@ -179,8 +179,7 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 
 
 	private void playRemoveSound(Player player) {
-		player.playSound(RPGSounds.BOTTOMLESS_STONE_EXTRACT.get(), 0.8F,
-				0.8F + player.level().getRandom().nextFloat() * 0.4F);
+		player.playSound(RPGSounds.BOTTOMLESS_STONE_EXTRACT.get(), 0.8F, 1F);
 	}
 
 	private void playInsertSound(Player player) {

@@ -2,10 +2,15 @@ package net.dainplay.rpgworldmod.item.custom;
 
 import net.dainplay.rpgworldmod.effect.ModEffects;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
+import net.dainplay.rpgworldmod.network.ModMessages;
+import net.dainplay.rpgworldmod.network.S2CRenderWhiteBlocksPacket;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;
 import net.dainplay.rpgworldmod.util.ModTags;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -18,14 +23,26 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 public class LivingWoodStaffItem extends StaffItem implements ChooseTargetItem {
 	public LivingWoodStaffItem(Properties properties) {
 		super(properties);
+	}
+
+	private static boolean isReplaceableByStaff(Level level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		return state.isAir() || state.is(BlockTags.FIRE) || state.liquid() || state.canBeReplaced();
 	}
 
 	@Override
@@ -199,6 +216,84 @@ public class LivingWoodStaffItem extends StaffItem implements ChooseTargetItem {
 							SoundSource.PLAYERS, 0.5F, 1.0F
 					);
 					target.addEffect(new MobEffectInstance(MobEffects.WITHER, 140, 1));
+				}
+			}
+			break;
+			case BOTTOMLESS_STONE: {
+				player.level().playSound(null,
+						player.getX(), player.getY(), player.getZ(),
+						RPGSounds.STAFF_BOTTOMLESS_STONE_CAST.get(),
+						SoundSource.PLAYERS, 1.0F, 1.0F);
+
+				if (target != null) {
+					target.level().playSound(null,
+							target.getX(), target.getY(), target.getZ(),
+							RPGSounds.STAFF_BOTTOMLESS_STONE_CAST.get(),
+							SoundSource.PLAYERS, 1.0F, 1.0F);
+
+
+					double tx = Mth.floor(target.getX()) + 0.5;
+					double ty = Mth.floor(target.getY());
+					double tz = Mth.floor(target.getZ()) + 0.5;
+					target.teleportTo(tx, ty, tz);
+					target.setDeltaMovement(Vec3.ZERO);
+
+					Level level = target.level();
+
+
+					AABB bb = target.getBoundingBox();
+					int minX = Mth.floor(bb.minX + 0.001);
+					int maxX = Mth.floor(bb.maxX - 0.001);
+					int minY = Mth.floor(bb.minY + 0.001);
+					int maxY = Mth.floor(bb.maxY - 0.001);
+					int minZ = Mth.floor(bb.minZ + 0.001);
+					int maxZ = Mth.floor(bb.maxZ - 0.001);
+
+					Set<BlockPos> occupied = new HashSet<>();
+					for (int y = minY; y <= maxY; y++)
+						for (int x = minX; x <= maxX; x++)
+							for (int z = minZ; z <= maxZ; z++)
+								occupied.add(new BlockPos(x, y, z));
+
+
+					Set<BlockPos> toPlace = new HashSet<>();
+					for (BlockPos pos : occupied) {
+						toPlace.add(pos.north());
+						toPlace.add(pos.south());
+						toPlace.add(pos.east());
+						toPlace.add(pos.west());
+					}
+					toPlace.removeAll(occupied);
+
+
+					for (BlockPos pos : occupied) {
+						toPlace.add(new BlockPos(pos.getX(), minY - 1, pos.getZ()));
+						toPlace.add(new BlockPos(pos.getX(), maxY + 1, pos.getZ()));
+					}
+
+					Set<BlockPos> placed = new HashSet<>();
+					for (BlockPos pos : toPlace) {
+						if (!isReplaceableByStaff(level, pos)) continue;
+
+						AABB blockBox = new AABB(
+								pos.getX(), pos.getY(), pos.getZ(),
+								pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1
+						);
+						if (!level.getEntities(null, blockBox).isEmpty()) continue;
+
+						level.setBlockAndUpdate(pos, Blocks.COBBLESTONE.defaultBlockState());
+						placed.add(pos);
+					}
+
+					if (!level.isClientSide && !placed.isEmpty()) {
+						long castId = System.currentTimeMillis();
+						ModMessages.sendToNearbyPlayers(
+								new S2CRenderWhiteBlocksPacket(castId, new ArrayList<>(placed)),
+								level,
+								target.blockPosition(),
+								64.0
+						);
+					}
 				}
 			}
 			break;

@@ -45,6 +45,18 @@
         "gem_type": 4.0
       },
       "model": "rpgworldmod:item/fire_coral_staff_nether_star"
+    },
+    {
+      "predicate": {
+        "gem_type": 5.0
+      },
+      "model": "rpgworldmod:item/fire_coral_staff_bottomless_stone"
+    },
+    {
+      "predicate": {
+        "effect": 1.0
+      },
+      "model": "rpgworldmod:item/fire_coral_staff_effect"
     }
   ]
 }

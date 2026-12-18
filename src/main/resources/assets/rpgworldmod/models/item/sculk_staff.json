@@ -49,6 +49,13 @@
     },
     {
       "predicate": {
+        "gem_type": 5.0,
+        "using": 0.0
+      },
+      "model": "rpgworldmod:item/sculk_staff_bottomless_stone"
+    },
+    {
+      "predicate": {
         "gem_type": 1.0,
         "using": 1.0
       },
@@ -77,6 +84,13 @@
     },
     {
       "predicate": {
+        "gem_type": 5.0,
+        "using": 1.0
+      },
+      "model": "rpgworldmod:item/sculk_staff_bottomless_stone_using"
+    },
+    {
+      "predicate": {
         "gem_type": 1.0,
         "using": 2.0
       },
@@ -102,6 +116,19 @@
         "using": 2.0
       },
       "model": "rpgworldmod:item/sculk_staff_nether_star_active"
+    },
+    {
+      "predicate": {
+        "gem_type": 5.0,
+        "using": 2.0
+      },
+      "model": "rpgworldmod:item/sculk_staff_bottomless_stone_active"
+    },
+    {
+      "predicate": {
+        "effect": 1.0
+      },
+      "model": "rpgworldmod:item/sculk_staff_3d_effect"
     }
   ]
 }

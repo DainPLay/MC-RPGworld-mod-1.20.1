@@ -49,6 +49,13 @@
     },
     {
       "predicate": {
+        "gem_type": 5.0,
+        "using": 0.0
+      },
+      "model": "rpgworldmod:item/blaze_staff_bottomless_stone"
+    },
+    {
+      "predicate": {
         "gem_type": 1.0,
         "using": 1.0
       },
@@ -74,6 +81,19 @@
         "using": 1.0
       },
       "model": "rpgworldmod:item/blaze_staff_nether_star_using"
+    },
+    {
+      "predicate": {
+        "gem_type": 5.0,
+        "using": 1.0
+      },
+      "model": "rpgworldmod:item/blaze_staff_bottomless_stone_using"
+    },
+    {
+      "predicate": {
+        "effect": 1.0
+      },
+      "model": "rpgworldmod:item/blaze_staff_3d_effect"
     }
   ]
 }

@@ -65,6 +65,21 @@ public class ModRenderTypes extends RenderType {
 					.setTransparencyState(LIGHTNING_TRANSPARENCY)
 					.createCompositeState(false)
 	);
+	public static final RenderType WHITE_CUBE = RenderType.create(
+			"white_cube",
+			DefaultVertexFormat.POSITION_COLOR,
+			VertexFormat.Mode.QUADS,
+			256,
+			false,
+			true,
+			RenderType.CompositeState.builder()
+					.setShaderState(POSITION_COLOR_SHADER)
+					.setTransparencyState(LIGHTNING_TRANSPARENCY)
+					.setDepthTestState(LEQUAL_DEPTH_TEST)
+					.setWriteMaskState(COLOR_DEPTH_WRITE)
+					.setCullState(CULL)
+					.createCompositeState(false)
+	);
 	private static final ResourceLocation ALTERATION_GLINT_TEXTURE =
 			new ResourceLocation("rpgworldmod", "textures/misc/alteration_glint.png");
 	public static final RenderType ALTERATION_GLINT = create(

@@ -18,8 +18,10 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
@@ -29,6 +31,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.client.ForgeHooksClient;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
@@ -380,6 +383,41 @@ public class ItemInHandLayerMixin {
 
 			((ArmedModel) iihl.getParentModel()).translateToHand(arm, poseStack);
 			boolean flag = arm == HumanoidArm.LEFT;
+
+			boolean rightHand = entity.getUsedItemHand() == (arm == HumanoidArm.RIGHT ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
+			if (Minecraft.getInstance().options.mainHand().get() == HumanoidArm.LEFT) rightHand = !rightHand;
+
+
+			if (StaffItem.getGemType(itemStack) == StaffItem.GemType.BOTTOMLESS_STONE
+					&& entity.isUsingItem() && entity.getUseItemRemainingTicks() > 0 && rightHand) {
+				poseStack.pushPose();
+
+				poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+				poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+				poseStack.translate((float) (flag ? -1 : 1) / 16.0F, 0.125F, -0.625F);
+
+				ItemStack effectStack = new ItemStack(staffItem.asItem());
+				CompoundTag nbtData = new CompoundTag();
+				nbtData.putInt("Effect", 1);
+				effectStack.setTag(nbtData);
+				ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
+				BakedModel effectModel = itemRenderer.getModel(effectStack, entity.level(), entity, 0);
+
+				ItemDisplayContext effectContext = flag
+						? ItemDisplayContext.THIRD_PERSON_LEFT_HAND
+						: ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+				effectModel = ForgeHooksClient.handleCameraTransforms(poseStack, effectModel, effectContext, flag);
+				poseStack.translate(-0.5F, -0.5F, -0.5F);
+
+				ResourceLocation effectTexture = new ResourceLocation(
+						RPGworldMod.MOD_ID, "textures/entity/spells/bottomless.png");
+				VertexConsumer consumer = bufferSource.getBuffer(RenderType.eyes(effectTexture));
+				itemRenderer.renderModelLists(effectModel, effectStack, packedLight, OverlayTexture.NO_OVERLAY, poseStack, consumer);
+
+				poseStack.popPose();
+			}
+
+
 			poseStack.translate(flag ? staffItem.getX(itemStack, entity, false) * -1 : staffItem.getX(itemStack, entity, true), staffItem.getY(itemStack, entity, !flag), staffItem.getZ(itemStack, entity, !flag));
 
 			Matrix4f originalMatrix = poseStack.last().pose();
@@ -394,9 +432,9 @@ public class ItemInHandLayerMixin {
 
 			VertexConsumer vertexConsumer;
 			Matrix4f matrix = poseStack.last().pose();
-			boolean rightHand = entity.getUsedItemHand() == (arm == HumanoidArm.RIGHT ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
-			if (Minecraft.getInstance().options.mainHand().get() == HumanoidArm.LEFT) rightHand = !rightHand;
-			if (entity.isUsingItem() && entity.getUseItemRemainingTicks() > 0 && rightHand) {
+
+			if (entity.isUsingItem() && entity.getUseItemRemainingTicks() > 0 && rightHand
+					&& StaffItem.getGemType(itemStack) != StaffItem.GemType.BOTTOMLESS_STONE) {
 				if (textureString != null && !textureString.isEmpty()) {
 					int animationSpeed = staffItem.getAnimationSpeed(itemStack, entity);
 					int animationLength = staffItem.getAnimationLength(itemStack, entity);

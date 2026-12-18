@@ -154,10 +154,12 @@ public class RPGSounds {
 	public static RegistryObject<SoundEvent> STAFF_ENDER_EYE_CAST;
 	public static RegistryObject<SoundEvent> STAFF_HEART_OF_THE_SEA_CAST;
 	public static RegistryObject<SoundEvent> STAFF_NETHER_STAR_CAST;
+	public static RegistryObject<SoundEvent> STAFF_BOTTOMLESS_STONE_CAST;
 	public static RegistryObject<SoundEvent> STAFF_EMBER_GEM_FIRE;
 	public static RegistryObject<SoundEvent> STAFF_ENDER_EYE_FIRE;
 	public static RegistryObject<SoundEvent> STAFF_HEART_OF_THE_SEA_FIRE;
 	public static RegistryObject<SoundEvent> STAFF_NETHER_STAR_FIRE;
+	public static RegistryObject<SoundEvent> STAFF_BOTTOMLESS_STONE_FIRE;
 	public static RegistryObject<SoundEvent> SPELL_DESTRUCTION_HEART_OF_THE_SEA_START;
 	public static RegistryObject<SoundEvent> SPELL_DESTRUCTION_HEART_OF_THE_SEA_LOOP;
 	public static RegistryObject<SoundEvent> SPELL_DESTRUCTION_HEART_OF_THE_SEA_STOP;

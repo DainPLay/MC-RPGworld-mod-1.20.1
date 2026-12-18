@@ -541,6 +541,102 @@ public class RPGworldClient {
 				return 0.0F;
 			});
 
+			ItemProperties.register(ModItems.BLAZE_STAFF.get().asItem(), new ResourceLocation("effect"), (stack, world, entity, seed) -> {
+				if (stack.isEmpty()) {
+					return 0.0F;
+				}
+				CompoundTag tag = stack.getTag();
+
+				if (tag != null && tag.contains("Effect", Tag.TAG_INT)) {
+					return (float) tag.getInt("Effect");
+				}
+				return 0.0F;
+			});
+
+			ItemProperties.register(ModItems.LIVING_WOOD_STAFF.get().asItem(), new ResourceLocation("effect"), (stack, world, entity, seed) -> {
+				if (stack.isEmpty()) {
+					return 0.0F;
+				}
+				CompoundTag tag = stack.getTag();
+
+				if (tag != null && tag.contains("Effect", Tag.TAG_INT)) {
+					return (float) tag.getInt("Effect");
+				}
+				return 0.0F;
+			});
+
+			ItemProperties.register(ModItems.BUBBLE_CORAL_STAFF.get().asItem(), new ResourceLocation("effect"), (stack, world, entity, seed) -> {
+				if (stack.isEmpty()) {
+					return 0.0F;
+				}
+				CompoundTag tag = stack.getTag();
+
+				if (tag != null && tag.contains("Effect", Tag.TAG_INT)) {
+					return (float) tag.getInt("Effect");
+				}
+				return 0.0F;
+			});
+
+			ItemProperties.register(ModItems.BRAIN_CORAL_STAFF.get().asItem(), new ResourceLocation("effect"), (stack, world, entity, seed) -> {
+				if (stack.isEmpty()) {
+					return 0.0F;
+				}
+				CompoundTag tag = stack.getTag();
+
+				if (tag != null && tag.contains("Effect", Tag.TAG_INT)) {
+					return (float) tag.getInt("Effect");
+				}
+				return 0.0F;
+			});
+
+			ItemProperties.register(ModItems.TUBE_CORAL_STAFF.get().asItem(), new ResourceLocation("effect"), (stack, world, entity, seed) -> {
+				if (stack.isEmpty()) {
+					return 0.0F;
+				}
+				CompoundTag tag = stack.getTag();
+
+				if (tag != null && tag.contains("Effect", Tag.TAG_INT)) {
+					return (float) tag.getInt("Effect");
+				}
+				return 0.0F;
+			});
+
+			ItemProperties.register(ModItems.HORN_CORAL_STAFF.get().asItem(), new ResourceLocation("effect"), (stack, world, entity, seed) -> {
+				if (stack.isEmpty()) {
+					return 0.0F;
+				}
+				CompoundTag tag = stack.getTag();
+
+				if (tag != null && tag.contains("Effect", Tag.TAG_INT)) {
+					return (float) tag.getInt("Effect");
+				}
+				return 0.0F;
+			});
+
+			ItemProperties.register(ModItems.FIRE_CORAL_STAFF.get().asItem(), new ResourceLocation("effect"), (stack, world, entity, seed) -> {
+				if (stack.isEmpty()) {
+					return 0.0F;
+				}
+				CompoundTag tag = stack.getTag();
+
+				if (tag != null && tag.contains("Effect", Tag.TAG_INT)) {
+					return (float) tag.getInt("Effect");
+				}
+				return 0.0F;
+			});
+
+			ItemProperties.register(ModItems.SCULK_STAFF.get().asItem(), new ResourceLocation("effect"), (stack, world, entity, seed) -> {
+				if (stack.isEmpty()) {
+					return 0.0F;
+				}
+				CompoundTag tag = stack.getTag();
+
+				if (tag != null && tag.contains("Effect", Tag.TAG_INT)) {
+					return (float) tag.getInt("Effect");
+				}
+				return 0.0F;
+			});
+
 			ItemProperties.register(ModBlocks.WEATHER_CLOCK.get().asItem(), new ResourceLocation("arm"), (stack, world, entity, seed) -> {
 				if (stack.isEmpty()) {
 					return 0.0F;
@@ -734,6 +830,7 @@ public class RPGworldClient {
 							case HEART_OF_THE_SEA -> 2.0F;
 							case ENDER_EYE -> 3.0F;
 							case NETHER_STAR -> 4.0F;
+							case BOTTOMLESS_STONE -> 5.0F;
 							default -> 0.0F;
 						};
 					});
@@ -745,6 +842,7 @@ public class RPGworldClient {
 							case HEART_OF_THE_SEA -> 2.0F;
 							case ENDER_EYE -> 3.0F;
 							case NETHER_STAR -> 4.0F;
+							case BOTTOMLESS_STONE -> 5.0F;
 							default -> 0.0F;
 						};
 					});
@@ -756,6 +854,7 @@ public class RPGworldClient {
 							case HEART_OF_THE_SEA -> 2.0F;
 							case ENDER_EYE -> 3.0F;
 							case NETHER_STAR -> 4.0F;
+							case BOTTOMLESS_STONE -> 5.0F;
 							default -> 0.0F;
 						};
 					});
@@ -767,6 +866,7 @@ public class RPGworldClient {
 							case HEART_OF_THE_SEA -> 2.0F;
 							case ENDER_EYE -> 3.0F;
 							case NETHER_STAR -> 4.0F;
+							case BOTTOMLESS_STONE -> 5.0F;
 							default -> 0.0F;
 						};
 					});
@@ -778,6 +878,7 @@ public class RPGworldClient {
 							case HEART_OF_THE_SEA -> 2.0F;
 							case ENDER_EYE -> 3.0F;
 							case NETHER_STAR -> 4.0F;
+							case BOTTOMLESS_STONE -> 5.0F;
 							default -> 0.0F;
 						};
 					});
@@ -789,6 +890,7 @@ public class RPGworldClient {
 							case HEART_OF_THE_SEA -> 2.0F;
 							case ENDER_EYE -> 3.0F;
 							case NETHER_STAR -> 4.0F;
+							case BOTTOMLESS_STONE -> 5.0F;
 							default -> 0.0F;
 						};
 					});
@@ -800,6 +902,7 @@ public class RPGworldClient {
 							case HEART_OF_THE_SEA -> 2.0F;
 							case ENDER_EYE -> 3.0F;
 							case NETHER_STAR -> 4.0F;
+							case BOTTOMLESS_STONE -> 5.0F;
 							default -> 0.0F;
 						};
 					});
@@ -811,6 +914,7 @@ public class RPGworldClient {
 							case HEART_OF_THE_SEA -> 2.0F;
 							case ENDER_EYE -> 3.0F;
 							case NETHER_STAR -> 4.0F;
+							case BOTTOMLESS_STONE -> 5.0F;
 							default -> 0.0F;
 						};
 					});

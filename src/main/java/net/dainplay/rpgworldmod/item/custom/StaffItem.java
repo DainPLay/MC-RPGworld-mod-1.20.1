@@ -279,7 +279,8 @@ public class StaffItem extends Item implements RPGtooltip, Vanishable {
 		EMBER_GEM("ember_gem"),
 		HEART_OF_THE_SEA("heart_of_the_sea"),
 		ENDER_EYE("ender_eye"),
-		NETHER_STAR("nether_star");
+		NETHER_STAR("nether_star"),
+		BOTTOMLESS_STONE("bottomless_stone");
 
 		private final String name;
 

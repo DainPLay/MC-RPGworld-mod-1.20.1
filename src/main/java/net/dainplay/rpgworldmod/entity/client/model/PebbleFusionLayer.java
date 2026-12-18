@@ -11,11 +11,15 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 
 public class PebbleFusionLayer extends RenderLayer<Pebble, EntityModel<Pebble>> {
 
 	private static final RenderType FUSION = RenderType.eyes(
 			new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/pebble/pebble_fusion.png"));
+
+
+	private static final float RAMP_TICKS = 3.0F;
 
 	public PebbleFusionLayer(RenderLayerParent<Pebble, EntityModel<Pebble>> parent) {
 		super(parent);
@@ -33,10 +37,24 @@ public class PebbleFusionLayer extends RenderLayer<Pebble, EntityModel<Pebble>> 
 
 		float alpha;
 		if (merging) {
-			alpha = 1.0F - entity.getMergeProgress();
+
+
+			float progress = entity.getMergeProgress();
+			float ramp = RAMP_TICKS / (float) Pebble.ANIMATION_DURATION;
+			alpha = Mth.clamp(progress / ramp, 0.0F, 1.0F);
 		} else if (spawning) {
-			alpha = 1.0F - entity.getSpawnProgress();
+
+
+			float progress = entity.getSpawnProgress();
+			float fadeStart = 1.0F - RAMP_TICKS / (float) Pebble.ANIMATION_DURATION;
+			if (progress <= fadeStart) {
+				alpha = 1.0F;
+			} else {
+				alpha = 1.0F - (progress - fadeStart) / (1.0F - fadeStart);
+			}
+			alpha = Mth.clamp(alpha, 0.0F, 1.0F);
 		} else {
+
 			alpha = entity.getSplitGlowAlpha();
 		}
 

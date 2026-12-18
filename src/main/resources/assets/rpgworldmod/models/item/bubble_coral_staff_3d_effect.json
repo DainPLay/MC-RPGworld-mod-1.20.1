@@ -1,0 +1,56 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"texture_size": [32, 32],
+	"textures": {
+		"gem": "rpgworldmod:item/ember_gem_3d"
+	},
+	"elements": [
+		{
+			"from": [1.4, 12.9, 1.4],
+			"to": [-1.4, 10.1, -1.4],
+			"shade": false,
+			"rotation": {"angle": -45, "axis": "y", "origin": [0, 2.0147, 0]},
+			"faces": {
+				"north": {"uv": [0, 1.5, 1.5, 3], "rotation": 180, "texture": "#gem"},
+				"east": {"uv": [4.5, 1.5, 6, 3], "rotation": 180, "texture": "#gem"},
+				"south": {"uv": [0, 1.5, 1.5, 3], "rotation": 180, "texture": "#gem"},
+				"west": {"uv": [4.5, 1.5, 6, 3], "rotation": 180, "texture": "#gem"},
+				"up": {"uv": [4.5, 0, 3, 1.5], "rotation": 270, "texture": "#gem"},
+				"down": {"uv": [4.5, 0, 3, 1.5], "rotation": 90, "texture": "#gem"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [0, 60, 0],
+			"translation": [11, 8, -2]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [0, 60, 0],
+			"translation": [3, 8, 12]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, -90, 25],
+			"translation": [-3, 8, 1]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, 90, -25],
+			"translation": [13, 8, 1]
+		},
+		"ground": {
+			"translation": [4, 4, 2],
+			"scale": [0.25, 0.25, 0.25]
+		},
+		"gui": {
+			"rotation": [15, -25, -5],
+			"translation": [2, 3, 0],
+			"scale": [0.65, 0.65, 0.65]
+		},
+		"fixed": {
+			"rotation": [0, -180, 0],
+			"translation": [-2, 4, -5],
+			"scale": [0.5, 0.5, 0.5]
+		}
+	}
+}
