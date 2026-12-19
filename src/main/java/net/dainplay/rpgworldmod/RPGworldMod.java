@@ -23,6 +23,7 @@ import net.dainplay.rpgworldmod.fluid.RPGFluidRegistry;
 import net.dainplay.rpgworldmod.item.ModBannerPatterns;
 import net.dainplay.rpgworldmod.item.ModCreativeModeTab;
 import net.dainplay.rpgworldmod.item.ModItems;
+import net.dainplay.rpgworldmod.item.custom.BottomlessStoneScrollItem;
 import net.dainplay.rpgworldmod.item.custom.EmberScrollItem;
 import net.dainplay.rpgworldmod.item.custom.EmptyScrollItem;
 import net.dainplay.rpgworldmod.item.custom.EnderEyeScrollItem;
@@ -356,6 +357,12 @@ public class RPGworldMod {
 			event.accept(ModItems.ARBOR_FUEL_BUCKET);
 			event.accept(ModItems.BOTTOMLESS_STONE);
 			event.accept(ModItems.EMBER_GEM);
+			event.accept(BottomlessStoneScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.RESTORATION.get(), ModEnchantments.RESTORATION.get().getMaxLevel())));
+			event.accept(BottomlessStoneScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.DESTRUCTION.get(), ModEnchantments.DESTRUCTION.get().getMaxLevel())));
+			event.accept(BottomlessStoneScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.ILLUSION.get(), ModEnchantments.ILLUSION.get().getMaxLevel())));
+			event.accept(BottomlessStoneScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.ALTERATION.get(), ModEnchantments.ALTERATION.get().getMaxLevel())));
+			event.accept(BottomlessStoneScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.CONJURATION.get(), ModEnchantments.CONJURATION.get().getMaxLevel())));
+			event.accept(BottomlessStoneScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.NECROMANCY.get(), ModEnchantments.NECROMANCY.get().getMaxLevel())));
 			event.accept(EmberScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.RESTORATION.get(), ModEnchantments.RESTORATION.get().getMaxLevel())));
 			event.accept(EmberScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.DESTRUCTION.get(), ModEnchantments.DESTRUCTION.get().getMaxLevel())));
 			event.accept(EmberScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.ILLUSION.get(), ModEnchantments.ILLUSION.get().getMaxLevel())));
@@ -576,6 +583,7 @@ public class RPGworldMod {
 			event.accept(EmptyScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.ALTERATION.get(), ModEnchantments.ALTERATION.get().getMaxLevel())));
 			event.accept(EmptyScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.CONJURATION.get(), ModEnchantments.CONJURATION.get().getMaxLevel())));
 			event.accept(EmptyScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.NECROMANCY.get(), ModEnchantments.NECROMANCY.get().getMaxLevel())));
+			event.accept(ModItems.BOTTOMLESS_STONE_SCROLL);
 			event.accept(ModItems.EMBER_SCROLL);
 			event.accept(ModItems.HEART_OF_THE_SEA_SCROLL);
 			event.accept(ModItems.ENDER_EYE_SCROLL);

@@ -178,6 +178,7 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.SPELL_RESTORATION_START;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.SPELL_RESTORATION_STOP;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_BOTTOMLESS_STONE_CAST;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_BOTTOMLESS_STONE_FIRE;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_BOTTOMLESS_STONE_ITEM;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_EMBER_GEM_CAST;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_EMBER_GEM_FIRE;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_ENDER_EYE_CAST;
@@ -418,6 +419,7 @@ public class ModSounds {
 		SPELL_DESTRUCTION_HEART_OF_THE_SEA_STOP = registerSound("rpgworldmod.spell.destruction_heart_of_the_sea_stop");
 		SPELL_DESTRUCTION_HEART_OF_THE_SEA_CAST = registerSound("rpgworldmod.spell.destruction_heart_of_the_sea_cast");
 		STAFF_HEART_OF_THE_SEA_ITEM = registerSound("rpgworldmod.staff_heart_of_the_sea.item");
+		STAFF_BOTTOMLESS_STONE_ITEM = registerSound("rpgworldmod.staff_bottomless_stone.item");
 		STAFF_NETHER_STAR_ITEM = registerSound("rpgworldmod.staff_nether_star.item");
 		SPELL_DESTRUCTION_ENDER_EYE_START = registerSound("rpgworldmod.spell.destruction_ender_eye_start");
 		SPELL_DESTRUCTION_ENDER_EYE_LOOP = registerSound("rpgworldmod.spell.destruction_ender_eye_loop");

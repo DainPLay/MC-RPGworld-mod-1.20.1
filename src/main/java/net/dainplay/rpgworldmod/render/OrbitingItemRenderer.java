@@ -146,14 +146,7 @@ public class OrbitingItemRenderer {
 			}
 
 			
-			/*if (swingProgress > 0.0F) {
-				float f  = Mth.sin(swingProgress * swingProgress * (float) Math.PI);
-				float f1 = Mth.sin(Mth.sqrt(swingProgress) * (float) Math.PI);
-				ms.mulPose(Axis.YP.rotationDegrees(direction * (45.0F + f * -20.0F)));
-				ms.mulPose(Axis.ZP.rotationDegrees(direction * f1 * -20.0F));
-				ms.mulPose(Axis.XP.rotationDegrees(f1 * -80.0F));
-				ms.mulPose(Axis.YP.rotationDegrees(direction * -45.0F));
-			}*/
+			
 
 
 			ItemDisplayContext displayContext = rightHand

@@ -9,6 +9,7 @@ import net.dainplay.rpgworldmod.sounds.RPGSounds;
 import net.dainplay.rpgworldmod.util.ModTags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -16,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,6 +39,20 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 
 	public BottomlessStoneItem(Properties properties) {
 		super(properties);
+	}
+
+
+	private static boolean isOnCreativeInventoryScreen() {
+		Boolean result = DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> () -> {
+			Minecraft mc = Minecraft.getInstance();
+			return mc.screen instanceof CreativeModeInventoryScreen;
+		});
+		return Boolean.TRUE.equals(result);
+	}
+
+
+	private static boolean isServerCreativeInventory(Player player) {
+		return player.isCreative() && player.containerMenu instanceof InventoryMenu;
 	}
 
 
@@ -173,6 +189,7 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 
 	private static void checkFillAdvancement(Player player, long count) {
 		if (count >= 9001 && player instanceof ServerPlayer serverPlayer) {
+
 			ModAdvancements.FILL_BOTTOMLESS_STONE_TRIGGER.trigger(serverPlayer);
 		}
 	}
@@ -255,17 +272,18 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 
 		if (player.level().isClientSide) {
 			ItemStack slotItem = slot.getItem();
+			boolean creativeInvScreen = isOnCreativeInventoryScreen();
 
 			if (slotItem.isEmpty()) {
 				if (ClientBottomlessStoneData.getStoredCount() > 0) {
 					playRemoveSound(player);
-					if (player.isCreative()) {
+					if (creativeInvScreen) {
 						predictTakeFromSlot(slot);
 					}
 				}
 			} else if (canStoreClient(slotItem)) {
 				playInsertSound(player);
-				if (player.isCreative()) {
+				if (creativeInvScreen) {
 					predictInsertIntoSlot(slot, slotItem);
 				}
 			}
@@ -273,9 +291,10 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 		}
 
 
-		if (player.isCreative()) {
+		if (isServerCreativeInventory(player)) {
 			return true;
 		}
+
 
 		ItemStack slotItem = slot.getItem();
 
@@ -313,16 +332,18 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 
 
 		if (player.level().isClientSide) {
+			boolean creativeInvScreen = isOnCreativeInventoryScreen();
+
 			if (other.isEmpty()) {
 				if (ClientBottomlessStoneData.getStoredCount() > 0) {
 					playRemoveSound(player);
-					if (player.isCreative()) {
+					if (creativeInvScreen) {
 						predictTakeToCursor(access);
 					}
 				}
 			} else if (canStoreClient(other)) {
 				playInsertSound(player);
-				if (player.isCreative()) {
+				if (creativeInvScreen) {
 					predictInsertFromCursor(other);
 				}
 			}
@@ -330,7 +351,7 @@ public class BottomlessStoneItem extends Item implements RPGtooltip {
 		}
 
 
-		if (player.isCreative()) {
+		if (isServerCreativeInventory(player)) {
 			return true;
 		}
 

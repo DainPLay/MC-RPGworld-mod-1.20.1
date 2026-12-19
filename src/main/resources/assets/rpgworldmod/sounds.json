@@ -1326,6 +1326,11 @@
       }
     ]
   },
+  "rpgworldmod.staff_bottomless_stone.item": {
+    "sounds": [
+      "rpgworldmod:pebble/transfer"
+    ]
+  },
   "rpgworldmod.spell.destruction_ender_eye_start": {
     "sounds": [
       "rpgworldmod:spell/destruction_ender_eye_start1",
@@ -1592,7 +1597,7 @@
   },
   "rpgworldmod.bottomless_stone.extract": {
     "sounds": [
-      "rpgworldmod:pebble/split"
+      "rpgworldmod:pebble/extract"
     ],
     "subtitle": "subtitles.rpgworldmod.item.bottomless_stone.extract"
   }

@@ -121,6 +121,13 @@ public class RPGworldClient {
 		BakedModel conjurationPillagerScrollModel = null;
 		BakedModel necromancyPillagerScrollModel = null;
 
+		BakedModel alterationBottomlessStoneScrollModel = null;
+		BakedModel destructionBottomlessStoneScrollModel = null;
+		BakedModel restorationBottomlessStoneScrollModel = null;
+		BakedModel illusionBottomlessStoneScrollModel = null;
+		BakedModel conjurationBottomlessStoneScrollModel = null;
+		BakedModel necromancyBottomlessStoneScrollModel = null;
+
 		BakedModel boundCampfireModel = null;
 		BakedModel conjuredPickaxeModel = null;
 
@@ -277,6 +284,30 @@ public class RPGworldClient {
 				necromancyPillagerScrollModel = new ScrollGlintItemModelSupport(originalModel);
 			}
 
+			if (idString.contains("rpgworldmod:item/bottomless_stone_scroll_alteration")) {
+				alterationBottomlessStoneScrollModel = new ScrollGlintItemModelSupport(originalModel);
+			}
+
+			if (idString.contains("rpgworldmod:item/bottomless_stone_scroll_destruction")) {
+				destructionBottomlessStoneScrollModel = new ScrollGlintItemModelSupport(originalModel);
+			}
+
+			if (idString.contains("rpgworldmod:item/bottomless_stone_scroll_restoration")) {
+				restorationBottomlessStoneScrollModel = new ScrollGlintItemModelSupport(originalModel);
+			}
+
+			if (idString.contains("rpgworldmod:item/bottomless_stone_scroll_illusion")) {
+				illusionBottomlessStoneScrollModel = new ScrollGlintItemModelSupport(originalModel);
+			}
+
+			if (idString.contains("rpgworldmod:item/bottomless_stone_scroll_conjuration")) {
+				conjurationBottomlessStoneScrollModel = new ScrollGlintItemModelSupport(originalModel);
+			}
+
+			if (idString.contains("rpgworldmod:item/bottomless_stone_scroll_necromancy")) {
+				necromancyBottomlessStoneScrollModel = new ScrollGlintItemModelSupport(originalModel);
+			}
+
 			if (idString.contains("rpgworldmod:item/bound_campfire")) {
 				boundCampfireModel = new ScrollGlintItemModelSupport(originalModel);
 			}
@@ -361,6 +392,18 @@ public class RPGworldClient {
 						originalModel
 				));
 			}
+			if (idString.contains("rpgworldmod:bottomless_stone_scroll")) {
+				map.put(id, new ScrollGlintItemModel(
+						originalModel,
+						alterationBottomlessStoneScrollModel == null ? originalModel : alterationBottomlessStoneScrollModel,
+						restorationBottomlessStoneScrollModel == null ? originalModel : restorationBottomlessStoneScrollModel,
+						destructionBottomlessStoneScrollModel == null ? originalModel : destructionBottomlessStoneScrollModel,
+						illusionBottomlessStoneScrollModel == null ? originalModel : illusionBottomlessStoneScrollModel,
+						conjurationBottomlessStoneScrollModel == null ? originalModel : conjurationBottomlessStoneScrollModel,
+						necromancyBottomlessStoneScrollModel == null ? originalModel : necromancyBottomlessStoneScrollModel,
+						originalModel
+				));
+			}
 		}
 	}
 
@@ -402,6 +445,12 @@ public class RPGworldClient {
 		event.register(new ResourceLocation("rpgworldmod:item/pillager_scroll_alteration"));
 		event.register(new ResourceLocation("rpgworldmod:item/pillager_scroll_conjuration"));
 		event.register(new ResourceLocation("rpgworldmod:item/pillager_scroll_necromancy"));
+		event.register(new ResourceLocation("rpgworldmod:item/bottomless_stone_scroll_restoration"));
+		event.register(new ResourceLocation("rpgworldmod:item/bottomless_stone_scroll_destruction"));
+		event.register(new ResourceLocation("rpgworldmod:item/bottomless_stone_scroll_illusion"));
+		event.register(new ResourceLocation("rpgworldmod:item/bottomless_stone_scroll_alteration"));
+		event.register(new ResourceLocation("rpgworldmod:item/bottomless_stone_scroll_conjuration"));
+		event.register(new ResourceLocation("rpgworldmod:item/bottomless_stone_scroll_necromancy"));
 		event.register(new ResourceLocation("rpgworldmod:item/bound_campfire"));
 		event.register(new ResourceLocation("rpgworldmod:item/conjured_pickaxe"));
 	}

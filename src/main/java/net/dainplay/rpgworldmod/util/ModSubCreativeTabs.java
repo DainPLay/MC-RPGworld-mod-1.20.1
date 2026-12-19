@@ -3,6 +3,7 @@ package net.dainplay.rpgworldmod.util;
 import net.dainplay.rpgworldmod.block.ModBlocks;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.item.ModItems;
+import net.dainplay.rpgworldmod.item.custom.BottomlessStoneScrollItem;
 import net.dainplay.rpgworldmod.item.custom.EmberScrollItem;
 import net.dainplay.rpgworldmod.item.custom.EnderEyeScrollItem;
 import net.dainplay.rpgworldmod.item.custom.HeartOfTheSeaScrollItem;
@@ -109,6 +110,15 @@ public class ModSubCreativeTabs {
 			SubCreativeTabs.builder()
 					.title(Component.translatable("subcreativetab.rpgworldmod.magic"))
 					.displayItems((provider, output) -> {
+						output.accept(ModItems.BOTTOMLESS_STONE.get());
+						output.accept(ItemStack.EMPTY);
+						output.accept(BottomlessStoneScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.RESTORATION.get(), ModEnchantments.RESTORATION.get().getMaxLevel())));
+						output.accept(BottomlessStoneScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.DESTRUCTION.get(), ModEnchantments.DESTRUCTION.get().getMaxLevel())));
+						output.accept(BottomlessStoneScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.ILLUSION.get(), ModEnchantments.ILLUSION.get().getMaxLevel())));
+						output.accept(BottomlessStoneScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.ALTERATION.get(), ModEnchantments.ALTERATION.get().getMaxLevel())));
+						output.accept(BottomlessStoneScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.CONJURATION.get(), ModEnchantments.CONJURATION.get().getMaxLevel())));
+						output.accept(BottomlessStoneScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.NECROMANCY.get(), ModEnchantments.NECROMANCY.get().getMaxLevel())));
+						output.accept(ItemStack.EMPTY);
 						output.accept(ModItems.EMBER_GEM.get());
 						output.accept(ItemStack.EMPTY);
 						output.accept(EmberScrollItem.createForEnchantment(new EnchantmentInstance(ModEnchantments.RESTORATION.get(), ModEnchantments.RESTORATION.get().getMaxLevel())));

@@ -7,6 +7,7 @@ import net.dainplay.rpgworldmod.entity.custom.ModBoat;
 import net.dainplay.rpgworldmod.fluid.ModFluids;
 import net.dainplay.rpgworldmod.item.custom.BlazeStaffItem;
 import net.dainplay.rpgworldmod.item.custom.BottomlessStoneItem;
+import net.dainplay.rpgworldmod.item.custom.BottomlessStoneScrollItem;
 import net.dainplay.rpgworldmod.item.custom.BrainCoralStaffItem;
 import net.dainplay.rpgworldmod.item.custom.BubbleCoralStaffItem;
 import net.dainplay.rpgworldmod.item.custom.CheeseItem;
@@ -316,6 +317,7 @@ public class ModItems {
 	public static final RegistryObject<Item> ENDER_EYE_SCROLL = ITEMS.register("ender_eye_scroll", () -> new EnderEyeScrollItem((new Item.Properties()).stacksTo(16).rarity(Rarity.UNCOMMON)));
 	public static final RegistryObject<Item> NETHER_STAR_SCROLL = ITEMS.register("nether_star_scroll", () -> new NetherStarScrollItem((new Item.Properties()).stacksTo(16).rarity(Rarity.UNCOMMON)));
 	public static final RegistryObject<Item> PILLAGER_SCROLL = ITEMS.register("pillager_scroll", () -> new PillagerScrollItem((new Item.Properties()).stacksTo(16).rarity(Rarity.UNCOMMON)));
+	public static final RegistryObject<Item> BOTTOMLESS_STONE_SCROLL = ITEMS.register("bottomless_stone_scroll", () -> new BottomlessStoneScrollItem((new Item.Properties()).stacksTo(16).rarity(Rarity.UNCOMMON)));
 
 	public static final RegistryObject<Item> FIRE_CATCHER_ITEM = ITEMS.register("fire_catcher",
 			() -> new FireCatcherItem(ModBlocks.FIRE_CATCHER.get(), new Item.Properties().fireResistant()));

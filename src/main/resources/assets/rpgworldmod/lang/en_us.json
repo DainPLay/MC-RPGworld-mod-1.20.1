@@ -83,7 +83,7 @@
   "item.rpgworldmod.bottomless_stone.remove_guide": "Retrieving items:",
   "item.rpgworldmod.bottomless_stone.remove_guide_1": "- When hovering over Bottomless Stone with an empty cursor in inventory, press [%s].",
   "item.rpgworldmod.bottomless_stone.remove_guide_2": "- When Bottomless Stone is held in the cursor in inventory and the cursor is hovering over an empty slot, press [%s] to retrieve item(s) into that slot.",
-  "item.rpgworldmod.bottomlessstone.empty":  "Empty",
+  "item.rpgworldmod.bottomlessstone.empty": "Empty",
   "item.rpgworldmod.bottomlessstone.stored": "Contains:",
   "item.rpgworldmod.bottomlessstone.stored_items": "%s ×%s",
   "item.rpgworldmod.living_wood_helmet": "Living Wood Helmet",
@@ -327,7 +327,6 @@
   "item.rpgworldmod.sculk_staff.bottomless_stone.desc": "...",
   "item.rpgworldmod.sculk_staff.bottomless_stone.features": "While in use, ... all sound-producing entities and players in a certain radius around the owner.",
   "item.rpgworldmod.sculk_staff.bottomless_stone.cooldown": "up to 15 seconds",
-
   "item.rpgworldmod.shiveralis_berries": "Shiveralis Berries",
   "item.rpgworldmod.rie_fruit": "Rie",
   "item.rpgworldmod.mint_rie_fruit": "Mint Rie",
@@ -535,7 +534,27 @@
   "item.rpgworldmod.pillager_scroll.necromancy": "Create Ravager Spell",
   "item.rpgworldmod.pillager_scroll.necromancy.desc": "A whole world of Ravagers!",
   "item.rpgworldmod.pillager_scroll.necromancy.features": "Transforms a 2x2x2 cube of tuff blocks into a friendly Ravager that can be saddled and ridden.",
-
+  "item.rpgworldmod.bottomless_stone_scroll": "Empty Spell",
+  "item.rpgworldmod.bottomless_stone_scroll.desc": "With Bottomless Stone",
+  "item.rpgworldmod.bottomless_stone_scroll.illusion": "Paranoia Spell",
+  "item.rpgworldmod.bottomless_stone_scroll.illusion.desc": "The Watchers",
+  "item.rpgworldmod.bottomless_stone_scroll.illusion.features": "Gives selected animate target paranoia for 20 seconds.",
+  "item.rpgworldmod.bottomless_stone_scroll.illusion.controls": "Press [%2$s] while using to select an animate target. Use while holding [%1$s] to select yourself.",
+  "item.rpgworldmod.bottomless_stone_scroll.destruction": "Dragon Breath Spell",
+  "item.rpgworldmod.bottomless_stone_scroll.destruction.desc": "Cheating on breathalyzer test",
+  "item.rpgworldmod.bottomless_stone_scroll.destruction.features": "Dissipates dragon breath, which settles down in clouds, dealing damage to all entities inside.",
+  "item.rpgworldmod.bottomless_stone_scroll.restoration": "Crystal Recharge Spell",
+  "item.rpgworldmod.bottomless_stone_scroll.restoration.desc": "Crystal PvE",
+  "item.rpgworldmod.bottomless_stone_scroll.restoration.features": "While in use, End crystals around the caster will gradually heal them. Caster will take damage if the crystal they were healing from was destroyed. The caster cannot die while healing from the crystal, but taking lethal damage will cause all End crystals around them to explode.",
+  "item.rpgworldmod.bottomless_stone_scroll.alteration": "Beckon Spell",
+  "item.rpgworldmod.bottomless_stone_scroll.alteration.desc": "All eyes on me",
+  "item.rpgworldmod.bottomless_stone_scroll.alteration.features": "While in use, draws the gaze of all surrounding entities and players to the caster.",
+  "item.rpgworldmod.bottomless_stone_scroll.conjuration": "Conjure Eye Spell",
+  "item.rpgworldmod.bottomless_stone_scroll.conjuration.desc": "To tear a hole into the sky",
+  "item.rpgworldmod.bottomless_stone_scroll.conjuration.features": "Launches eye of Ender in the selected direction, which shares its point of view with the caster.",
+  "item.rpgworldmod.bottomless_stone_scroll.necromancy": "Ender Storage Spell",
+  "item.rpgworldmod.bottomless_stone_scroll.necromancy.desc": "Pocket portal",
+  "item.rpgworldmod.bottomless_stone_scroll.necromancy.features": "Provides access to the Ender storage.",
   "item.rpgworldmod.platinumfish": "Platinumfish",
   "item.rpgworldmod.mossfront": "Mossfront",
   "item.rpgworldmod.bhlee": "Bhlee",
@@ -547,7 +566,6 @@
   "item.rpgworldmod.bhlee_bucket": "Bucket of Bhlee",
   "item.rpgworldmod.sheentrout_bucket": "Bucket of Sheentrout",
   "item.rpgworldmod.gasbass_bucket": "Bucket of Gasbass",
-
   "block.rpgworldmod.mosquitos": "Mosquitoes",
   "block.rpgworldmod.maskonite_block": "Maskonite",
   "block.rpgworldmod.maskonite_stairs": "Maskonite Stairs",
@@ -597,9 +615,7 @@
   "block.rpgworldmod.fire_catcher.desc": "You are Venus, I'm earth",
   "block.rpgworldmod.fire_catcher.features": "Installed under the ceiling. Prevents fire griefing within a radius of 5x5 chunks. Also extinguishes fire if switched to hungry mode.",
   "block.rpgworldmod.bound_campfire": "Bound Campfire",
-
   "fluid_type.rpgworldmod.arbor_fuel_fluid": "Arbor Fuel",
-
   "block.rpgworldmod.living_wood_log": "Living Wood Log",
   "block.rpgworldmod.living_wood_wood": "Living Wood",
   "block.rpgworldmod.stripped_living_wood_log": "Stripped Living Wood Log",
@@ -626,7 +642,6 @@
   "block.rpgworldmod.tire": "Tire",
   "block.rpgworldmod.tire.desc": "For square wheel",
   "block.rpgworldmod.tire.features": "Bounces entities up. If placed vertically, also bounces sideways. Two tires bounce more.",
-  
   "block.rpgworldmod.shiveralis": "Shiveralis",
   "block.rpgworldmod.potted_shiveralis": "Potted Shiveralis",
   "block.rpgworldmod.wild_fairapier": "Wild Fairapier",
@@ -662,7 +677,6 @@
   "block.rpgworldmod.potted_glossom": "Potted Glossom",
   "block.rpgworldmod.coilcarrots": "Coilcarrot",
   "block.rpgworldmod.arbor_fuel_cauldron": "Arbor Fuel Cauldron",
-
   "entity.rpgworldmod.projectruffle_arrow": "Projectruffle",
   "entity.rpgworldmod.modboat": "Boat",
   "entity.rpgworldmod.modchestboat": "Boat with Chest",
@@ -692,9 +706,7 @@
   "entity.rpgworldmod.ent_rie_fruit_projectile": "Falling Rie",
   "entity.rpgworldmod.ent_roots": "Ent's Roots",
   "entity.rpgworldmod.tire_swing": "Tire",
-
   "biome.rpgworldmod.rie_weald": "Rie Weald",
-
   "effect.rpgworldmod.paralysis": "Nerve Paralysis",
   "effect.rpgworldmod.paralysis.description": "Prevents the target from changing items in hands or interacting with anything in inventory. Level 2 of the effect prevents the target from changing the direction of their gaze.",
   "effect.rpgworldmod.mossiosis": "Mossiosis",
@@ -721,7 +733,6 @@
   "effect.rpgworldmod.mob_beckon.description": "Something isn't right.",
   "effect.rpgworldmod.nether_portal_illusion": "Illusion",
   "effect.rpgworldmod.nether_portal_illusion.description": "Something isn't right.",
-
   "item.minecraft.potion.effect.paralysis_potion": "Nerve Paralysis Potion",
   "item.minecraft.potion.effect.long_paralysis_potion": "Nerve Paralysis Potion",
   "item.minecraft.potion.effect.strong_paralysis_potion": "Nerve Paralysis Potion",
@@ -766,7 +777,6 @@
   "item.minecraft.tipped_arrow.effect.paranoia_potion": "Arrow of Paranoia",
   "item.minecraft.tipped_arrow.effect.long_paranoia_potion": "Arrow of Paranoia",
   "item.minecraft.tipped_arrow.effect.strong_paranoia_potion": "Arrow of Paranoia",
-
   "death.attack.widoweed": "%1$s was consumed by widoweed",
   "death.attack.widoweed.player": "%1$s was consumed by widoweed whilst trying to escape %2$s",
   "death.attack.spiky_ivy": "%1$s was pricked to death",
@@ -802,14 +812,12 @@
   "death.attack.bite.item": "%1$s became a snack for %2$s's %3$s",
   "death.attack.inacarrot_bite": "%1$s confused coilcarrot varieties",
   "death.attack.inacarrot_bite.player": "%1$s fed themselves to Inacarrot whilst trying to escape %2$s",
-
   "upgrade.minecraft.maskonite_upgrade": "Maskonite Upgrade",
   "trim_pattern.rpgworldmod.leaves": "Leaves Armor Trim",
   "item.minecraft.smithing_template.maskonite_upgrade.additions_slot_description": "Add Maskonite",
   "item.minecraft.smithing_template.maskonite_upgrade.applies_to": "Stone Equipment",
   "item.minecraft.smithing_template.maskonite_upgrade.base_slot_description": "Add stone weapon or tool",
   "item.minecraft.smithing_template.maskonite_upgrade.ingredients": "Maskonite",
-
   "advancements.rpgworldmod.rpgworld.title": "RPGworld",
   "advancements.rpgworldmod.rpgworld.description": "A world that §mhas§a will have everything",
   "advancements.rpgworldmod.rie_weald.title": "Rie Weald",
@@ -908,7 +916,6 @@
   "advancements.rpgworldmod.kill_pebble_size_4.description": "Kill octuple-fused Pebble.",
   "advancements.rpgworldmod.fill_bottomless_stone.title": "It's Over 9000!",
   "advancements.rpgworldmod.fill_bottomless_stone.description": "Insert more than 9000 items into the Bottomless Stone.",
-
   "advancements.rpgworldmod.silver_token_bramblefox.title": "Bramblefox",
   "advancements.rpgworldmod.silver_token_bibbit.title": "Bibbit",
   "advancements.rpgworldmod.silver_token_pebble.title": "Pebble",
@@ -931,7 +938,6 @@
   "advancements.rpgworldmod.silver_token_razorleaf.description": "Silver Token",
   "advancements.rpgworldmod.silver_token_ent.description": "Silver Token",
   "advancements.rpgworldmod.silver_token_inacarrot.description": "Silver Token",
-
   "advancements.rpgworldmod.golden_token_bramblefox.title": "Bramblefox",
   "advancements.rpgworldmod.golden_token_bibbit.title": "Bibbit",
   "advancements.rpgworldmod.golden_token_pebble.title": "Bibbit",
@@ -954,7 +960,6 @@
   "advancements.rpgworldmod.golden_token_razorleaf.description": "Gold Token",
   "advancements.rpgworldmod.golden_token_ent.description": "Gold Token",
   "advancements.rpgworldmod.golden_token_inacarrot.description": "Gold Token",
-
   "enchantment.rpgworldmod.pitch": "Pitch",
   "enchantment.rpgworldmod.crescendo": "Crescendo",
   "enchantment.rpgworldmod.stereo": "Stereo",
@@ -974,7 +979,6 @@
   "enchantment.rpgworldmod.necromancy": "Necromancy",
   "enchantment.rpgworldmod.targeting": "Targeting",
   "enchantment.rpgworldmod.appetite": "Appetite",
-
   "enchantment.rpgworldmod.pitch.desc": "Increases damage and pitch of sonic weapons.",
   "enchantment.rpgworldmod.crescendo.desc": "Increases range and volume of sonic weapons.",
   "enchantment.rpgworldmod.stereo.desc": "Filters damage dealt by sonic weapons to only harm hostile targets.",
@@ -994,12 +998,9 @@
   "enchantment.rpgworldmod.necromancy.desc": "One of the six types of magic. Anything that cannot be used at the cost of mana, but can be used at the cost of health.",
   "enchantment.rpgworldmod.targeting.desc": "Hurricarrot will target those with the lowest health.",
   "enchantment.rpgworldmod.appetite.desc": "Increases the number of bites Hurricarrot does in a flight.",
-
   "gamerule.disableGasbassPvpCooldown": "Disable Gasbass cooldown in combat",
-
   "trim_material.rpgworldmod.mintal": "Mintal Material",
   "trim_material.rpgworldmod.platinum": "Platinum Material",
-
   "creativemodetab.rpgworldtab_blocks": "RPGworld: Blocks",
   "creativemodetab.rpgworldtab_flora": "RPGworld: Flora",
   "creativemodetab.rpgworldtab_fauna": "RPGworld: Fauna",
@@ -1007,7 +1008,6 @@
   "creativemodetab.rpgworldtab_foods_and_drinks": "RPGworld: Food & Drinks",
   "creativemodetab.rpgworldtab_materials": "RPGworld: Ingredients",
   "creativemodetab.rpgworldtab_spawn_eggs": "RPGworld: Spawn Eggs",
-
   "subcreativetab.rpgworldmod.melee": "Melee Weapons",
   "subcreativetab.rpgworldmod.ranged": "Ranged Weapons",
   "subcreativetab.rpgworldmod.magic": "Magic",
@@ -1017,7 +1017,6 @@
   "subcreativetab.rpgworldmod.summons": "Summons",
   "subcreativetab.rpgworldmod.cosmetics": "Cosmetics",
   "subcreativetab.rpgworldmod.misc": "Miscellaneous",
-
   "subtitles.rpgworldmod.guitar_ax_play": "Guitar ax plays",
   "subtitles.rpgworldmod.triangle_ding": "Mintal dings",
   "subtitles.rpgworldmod.drill": "Drill whirs",
@@ -1080,34 +1079,26 @@
   "subtitles.rpgworldmod.coilcarrot_dig": "Coilcarrot unscrews",
   "subtitles.rpgworldmod.coilcarrot_pull": "Coilcarrot unscrewed",
   "subtitles.rpgworldmod.coilcarrot_insert": "Coilcarrot screwed",
-
   "subtitles.rpgworldmod.drill_spear_hit": "Drill Spear wobbles",
   "subtitles.rpgworldmod.drill_spear_hit_ground": "Drill Spear wobbles",
   "subtitles.rpgworldmod.drill_spear_throw": "Drill Spear accelerates",
   "subtitles.rpgworldmod.drill_spear_return": "Drill Spear returns",
-
   "subtitles.rpgworldmod.hurricarrot_throw": "Hurricarrot accelerates",
   "subtitles.rpgworldmod.hurricarrot_hiss": "Hurricarrot pounces",
   "subtitles.rpgworldmod.inacarrot_hiss": "Inacarrot pounces",
   "subtitles.rpgworldmod.inacarrot_death": "Inacarrot dies",
   "subtitles.rpgworldmod.inacarrot_flee": "Inacarrot got frightened",
-
   "subtitles.rpgworldmod.armor_equip_living_wood": "Living Wood armor thunks",
   "subtitles.rpgworldmod.armor_equip_fireproof_skirt": "Fireproof Skirt rustle",
-
   "subtitles.rpgworldmod.ember_gem_snap": "Fingers snap",
   "subtitles.rpgworldmod.ember_gem_ignite_block": "Block ignites",
   "subtitles.rpgworldmod.ember_gem_ignite_entity": "Something catches fire",
   "subtitles.rpgworldmod.ember_gem_extinguish": "Spark goes out",
-
   "subtitles.rpgworldmod.inhale": "Player inhales",
-
   "subtitles.rpgworldmod.fire_catcher_hungry": "Flame Catcher gets hungry",
   "subtitles.rpgworldmod.fire_catcher_not_hungry": "Flame Catcher is no longer hungry",
-
   "subtitles.rpgworldmod.rie_fruit_splat": "Rie splats down",
   "subtitles.rpgworldmod.ent_roots": "Ent roots spread",
-
   "subtitles.rpgworldmod.ent.wake_up": "Ent awakens",
   "subtitles.rpgworldmod.ent.sleep": "Ent congeals",
   "subtitles.rpgworldmod.ent.death": "Ent dies",
@@ -1115,21 +1106,16 @@
   "subtitles.rpgworldmod.ent.shake": "Ent rustles leaves",
   "subtitles.rpgworldmod.ent.open_hollow": "Ent hollow opens",
   "subtitles.rpgworldmod.ent.close_hollow": "Ent hollow shuts",
-
   "subtitles.rpgworldmod.friendly_ravager.equip_saddle": "Saddle equips",
   "subtitles.rpgworldmod.friendly_ravager.unequip_saddle": "Saddle unequips",
   "subtitles.rpgworldmod.friendly_ravager.dash": "Ravager yeets",
   "subtitles.rpgworldmod.friendly_ravager.dash_ready": "Ravager recovers",
-
   "subtitles.rpgworldmod.tire.bounce": "Tire vibrates",
-
   "subtitles.rpgworldmod.weather_clock.ding": "Weather Clock strikes",
   "subtitles.rpgworldmod.weather_clock.switch": "Weather Clock sets",
-
   "subtitles.rpgworldmod.item.living_wood_bow.tie": "Vine ties up",
   "subtitles.rpgworldmod.item.living_wood_bow.pull": "Vine pulls",
   "subtitles.rpgworldmod.item.living_wood_bow.break": "Vine breaks",
-
   "subtitles.rpgworldmod.spell.destruction_ember_start": "Flames dissipate",
   "subtitles.rpgworldmod.spell.destruction_ember_stop": "Flames go out",
   "subtitles.rpgworldmod.spell.restoration_start": "Restoration Spell being cast",
@@ -1159,10 +1145,8 @@
   "subtitles.rpgworldmod.spell.alteration_pillager": "Reality altered",
   "subtitles.rpgworldmod.spell.illusion_pillager": "Illusion enforced",
   "subtitles.rpgworldmod.spell.illusion_pillager_move": "Mirror images shuffle",
-
   "subtitles.rpgworldmod.staff.start": "Staff charges",
   "subtitles.rpgworldmod.staff.stop": "Staff discharges",
-
   "subtitles.rpgworldmod.platinumfish.death": "Platinumfish dies",
   "subtitles.rpgworldmod.platinumfish.hurt": "Platinumfish hurts",
   "subtitles.rpgworldmod.platinumfish.flop": "Platinumfish flops",
@@ -1178,21 +1162,17 @@
   "subtitles.rpgworldmod.gasbass.death": "Gasbass dies",
   "subtitles.rpgworldmod.gasbass.hurt": "Gasbass hurts",
   "subtitles.rpgworldmod.gasbass.flop": "Gasbass flops",
-
   "subtitles.rpgworldmod.pebble.fusion": "Pebbles fuse",
   "subtitles.rpgworldmod.pebble.poof": "Pebble poofs",
   "subtitles.rpgworldmod.pebble.hurt": "Pebble hurts",
   "subtitles.rpgworldmod.pebble.split": "Pebbles split apart",
-
   "subtitles.rpgworldmod.item.bottomless_stone.insert": "Item inserted",
   "subtitles.rpgworldmod.item.bottomless_stone.extract": "Item extracted",
-
   "mana.rpgworldmod.depression_respawn": "Death in depression resets your spawn point",
   "mana.rpgworldmod.paranoia_wake_up": "You may not rest now; You are being watched",
   "message.rpgworldmod.ender_eye_view": "Press %1$s to Stop Observing",
   "message.rpgworldmod.nether_disabled": "Nether is disabled on the server",
   "message.rpgworldmod.cannot_teleport_now": "You can't change dimensions in this state",
-
   "tooltip.rpgworldmod.hold_shift_for_features": "Hold [%s] to read.",
   "tooltip.rpgworldmod.features": "Features:",
   "tooltip.rpgworldmod.controls": "Controls:",
