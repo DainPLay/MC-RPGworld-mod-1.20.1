@@ -286,6 +286,18 @@ public class ModMessages {
 				.encoder(S2CRenderWhiteBlocksPacket::toBytes)
 				.consumerMainThread(S2CRenderWhiteBlocksPacket::handle)
 				.add();
+
+		net.messageBuilder(SummonCobblestonePacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+				.decoder(SummonCobblestonePacket::new)
+				.encoder(SummonCobblestonePacket::toBytes)
+				.consumerMainThread(SummonCobblestonePacket::handle)
+				.add();
+
+		net.messageBuilder(S2CRenderAlterationBlocksPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+				.decoder(S2CRenderAlterationBlocksPacket::new)
+				.encoder(S2CRenderAlterationBlocksPacket::toBytes)
+				.consumerMainThread(S2CRenderAlterationBlocksPacket::handle)
+				.add();
 	}
 
 	public static <MSG> void sendToServer(MSG message) {

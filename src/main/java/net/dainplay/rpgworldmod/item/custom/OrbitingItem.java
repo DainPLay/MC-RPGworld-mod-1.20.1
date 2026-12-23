@@ -14,7 +14,50 @@ public interface OrbitingItem {
 		return false;
 	}
 
+	default boolean useOutlineEffect(ItemStack stack, Entity entity) {
+		return false;
+	}
+
+
+	default boolean useOutlineAnimatedEffect(ItemStack stack, Entity entity) {
+		return useOutlineEffect(stack, entity);
+	}
+
+
+	default int getOutlineAnimationSpeed(ItemStack stack, Entity entity) {
+		return getAnimationSpeed(stack, entity);
+	}
+
+
+	default int getOutlineAnimationLength(ItemStack stack, Entity entity) {
+		return getAnimationLength(stack, entity);
+	}
+
+
+	default float getOutlineFrameV(int frame, ItemStack stack, Entity entity) {
+		return frame / (float) getOutlineAnimationLength(stack, entity);
+	}
+
+
+	default float getOutlineTopFrameV(int frame, ItemStack stack, Entity entity) {
+		return getOutlineFrameV(frame, stack, entity);
+	}
+
+
+	default float getOutlineTopFrameVHeight(ItemStack stack, Entity entity) {
+		return getOutlineFrameVHeight(stack, entity);
+	}
+
+
+	default float getOutlineFrameVHeight(ItemStack stack, Entity entity) {
+		return 1.0f / getOutlineAnimationLength(stack, entity);
+	}
+
 	default String getTexture(ItemStack stack, Entity entity) {
+		return null;
+	}
+
+	default String getTopTexture(ItemStack stack, Entity entity) {
 		return null;
 	}
 
@@ -76,5 +119,20 @@ public interface OrbitingItem {
 
 	default PoseStack getEffectUsingPose(ItemStack stack, Player player, PoseStack poseStack, float flip) {
 		return poseStack;
+	}
+
+
+	default String getOutlineOverlayTexture(ItemStack stack, Entity entity) {
+		return null;
+	}
+
+
+	default int getOutlineCompositeColumns(ItemStack stack, Entity entity) {
+		return 16;
+	}
+
+
+	default int getOutlineCompositeRows(ItemStack stack, Entity entity) {
+		return 9;
 	}
 }

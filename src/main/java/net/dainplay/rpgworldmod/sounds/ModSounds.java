@@ -14,7 +14,14 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.BHLEE_FLOP;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BHLEE_HURT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BIBBIT_DEATH;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BIBBIT_HURT;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_ALTERATE;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_CONJURE_BIG;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_CONJURE_END;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_CONJURE_LOOP;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_CONJURE_SMALL;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_CONJURE_START;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_EXTRACT;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_FAIL;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_INSERT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BRAMBLEFOX_AGGRO;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BRAMBLEFOX_AMBIENT;
@@ -458,6 +465,14 @@ public class ModSounds {
 
 		BOTTOMLESS_STONE_INSERT = registerSound("rpgworldmod.bottomless_stone.insert");
 		BOTTOMLESS_STONE_EXTRACT = registerSound("rpgworldmod.bottomless_stone.extract");
+
+		BOTTOMLESS_STONE_CONJURE_SMALL = registerSound("rpgworldmod.bottomless_stone.conjure_small");
+		BOTTOMLESS_STONE_CONJURE_BIG = registerSound("rpgworldmod.bottomless_stone.conjure_big");
+		BOTTOMLESS_STONE_CONJURE_START = registerSound("rpgworldmod.bottomless_stone.conjure_start");
+		BOTTOMLESS_STONE_CONJURE_END = registerSound("rpgworldmod.bottomless_stone.conjure_end");
+		BOTTOMLESS_STONE_CONJURE_LOOP = registerSound("rpgworldmod.bottomless_stone.conjure_loop");
+		BOTTOMLESS_STONE_ALTERATE = registerSound("rpgworldmod.bottomless_stone.alterate");
+		BOTTOMLESS_STONE_FAIL = registerSound("rpgworldmod.bottomless_stone.fail");
 	}
 
 	private static RegistryObject<SoundEvent> registerSound(String name) {

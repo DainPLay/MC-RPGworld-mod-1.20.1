@@ -68,7 +68,7 @@ public class RPGworldBiomeDecorator {
 		spawnSettings.addSpawn(ModEntities.RIE_MONSTER, new MobSpawnSettings.SpawnerData(ModEntities.MOSQUITO_SWARM.get(), 6, 1, 1));
 		spawnSettings.addSpawn(ModEntities.RIE_MONSTER, new MobSpawnSettings.SpawnerData(ModEntities.FIREFLANTERN.get(), 10, 1, 1));
 		spawnSettings.addSpawn(ModEntities.RIE_MONSTER, new MobSpawnSettings.SpawnerData(ModEntities.BURR_PURR.get(), 6, 1, 3));
-		spawnSettings.addSpawn(ModEntities.PEBBLES, new MobSpawnSettings.SpawnerData(ModEntities.PEBBLE.get(), 6, 1, 1));
+		spawnSettings.addSpawn(ModEntities.PEBBLES, new MobSpawnSettings.SpawnerData(ModEntities.PEBBLE.get(), 16, 1, 1));
 
 
 		BiomeDefaultFeatures.addDefaultCarversAndLakes(biomeFeatures);

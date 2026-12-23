@@ -1,0 +1,16 @@
+{
+  "type": "rpgworldmod:spell",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "rpgworldmod:empty_scroll"
+    },
+    {
+      "item": "rpgworldmod:bottomless_stone"
+    }
+  ],
+  "result": {
+    "item": "rpgworldmod:bottomless_stone_scroll",
+    "count": 1
+  }
+}

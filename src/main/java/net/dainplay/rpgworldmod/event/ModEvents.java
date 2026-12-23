@@ -17,6 +17,7 @@ import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.entity.projectile.ThrownHurricarrot;
 import net.dainplay.rpgworldmod.item.ModItems;
 import net.dainplay.rpgworldmod.item.custom.BottomlessStoneItem;
+import net.dainplay.rpgworldmod.item.custom.BottomlessStoneScrollItem;
 import net.dainplay.rpgworldmod.item.custom.DaggerItem;
 import net.dainplay.rpgworldmod.item.custom.EmptyScrollItem;
 import net.dainplay.rpgworldmod.item.custom.EnderEyeScrollItem;
@@ -896,6 +897,11 @@ public class ModEvents {
 	}
 
 	@SubscribeEvent
+	public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+		BottomlessStoneScrollItem.clearPlayerData(event.getEntity().getUUID());
+	}
+
+	@SubscribeEvent
 	public void onLivingBreathe(LivingBreatheEvent event) {
 		LivingEntity entity = event.getEntity();
 
@@ -940,6 +946,9 @@ public class ModEvents {
 	@SubscribeEvent
 	public void onServerTick(TickEvent.ServerTickEvent event) {
 		if (event.phase == TickEvent.Phase.END) {
+			for (ServerLevel level : event.getServer().getAllLevels()) {
+				BottomlessStoneScrollItem.processChainReactions(level);
+			}
 			int counter = event.getServer().getTickCount() % 20;
 			if (counter == 0) {
 				for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {

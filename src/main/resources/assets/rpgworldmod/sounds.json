@@ -1600,5 +1600,44 @@
       "rpgworldmod:pebble/extract"
     ],
     "subtitle": "subtitles.rpgworldmod.item.bottomless_stone.extract"
+  },
+  "rpgworldmod.bottomless_stone.conjure_small": {
+    "sounds": [
+      "rpgworldmod:pebble/insert"
+    ],
+    "subtitle": "subtitles.rpgworldmod.spell.conjuration_start"
+  },
+  "rpgworldmod.bottomless_stone.conjure_big": {
+    "sounds": [
+      "rpgworldmod:pebble/place"
+    ],
+    "subtitle": "subtitles.rpgworldmod.spell.conjuration_start"
+  },
+  "rpgworldmod.bottomless_stone.conjure_start": {
+    "sounds": [
+      "rpgworldmod:pebble/start"
+    ],
+    "subtitle": "subtitles.rpgworldmod.spell.conjuration_loop_start"
+  },
+  "rpgworldmod.bottomless_stone.conjure_end": {
+    "sounds": [
+      "rpgworldmod:pebble/end"
+    ],
+    "subtitle": "subtitles.rpgworldmod.spell.conjuration_loop_stop"
+  },
+  "rpgworldmod.bottomless_stone.conjure_loop": {
+    "sounds": [
+      "rpgworldmod:pebble/loop"
+    ]
+  },
+  "rpgworldmod.bottomless_stone.alterate": {
+    "sounds": [
+      "rpgworldmod:pebble/place"
+    ]
+  },
+  "rpgworldmod.bottomless_stone.fail": {
+    "sounds": [
+      "rpgworldmod:pebble/fail"
+    ]
   }
 }

@@ -9,6 +9,7 @@ import net.dainplay.rpgworldmod.effect.ModEffects;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.entity.custom.EnderEyeViewEntity;
 import net.dainplay.rpgworldmod.item.ModItems;
+import net.dainplay.rpgworldmod.item.custom.BottomlessStoneScrollItem;
 import net.dainplay.rpgworldmod.item.custom.ManaCostItem;
 import net.dainplay.rpgworldmod.item.custom.NetherStarScrollItem;
 import net.dainplay.rpgworldmod.item.custom.OrbitingItem;
@@ -144,9 +145,6 @@ public class OrbitingItemRenderer {
 			if (!handled) {
 				ms.translate(direction * 0.56F, -0.52F + equipProgress * -0.6F, -0.72F);
 			}
-
-			
-			
 
 
 			ItemDisplayContext displayContext = rightHand
@@ -299,6 +297,7 @@ public class OrbitingItemRenderer {
 			ms.popPose();
 
 			String textureString = item1.getTexture(event.getItemStack(), player);
+			String topTextureString = item1.getTopTexture(event.getItemStack(), player);
 			int animationSpeed = item1.getAnimationSpeed(event.getItemStack(), player);
 			int animationLength = item1.getAnimationLength(event.getItemStack(), player);
 			int manacost = 0;
@@ -311,7 +310,9 @@ public class OrbitingItemRenderer {
 			}
 
 			boolean useCube = item1.useCubeEffect(event.getItemStack(), player);
-			float swingCF = useCube ? 1F : 3F;
+			boolean useOutline = item1.useOutlineEffect(event.getItemStack(), player);
+			boolean useCubeLike = useCube || useOutline;
+			float swingCF = useCubeLike ? 1F : 3F;
 			ms.pushPose();
 			ms.translate(
 					flip * (f2 * swingCF + 0.64000005F),
@@ -319,7 +320,7 @@ public class OrbitingItemRenderer {
 					f4 + -0.71999997F
 			);
 			boolean isSlim = "slim".equals(player.getModelName());
-			if (useCube) {
+			if (useCubeLike) {
 				ms.mulPose(Axis.YP.rotationDegrees(flip * 45.0F));
 				ms.mulPose(Axis.YP.rotationDegrees(flip * f6 * 70.0F));
 				ms.mulPose(Axis.ZP.rotationDegrees(flip * f5 * -20.0F));
@@ -328,16 +329,36 @@ public class OrbitingItemRenderer {
 				ms.mulPose(Axis.XP.rotationDegrees(200.0F));
 				ms.mulPose(Axis.YP.rotationDegrees(flip * -135.0F));
 
+
+				ms.translate(flip * 0.49F, -0.32F, -0.01F);
+
+				boolean usingNow = player.isUsingItem() && player.getUseItemRemainingTicks() > 0
+						&& player.getUsedItemHand() == event.getHand();
+				if (usingNow) {
+					ms = item1.getUsingPose(event.getItemStack(), player, ms, flip);
+
+
+					float tmpX = flip * -0.3125F;
+					float tmpY = 0.125F;
+					ms.translate(tmpX, tmpY, 0F);
+					applyArmPoseRotation(ms, player, event.getItemStack(), event.getHand(), flip);
+					ms.translate(-tmpX, -tmpY, 0F);
+				}
+
+				ms.translate(flip * -0.49F, 0.32F, 0.01F);
+
+
 				ms.mulPose(Axis.ZP.rotationDegrees(flip * 5F));
 				if (isSlim) ms.translate(flip * -0.075F, 0.1F, 0.5F);
 				else ms.translate(flip * -0.1F, 0.1F, 0.5F);
-
-				if (player.isUsingItem() && player.getUseItemRemainingTicks() > 0 && player.getUsedItemHand() == event.getHand()) {
-					ms = item1.getUsingPose(event.getItemStack(), player, ms, flip);
-				}
 			}
-			ms.translate(flip * item1.get1XOffset(event.getItemStack(), player), item1.get1YOffset(event.getItemStack(), player), item1.get1ZOffset(event.getItemStack(), player));
-			if (player.isUsingItem() && player.getUseItemRemainingTicks() > 0 && player.getUsedItemHand() == event.getHand()) {
+
+
+			ItemStack offsetStack = useOutline ? event.getItemStack().copy() : event.getItemStack();
+			ms.translate(flip * item1.get1XOffset(offsetStack, player), item1.get1YOffset(offsetStack, player), item1.get1ZOffset(offsetStack, player));
+
+
+			if (!useOutline && player.isUsingItem() && player.getUseItemRemainingTicks() > 0 && player.getUsedItemHand() == event.getHand()) {
 				ms = item1.getEffectUsingPose(event.getItemStack(), player, ms, flip);
 			}
 			if (isNecromancy && player.isUsingItem() && player.getUseItem() == event.getItemStack() && player.getTicksUsingItem() > 0) {
@@ -356,7 +377,10 @@ public class OrbitingItemRenderer {
 				ms.mulPose(Axis.ZP.rotation((float) Math.toRadians(f) * -2.25F));
 			}
 
-			float size = useCube ? 0.15F : item1.get1Size(event.getItemStack(), player);
+			float size = useCubeLike ? 0.15F : item1.get1Size(event.getItemStack(), player);
+			if (useOutline) {
+				size *= 1.05F;
+			}
 			if (item1 instanceof NetherStarScrollItem
 					&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), event.getItemStack()) > 0
 					&& player.getTicksUsingItem() <= 40 && player.getUsedItemHand() == event.getHand()) {
@@ -382,13 +406,113 @@ public class OrbitingItemRenderer {
 					float vMax3 = vMin3 + frameHeight;
 					float vMin4 = (currentFrame + 24) % animationLength * frameHeight;
 					float vMax4 = vMin4 + frameHeight;
-					if (useCube) {
+					int currentFrame5 = (currentFrame + 32) % animationLength;
+					float vMin5 = currentFrame5 * frameHeight;
+					float vMax5 = vMin5 + frameHeight;
+
+					if (useOutline) {
+						vertexconsumer = buffer.getBuffer(ModRenderTypes.GLOW_SPELL_EFFECT.apply(new ResourceLocation(RPGworldMod.MOD_ID, textureString + ".png")));
+					} else if (useCube) {
 						vertexconsumer = buffer.getBuffer(ModRenderTypes.GLOW_SPELL_EFFECT.apply(new ResourceLocation(RPGworldMod.MOD_ID, textureString + ".png")));
 					} else {
 						vertexconsumer = buffer.getBuffer(ModRenderTypes.SPELL_EFFECT.apply(new ResourceLocation(RPGworldMod.MOD_ID, textureString + ".png")));
 					}
 
-					if (useCube) {
+					if (useOutline) {
+						float sideBottom = -size * 3F;
+						float sideTop = size;
+						float hsX = isSlim ? 0.1125F * 1.05F : size;
+
+						int oSpeed = item1.getOutlineAnimationSpeed(event.getItemStack(), player);
+						int oLength = item1.getOutlineAnimationLength(event.getItemStack(), player);
+						int oFrame = (player.tickCount / oSpeed) % oLength;
+						boolean animated = item1.useOutlineAnimatedEffect(event.getItemStack(), player);
+
+						ResourceLocation originalWallRL = new ResourceLocation(RPGworldMod.MOD_ID, textureString + ".png");
+						ResourceLocation wallRL = originalWallRL;
+						int atlasCols = 0, atlasRows = 0;
+
+						String overlayString = item1.getOutlineOverlayTexture(event.getItemStack(), player);
+						if (overlayString != null && !overlayString.isEmpty()) {
+							ResourceLocation overlayRL = new ResourceLocation(RPGworldMod.MOD_ID, overlayString + ".png");
+							OutlineCompositeCache.Result res = animated
+									? OutlineCompositeCache.getOrCreateAnimated(originalWallRL, overlayRL,
+									item1.getOutlineCompositeColumns(event.getItemStack(), player),
+									item1.getOutlineCompositeRows(event.getItemStack(), player),
+									oLength)
+									: OutlineCompositeCache.getOrCreateStatic(originalWallRL, overlayRL);
+							if (res != null) {
+								wallRL = res.rl;
+								atlasCols = res.cols;
+								atlasRows = res.rows;
+							}
+						}
+
+
+						int[] frameOffsets = {0, 8, 16, 24};
+						float[][] uv = new float[4][4];
+						for (int i = 0; i < 4; i++) {
+							int f = animated ? (oFrame + frameOffsets[i]) % oLength : 0;
+							if (atlasCols > 0) {
+								uv[i][0] = (f % atlasCols) / (float) atlasCols;
+								uv[i][1] = uv[i][0] + 1f / atlasCols;
+								uv[i][2] = (f / atlasCols) / (float) atlasRows;
+								uv[i][3] = uv[i][2] + 1f / atlasRows;
+							} else if (animated) {
+								float vMin = item1.getOutlineFrameV(f, event.getItemStack(), player);
+								uv[i][0] = 0f;
+								uv[i][1] = 1f;
+								uv[i][2] = vMin;
+								uv[i][3] = vMin + item1.getOutlineFrameVHeight(event.getItemStack(), player);
+							} else {
+								uv[i][0] = 0f;
+								uv[i][1] = 1f;
+								uv[i][2] = 0f;
+								uv[i][3] = 1f;
+							}
+						}
+
+						RenderType wallType = ModRenderTypes.GLOW_SPELL_EFFECT.apply(wallRL);
+						VertexConsumer wallConsumer = buffer.getBuffer(wallType);
+
+
+						addQuad(wallConsumer, matrix4f,
+								-hsX, sideBottom, size, -hsX, sideTop, size, hsX, sideTop, size, hsX, sideBottom, size,
+								uv[0][0], uv[0][3], uv[0][0], uv[0][2], uv[0][1], uv[0][2], uv[0][1], uv[0][3], 0, 0, -1);
+
+						addQuad(wallConsumer, matrix4f,
+								hsX, sideBottom, -size, hsX, sideTop, -size, -hsX, sideTop, -size, -hsX, sideBottom, -size,
+								uv[1][0], uv[1][3], uv[1][0], uv[1][2], uv[1][1], uv[1][2], uv[1][1], uv[1][3], 0, 0, 1);
+
+						addQuad(wallConsumer, matrix4f,
+								-hsX, sideBottom, -size, -hsX, sideTop, -size, -hsX, sideTop, size, -hsX, sideBottom, size,
+								uv[2][0], uv[2][3], uv[2][0], uv[2][2], uv[2][1], uv[2][2], uv[2][1], uv[2][3], 1, 0, 0);
+
+						addQuad(wallConsumer, matrix4f,
+								hsX, sideBottom, size, hsX, sideTop, size, hsX, sideTop, -size, hsX, sideBottom, -size,
+								uv[3][0], uv[3][3], uv[3][0], uv[3][2], uv[3][1], uv[3][2], uv[3][1], uv[3][3], -1, 0, 0);
+
+						if (buffer instanceof MultiBufferSource.BufferSource bs) bs.endBatch(wallType);
+
+
+						if (topTextureString != null && !topTextureString.isEmpty()) {
+							float topVMin, topVMax;
+							if (animated) {
+								topVMin = item1.getOutlineTopFrameV(oFrame, event.getItemStack(), player);
+								topVMax = topVMin + item1.getOutlineTopFrameVHeight(event.getItemStack(), player);
+							} else {
+								topVMin = 0f;
+								topVMax = 1f;
+							}
+							RenderType topType = ModRenderTypes.GLOW_SPELL_EFFECT.apply(
+									new ResourceLocation(RPGworldMod.MOD_ID, topTextureString + ".png"));
+							VertexConsumer topConsumer = buffer.getBuffer(topType);
+							addQuad(topConsumer, matrix4f,
+									-hsX, sideTop, -size, hsX, sideTop, -size, hsX, sideTop, size, -hsX, sideTop, size,
+									0, topVMin, 1, topVMin, 1, topVMax, 0, topVMax, 0, -1, 0);
+							if (buffer instanceof MultiBufferSource.BufferSource bs) bs.endBatch(topType);
+						}
+					} else if (useCube) {
 						float hsX = size;
 
 						if (isSlim) {
@@ -460,7 +584,42 @@ public class OrbitingItemRenderer {
 
 					vertexconsumer = buffer.getBuffer(RenderType.lightning());
 
-					if (useCube) {
+					if (useOutline) {
+						float sideBottom = -size * 3F;
+						float sideTop = size;
+						float hsX = isSlim ? 0.1125F * 1.15F : size;
+
+						addColoredQuad(vertexconsumer, matrix4f,
+								-hsX, sideBottom, size,
+								-hsX, sideTop, size,
+								hsX, sideTop, size,
+								hsX, sideBottom, size,
+								red, green, blue, alpha, 0, 0, -1);
+						addColoredQuad(vertexconsumer, matrix4f,
+								hsX, sideBottom, -size,
+								hsX, sideTop, -size,
+								-hsX, sideTop, -size,
+								-hsX, sideBottom, -size,
+								red, green, blue, alpha, 0, 0, 1);
+						addColoredQuad(vertexconsumer, matrix4f,
+								-hsX, sideBottom, -size,
+								-hsX, sideTop, -size,
+								-hsX, sideTop, size,
+								-hsX, sideBottom, size,
+								red, green, blue, alpha, 1, 0, 0);
+						addColoredQuad(vertexconsumer, matrix4f,
+								hsX, sideBottom, size,
+								hsX, sideTop, size,
+								hsX, sideTop, -size,
+								hsX, sideBottom, -size,
+								red, green, blue, alpha, -1, 0, 0);
+						addColoredQuad(vertexconsumer, matrix4f,
+								-hsX, sideTop, -size,
+								hsX, sideTop, -size,
+								hsX, sideTop, size,
+								-hsX, sideTop, size,
+								red, green, blue, alpha, 0, -1, 0);
+					} else if (useCube) {
 						addColoredQuad(vertexconsumer, matrix4f,
 								-size, -size, size, size, -size, size, size, size, size, -size, size, size,
 								red, green, blue, alpha, 0, 0, 1);
@@ -608,6 +767,27 @@ public class OrbitingItemRenderer {
 		}
 
 		return items;
+	}
+
+	private static void applyArmPoseRotation(PoseStack ms, Player player,
+											 ItemStack stack, InteractionHand hand, float flip) {
+
+		float yRot = 0F;
+		float zRot = 0F;
+
+		if (stack.getItem() instanceof BottomlessStoneScrollItem) {
+			if (stack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0
+					|| stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0
+					|| stack.getEnchantmentLevel(ModEnchantments.CONJURATION.get()) > 0) {
+				yRot = flip * -0.1F;
+			} else if (stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0
+					|| stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
+				zRot = flip * -((float) Math.PI * 0.1F);
+			}
+		}
+
+		if (zRot != 0F) ms.mulPose(Axis.ZP.rotation(zRot));
+		if (yRot != 0F) ms.mulPose(Axis.YP.rotation(yRot));
 	}
 
 	private static void renderRotatingItemsFirstPerson(PoseStack poseStack, Player player,

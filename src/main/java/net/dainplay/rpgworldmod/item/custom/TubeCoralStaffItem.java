@@ -39,6 +39,90 @@ public class TubeCoralStaffItem extends StaffItem implements ChooseTargetItem {
 		super(properties);
 	}
 
+	private static void spawnDisappearAt(Level level, ItemEntity target) {
+		if (level instanceof ServerLevel serverLevel) {
+			serverLevel.sendParticles(
+					ModParticles.DISAPPEAR.get(),
+					target.getX(), target.getY() + 0.1, target.getZ(),
+					1, 0.0, 0.0, 0.0, 0.0
+			);
+		}
+	}
+
+	private static void spawnBubblesAt(Level level, ItemEntity target) {
+		if (level instanceof ServerLevel serverLevel) {
+			serverLevel.sendParticles(
+					ParticleTypes.BUBBLE_POP,
+					target.getX(), target.getY() + 0.1, target.getZ(),
+					8, 0.2, 0.2, 0.2, 0.03
+			);
+		}
+	}
+
+	private static boolean hasMatchingItem(Container container, ItemStack stack, boolean matchTags) {
+		for (int i = 0; i < container.getContainerSize(); i++) {
+			ItemStack slotStack = container.getItem(i);
+			if (slotStack.isEmpty()) continue;
+			boolean matches = matchTags
+					? ItemStack.isSameItemSameTags(slotStack, stack)
+					: ItemStack.isSameItem(slotStack, stack);
+			if (matches) return true;
+		}
+		return false;
+	}
+
+	private static boolean isContainerEmpty(Container container) {
+		for (int i = 0; i < container.getContainerSize(); i++) {
+			if (!container.getItem(i).isEmpty()) return false;
+		}
+		return true;
+	}
+
+	private static ItemStack addItemsToContainer(Container container, ItemStack stack) {
+		if (stack.isEmpty()) return ItemStack.EMPTY;
+
+		ItemStack remaining = stack.copy();
+		boolean changed = false;
+
+		for (int i = 0; i < container.getContainerSize(); i++) {
+			ItemStack slotStack = container.getItem(i);
+			if (!slotStack.isEmpty() && ItemStack.isSameItemSameTags(slotStack, remaining)) {
+				int maxStack = Math.min(slotStack.getMaxStackSize(), container.getMaxStackSize());
+				int space = maxStack - slotStack.getCount();
+				if (space > 0) {
+					int toAdd = Math.min(space, remaining.getCount());
+					slotStack.setCount(slotStack.getCount() + toAdd);
+					remaining.setCount(remaining.getCount() - toAdd);
+					container.setItem(i, slotStack);
+					changed = true;
+					if (remaining.isEmpty()) {
+						container.setChanged();
+						return ItemStack.EMPTY;
+					}
+				}
+			}
+		}
+
+		for (int i = 0; i < container.getContainerSize(); i++) {
+			if (container.getItem(i).isEmpty()) {
+				int maxStack = Math.min(remaining.getMaxStackSize(), container.getMaxStackSize());
+				int toAdd = Math.min(maxStack, remaining.getCount());
+				ItemStack newStack = remaining.copy();
+				newStack.setCount(toAdd);
+				container.setItem(i, newStack);
+				remaining.setCount(remaining.getCount() - toAdd);
+				changed = true;
+				if (remaining.isEmpty()) {
+					container.setChanged();
+					return ItemStack.EMPTY;
+				}
+			}
+		}
+
+		if (changed) container.setChanged();
+		return remaining;
+	}
+
 	public String getFirstPredicate(ItemStack item) {
 		return Minecraft.getInstance().options.keyAttack.getKey().getDisplayName().getString();
 	}
@@ -380,90 +464,6 @@ public class TubeCoralStaffItem extends StaffItem implements ChooseTargetItem {
 				chestInfo.container.startOpen(player);
 			}
 		}
-	}
-
-	private static void spawnDisappearAt(Level level, ItemEntity target) {
-		if (level instanceof ServerLevel serverLevel) {
-			serverLevel.sendParticles(
-					ModParticles.DISAPPEAR.get(),
-					target.getX(), target.getY() + 0.1, target.getZ(),
-					1, 0.0, 0.0, 0.0, 0.0
-			);
-		}
-	}
-
-	private static void spawnBubblesAt(Level level, ItemEntity target) {
-		if (level instanceof ServerLevel serverLevel) {
-			serverLevel.sendParticles(
-					ParticleTypes.BUBBLE_POP,
-					target.getX(), target.getY() + 0.1, target.getZ(),
-					8, 0.2, 0.2, 0.2, 0.03
-			);
-		}
-	}
-
-	private static boolean hasMatchingItem(Container container, ItemStack stack, boolean matchTags) {
-		for (int i = 0; i < container.getContainerSize(); i++) {
-			ItemStack slotStack = container.getItem(i);
-			if (slotStack.isEmpty()) continue;
-			boolean matches = matchTags
-					? ItemStack.isSameItemSameTags(slotStack, stack)
-					: ItemStack.isSameItem(slotStack, stack);
-			if (matches) return true;
-		}
-		return false;
-	}
-
-	private static boolean isContainerEmpty(Container container) {
-		for (int i = 0; i < container.getContainerSize(); i++) {
-			if (!container.getItem(i).isEmpty()) return false;
-		}
-		return true;
-	}
-
-	private static ItemStack addItemsToContainer(Container container, ItemStack stack) {
-		if (stack.isEmpty()) return ItemStack.EMPTY;
-
-		ItemStack remaining = stack.copy();
-		boolean changed = false;
-
-		for (int i = 0; i < container.getContainerSize(); i++) {
-			ItemStack slotStack = container.getItem(i);
-			if (!slotStack.isEmpty() && ItemStack.isSameItemSameTags(slotStack, remaining)) {
-				int maxStack = Math.min(slotStack.getMaxStackSize(), container.getMaxStackSize());
-				int space = maxStack - slotStack.getCount();
-				if (space > 0) {
-					int toAdd = Math.min(space, remaining.getCount());
-					slotStack.setCount(slotStack.getCount() + toAdd);
-					remaining.setCount(remaining.getCount() - toAdd);
-					container.setItem(i, slotStack);
-					changed = true;
-					if (remaining.isEmpty()) {
-						container.setChanged();
-						return ItemStack.EMPTY;
-					}
-				}
-			}
-		}
-
-		for (int i = 0; i < container.getContainerSize(); i++) {
-			if (container.getItem(i).isEmpty()) {
-				int maxStack = Math.min(remaining.getMaxStackSize(), container.getMaxStackSize());
-				int toAdd = Math.min(maxStack, remaining.getCount());
-				ItemStack newStack = remaining.copy();
-				newStack.setCount(toAdd);
-				container.setItem(i, newStack);
-				remaining.setCount(remaining.getCount() - toAdd);
-				changed = true;
-				if (remaining.isEmpty()) {
-					container.setChanged();
-					return ItemStack.EMPTY;
-				}
-			}
-		}
-
-		if (changed) container.setChanged();
-		return remaining;
 	}
 
 	@Override

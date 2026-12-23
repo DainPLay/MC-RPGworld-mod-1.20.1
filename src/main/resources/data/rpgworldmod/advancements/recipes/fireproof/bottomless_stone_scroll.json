@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_bottomless_stone": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rpgworldmod:bottomless_stone"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "rpgworldmod:bottomless_stone_scroll"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_raw_recipe": {
+      "conditions": {
+        "recipe": "rpgworldmod:bottomless_stone_scroll_raw"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_bottomless_stone",
+      "has_the_recipe",
+      "has_raw_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "rpgworldmod:bottomless_stone_scroll"
+    ]
+  },
+  "sends_telemetry_event": false
+}

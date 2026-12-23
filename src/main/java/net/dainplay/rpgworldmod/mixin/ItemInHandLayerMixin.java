@@ -12,6 +12,7 @@ import net.dainplay.rpgworldmod.item.custom.OrbitingItem;
 import net.dainplay.rpgworldmod.item.custom.PillagerScrollItem;
 import net.dainplay.rpgworldmod.item.custom.StaffItem;
 import net.dainplay.rpgworldmod.render.ModRenderTypes;
+import net.dainplay.rpgworldmod.render.OutlineCompositeCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -156,13 +157,15 @@ public class ItemInHandLayerMixin {
 			((ArmedModel) iihl.getParentModel()).translateToHand(arm, poseStack);
 			boolean flag = arm == HumanoidArm.LEFT;
 			boolean useCube = orbitingItem.useCubeEffect(itemStack, entity);
+			boolean useOutline = orbitingItem.useOutlineEffect(itemStack, entity);
+			boolean useCubeLike = useCube || useOutline;
 			float size = orbitingItem.getSize(itemStack, entity);
 			float hsX = size;
 			boolean isSlim = false;
 			if (entity instanceof AbstractClientPlayer player) {
 				isSlim = "slim".equals(player.getModelName());
 			}
-			if (useCube) {
+			if (useCubeLike) {
 				size = 0.15f;
 				poseStack.translate((float) (flag ? -1 : 1) * -0.065F, 0.525F, 0.0F);
 
@@ -177,7 +180,6 @@ public class ItemInHandLayerMixin {
 
 				poseStack.setIdentity();
 				poseStack.translate(handPosition.x(), handPosition.y(), handPosition.z() + orbitingItem.getZOffset(itemStack, entity));
-
 			}
 			if (orbitingItem.shouldRotate(itemStack, entity)) {
 				float f = (float) entity.tickCount % 360F + Minecraft.getInstance().getFrameTime();
@@ -185,6 +187,7 @@ public class ItemInHandLayerMixin {
 			}
 
 			String textureString = orbitingItem.getTexture(itemStack, entity);
+			String topTextureString = orbitingItem.getTopTexture(itemStack, entity);
 			int color = orbitingItem.getColor(itemStack, entity);
 			VertexConsumer vertexConsumer;
 			Matrix4f matrix = poseStack.last().pose();
@@ -196,7 +199,97 @@ public class ItemInHandLayerMixin {
 
 			if (hasEnoughMana && !(orbitingItem instanceof PillagerScrollItem
 					&& entity.isUsingItem() && entity.getUseItem() == itemStack)) {
-				if (useCube) {
+				if (useOutline) {
+					float sideBottom = -size * 3F;
+					float sideTop = size;
+					float hsXOut = isSlim ? 0.1125F * 1.15F : size;
+
+					int oSpeed = orbitingItem.getOutlineAnimationSpeed(itemStack, entity);
+					int oLength = orbitingItem.getOutlineAnimationLength(itemStack, entity);
+					int oFrame = (entity.tickCount / oSpeed) % oLength;
+					boolean animated = orbitingItem.useOutlineAnimatedEffect(itemStack, entity);
+
+					ResourceLocation originalWallRL = new ResourceLocation(RPGworldMod.MOD_ID, textureString + ".png");
+					ResourceLocation wallRL = originalWallRL;
+					int atlasCols = 0, atlasRows = 0;
+					String overlayString = orbitingItem.getOutlineOverlayTexture(itemStack, entity);
+					if (overlayString != null && !overlayString.isEmpty()) {
+						ResourceLocation overlayRL = new ResourceLocation(RPGworldMod.MOD_ID, overlayString + ".png");
+						OutlineCompositeCache.Result res = animated
+								? OutlineCompositeCache.getOrCreateAnimated(originalWallRL, overlayRL,
+								orbitingItem.getOutlineCompositeColumns(itemStack, entity),
+								orbitingItem.getOutlineCompositeRows(itemStack, entity), oLength)
+								: OutlineCompositeCache.getOrCreateStatic(originalWallRL, overlayRL);
+						if (res != null) {
+							wallRL = res.rl;
+							atlasCols = res.cols;
+							atlasRows = res.rows;
+						}
+					}
+
+					int[] frameOffsets = {0, 8, 16, 24};
+					float[][] uv = new float[4][4];
+					for (int i = 0; i < 4; i++) {
+						int f = animated ? (oFrame + frameOffsets[i]) % oLength : 0;
+						if (atlasCols > 0) {
+							uv[i][0] = (f % atlasCols) / (float) atlasCols;
+							uv[i][1] = uv[i][0] + 1f / atlasCols;
+							uv[i][2] = (f / atlasCols) / (float) atlasRows;
+							uv[i][3] = uv[i][2] + 1f / atlasRows;
+						} else if (animated) {
+							float vMin = orbitingItem.getOutlineFrameV(f, itemStack, entity);
+							uv[i][0] = 0f;
+							uv[i][1] = 1f;
+							uv[i][2] = vMin;
+							uv[i][3] = vMin + orbitingItem.getOutlineFrameVHeight(itemStack, entity);
+						} else {
+							uv[i][0] = 0f;
+							uv[i][1] = 1f;
+							uv[i][2] = 0f;
+							uv[i][3] = 1f;
+						}
+					}
+
+					RenderType wallType = ModRenderTypes.GLOW_SPELL_EFFECT.apply(wallRL);
+					VertexConsumer wallConsumer = bufferSource.getBuffer(wallType);
+
+					drawCubeFace(wallConsumer, matrix,
+							-hsXOut, sideBottom, size, -hsXOut, sideTop, size, hsXOut, sideTop, size, hsXOut, sideBottom, size,
+							uv[0][0], uv[0][3], uv[0][0], uv[0][2], uv[0][1], uv[0][2], uv[0][1], uv[0][3],
+							0, 0, -1, packedLight);
+					drawCubeFace(wallConsumer, matrix,
+							hsXOut, sideBottom, -size, hsXOut, sideTop, -size, -hsXOut, sideTop, -size, -hsXOut, sideBottom, -size,
+							uv[1][0], uv[1][3], uv[1][0], uv[1][2], uv[1][1], uv[1][2], uv[1][1], uv[1][3],
+							0, 0, 1, packedLight);
+					drawCubeFace(wallConsumer, matrix,
+							-hsXOut, sideBottom, -size, -hsXOut, sideTop, -size, -hsXOut, sideTop, size, -hsXOut, sideBottom, size,
+							uv[2][0], uv[2][3], uv[2][0], uv[2][2], uv[2][1], uv[2][2], uv[2][1], uv[2][3],
+							1, 0, 0, packedLight);
+					drawCubeFace(wallConsumer, matrix,
+							hsXOut, sideBottom, size, hsXOut, sideTop, size, hsXOut, sideTop, -size, hsXOut, sideBottom, -size,
+							uv[3][0], uv[3][3], uv[3][0], uv[3][2], uv[3][1], uv[3][2], uv[3][1], uv[3][3],
+							-1, 0, 0, packedLight);
+
+					if (bufferSource instanceof MultiBufferSource.BufferSource bs) bs.endBatch(wallType);
+
+					if (topTextureString != null && !topTextureString.isEmpty()) {
+						float topVMin, topVMax;
+						if (animated) {
+							topVMin = orbitingItem.getOutlineTopFrameV(oFrame, itemStack, entity);
+							topVMax = topVMin + orbitingItem.getOutlineTopFrameVHeight(itemStack, entity);
+						} else {
+							topVMin = 0f;
+							topVMax = 1f;
+						}
+						RenderType topType = ModRenderTypes.GLOW_SPELL_EFFECT.apply(
+								new ResourceLocation(RPGworldMod.MOD_ID, topTextureString + ".png"));
+						VertexConsumer topConsumer = bufferSource.getBuffer(topType);
+						drawCubeFace(topConsumer, matrix,
+								-hsXOut, sideTop, -size, hsXOut, sideTop, -size, hsXOut, sideTop, size, -hsXOut, sideTop, size,
+								0, topVMin, 1, topVMin, 1, topVMax, 0, topVMax, 0, -1, 0, packedLight);
+						if (bufferSource instanceof MultiBufferSource.BufferSource bs) bs.endBatch(topType);
+					}
+				} else if (useCube) {
 					int animationSpeed = orbitingItem.getAnimationSpeed(itemStack, entity);
 					int animationLength = orbitingItem.getAnimationLength(itemStack, entity);
 

@@ -3,6 +3,7 @@ package net.dainplay.rpgworldmod.effect;
 import net.dainplay.rpgworldmod.RPGworldMod;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.item.custom.BlazeStaffItem;
+import net.dainplay.rpgworldmod.item.custom.BottomlessStoneScrollItem;
 import net.dainplay.rpgworldmod.item.custom.BrainCoralStaffItem;
 import net.dainplay.rpgworldmod.item.custom.BubbleCoralStaffItem;
 import net.dainplay.rpgworldmod.item.custom.EmberScrollItem;
@@ -37,6 +38,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -250,6 +252,15 @@ public class ClientClicksHandler {
 					if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), useItem) > 0
 							&& ClientAnimateTargetData.get() != null) {
 						ModMessages.sendToServer(new UseOnAnimateTargetPacket(player.getId(), ClientAnimateTargetData.get().getId()));
+					}
+				}
+
+				if (useItem.getItem() instanceof BottomlessStoneScrollItem scroll) {
+					if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), useItem) > 0) {
+						InteractionResultHolder<ItemStack> result = scroll.handleConjurationLMBClient(player, useItem);
+						if (result.getResult().shouldSwing()) {
+							player.swing(player.getUsedItemHand());
+						}
 					}
 				}
 

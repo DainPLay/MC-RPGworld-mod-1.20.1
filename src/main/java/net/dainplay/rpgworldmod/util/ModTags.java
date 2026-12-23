@@ -17,6 +17,7 @@ public class ModTags {
 		public static final TagKey<Block> SWEET_FOOD = forgeTag("sweet_food");
 		public static final TagKey<Block> SWEET_FOOD_SNEAK = forgeTag("sweet_food_sneak");
 		public static final TagKey<Block> LIVING_WOOD_LOGS = modTag("living_wood_logs");
+		public static final TagKey<Block> UNEXCHANGEABLE = modTag("unexchangeable");
 
 		private static TagKey<Block> forgeTag(String name) {
 			return BlockTags.create(new ResourceLocation("forge", name));

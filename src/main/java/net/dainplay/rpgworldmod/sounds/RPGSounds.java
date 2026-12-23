@@ -210,4 +210,11 @@ public class RPGSounds {
 	public static RegistryObject<SoundEvent> PEBBLE_SPLIT;
 	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_INSERT;
 	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_EXTRACT;
+	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_CONJURE_SMALL;
+	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_CONJURE_BIG;
+	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_CONJURE_START;
+	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_CONJURE_END;
+	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_CONJURE_LOOP;
+	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_ALTERATE;
+	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_FAIL;
 }

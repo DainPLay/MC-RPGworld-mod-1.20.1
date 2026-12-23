@@ -1,6 +1,7 @@
 package net.dainplay.rpgworldmod.sounds;
 
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
+import net.dainplay.rpgworldmod.item.custom.BottomlessStoneScrollItem;
 import net.dainplay.rpgworldmod.item.custom.EmberScrollItem;
 import net.dainplay.rpgworldmod.item.custom.EnderEyeScrollItem;
 import net.dainplay.rpgworldmod.item.custom.HeartOfTheSeaScrollItem;
@@ -217,6 +218,9 @@ public class ClientLoopSoundHandler {
 				sound = RPGSounds.SPELL_CONJURATION_PILLAGER_PREPARE.get();
 			if (stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0)
 				sound = RPGSounds.SPELL_ILLUSION_PILLAGER_PREPARE.get();
+		} else if (stack.getItem() instanceof BottomlessStoneScrollItem) {
+			if (stack.getEnchantmentLevel(ModEnchantments.CONJURATION.get()) > 0)
+				sound = RPGSounds.BOTTOMLESS_STONE_CONJURE_LOOP.get();
 		} else if (stack.getItem() instanceof StaffItem) {
 			sound = RPGSounds.STAFF_LOOP.get();
 		} else {

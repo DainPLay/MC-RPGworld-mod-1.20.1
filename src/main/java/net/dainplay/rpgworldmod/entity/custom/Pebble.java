@@ -73,10 +73,19 @@ public class Pebble extends Monster implements NeutralMob {
 	private static final String TAG_ANGER_END = "AngerEnd";
 	private static final int FLEE_DURATION = 200;
 
+	private static final double DAMAGE_NOTIFY_RADIUS = 32.0D;
+	private static final double ALERT_RADIUS = 128.0D;
+	private static final double SMALL_AFTER_BIG_DEATH_RADIUS = 16.0D;
+	private static final double BIG_NEARBY_RADIUS = 16.0D;
+	private static final double THREAT_RADIUS = 16.0D;
+
 	private UUID persistentAngerTarget;
 	private int remainingPersistentAngerTime;
 	private int fleeTicks = 0;
+	@Nullable
+	private LivingEntity fleeFrom;
 
+	private boolean alertingTargets = false;
 
 	private int splitKnockbackTicks = 0;
 	private double splitKnockbackDirX = 0.0;
@@ -91,7 +100,7 @@ public class Pebble extends Monster implements NeutralMob {
 		return Monster.createMonsterAttributes()
 				.add(Attributes.MAX_HEALTH, 1.0D)
 				.add(Attributes.MOVEMENT_SPEED, 0.30D)
-				.add(Attributes.ATTACK_DAMAGE, 0.0D)
+				.add(Attributes.ATTACK_DAMAGE, 1.0D)
 				.add(Attributes.FOLLOW_RANGE, 16.0D);
 	}
 
@@ -111,22 +120,52 @@ public class Pebble extends Monster implements NeutralMob {
 		};
 	}
 
-	private static void notifyFleeNearby(Pebble deadPebble) {
+	private static void notifyFleeNearby(Pebble deadPebble, @Nullable LivingEntity killer) {
 		if (deadPebble.getSize() != 1 || deadPebble.level().isClientSide) return;
-		AABB area = deadPebble.getBoundingBox().inflate(16.0);
+		AABB area = deadPebble.getBoundingBox().inflate(SMALL_AFTER_BIG_DEATH_RADIUS);
 		for (Pebble p : deadPebble.level().getEntitiesOfClass(Pebble.class, area)) {
-			if (p != deadPebble && p.getSize() == 1) p.startFleeing();
+			if (p == deadPebble || p.getSize() != 1 || p.isRemoved() || p.isInAnimation()) continue;
+			p.respondToThreat(killer);
+		}
+	}
+
+
+	private static void notifySmallPebblesAfterBigDeath(Pebble deadPebble, @Nullable LivingEntity killer) {
+		if (deadPebble.level().isClientSide) return;
+
+		AABB area = deadPebble.getBoundingBox().inflate(SMALL_AFTER_BIG_DEATH_RADIUS);
+		for (Pebble p : deadPebble.level().getEntitiesOfClass(Pebble.class, area)) {
+			if (p == deadPebble || p.isRemoved() || p.isInAnimation()) continue;
+			if (p.getSize() > 2) continue;
+
+			boolean hasBig = p.hasBigPebbleNearby(deadPebble);
+			boolean killerNear = killer != null
+					&& killer.isAlive()
+					&& p.distanceToSqr(killer) <= SMALL_AFTER_BIG_DEATH_RADIUS * SMALL_AFTER_BIG_DEATH_RADIUS;
+
+			if (killerNear && !hasBig) {
+
+				p.stopBeingHostileToPlayerAndFlee();
+			} else if (killer != null) {
+
+				p.respondToThreat(killer);
+			}
+
 		}
 	}
 
 	public static boolean checkPebbleSpawnRules(EntityType<Pebble> type, ServerLevelAccessor level,
 												MobSpawnType reason, BlockPos pos, RandomSource random) {
-		return level.getDifficulty() != Difficulty.PEACEFUL
-				&& (level.dayTime() % 24000) >= 0
+		return (level.dayTime() % 24000) >= 0
 				&& (level.dayTime() % 24000) < 12300
 				&& !level.getLevelData().isRaining()
 				&& !level.getLevelData().isThundering()
 				&& level.getBlockState(pos.below()).isSolid();
+	}
+
+	@Override
+	protected boolean shouldDespawnInPeaceful() {
+		return false;
 	}
 
 	@Override
@@ -155,27 +194,27 @@ public class Pebble extends Monster implements NeutralMob {
 		switch (getSize()) {
 			case 1 -> {
 				maxHealth = 1.0F;
-				attackDamage = 0.0F;
+				attackDamage = 1.0F;
 				speed = 0.30F;
 			}
 			case 2 -> {
 				maxHealth = 5.0F;
-				attackDamage = 0.0F;
+				attackDamage = 2.0F;
 				speed = 0.25F;
 			}
 			case 3 -> {
 				maxHealth = 12.0F;
-				attackDamage = 2.0F;
+				attackDamage = 4.0F;
 				speed = 0.25F;
 			}
 			case 4 -> {
 				maxHealth = 24.0F;
-				attackDamage = 4.0F;
+				attackDamage = 8.0F;
 				speed = 0.28F;
 			}
 			default -> {
 				maxHealth = 1.0F;
-				attackDamage = 0.0F;
+				attackDamage = 1.0F;
 				speed = 0.30F;
 			}
 		}
@@ -356,9 +395,143 @@ public class Pebble extends Monster implements NeutralMob {
 		super.setXRot(this.isLookLocked() ? 0.0F : pitch);
 	}
 
+	private boolean canTargetEntity(@Nullable LivingEntity target) {
+		if (target == null || target == this || !target.isAlive() || target.isRemoved()) return false;
+		if (target instanceof Player player) {
+			if (player.isCreative() || player.isSpectator()) return false;
+			return this.level().getDifficulty() != Difficulty.PEACEFUL;
+		}
+		return true;
+	}
+
+
+	private boolean shouldSmallFlee(@Nullable LivingEntity attacker) {
+		if (this.getSize() > 2) return false;
+
+		boolean killerNear = attacker != null
+				&& attacker.isAlive()
+				&& this.distanceToSqr(attacker) <= THREAT_RADIUS * THREAT_RADIUS;
+
+		if (!killerNear) return false;
+		return !this.hasBigPebbleNearby();
+	}
+
+	private boolean hasBigPebbleNearby() {
+		return hasBigPebbleNearby(null);
+	}
+
+	private boolean hasBigPebbleNearby(@Nullable Pebble exclude) {
+		AABB area = this.getBoundingBox().inflate(BIG_NEARBY_RADIUS);
+		return !this.level().getEntitiesOfClass(Pebble.class, area,
+				other -> other != this
+						&& other != exclude
+						&& other.isAlive()
+						&& !other.isInAnimation()
+						&& other.getSize() >= 3).isEmpty();
+	}
+
+	private void respondToThreat(@Nullable LivingEntity attacker) {
+		if (this.canTargetEntity(attacker)) {
+			this.setTarget(attacker);
+		} else if (this.shouldSmallFlee(attacker)) {
+			this.startFleeingFrom(attacker);
+		}
+	}
+
+	@Override
+	public void setTarget(@Nullable LivingEntity target) {
+		if (target instanceof Player && this.level().getDifficulty() == Difficulty.PEACEFUL) {
+			target = null;
+		}
+
+
+		if (target != null && this.getSize() <= 2 && this.shouldSmallFlee(target)) {
+			if (this.getTarget() != null) {
+				super.setTarget(null);
+			}
+			this.startFleeingFrom(target);
+			return;
+		}
+
+		LivingEntity oldTarget = this.getTarget();
+		super.setTarget(target);
+
+		if (target != null) {
+			this.fleeTicks = 0;
+			this.fleeFrom = null;
+		}
+
+		if (!this.level().isClientSide
+				&& !this.alertingTargets
+				&& !this.isInAnimation()
+				&& target != null
+				&& oldTarget != target
+				&& this.getSize() >= 3
+				&& target instanceof Player) {
+			this.alertPebblesOfTarget(target, ALERT_RADIUS, true);
+		}
+	}
+
+	private void alertPebblesOfTarget(LivingEntity target, double radius, boolean allSizes) {
+		if (this.level().isClientSide || this.alertingTargets) return;
+		if (!this.canTargetEntity(target)) return;
+
+		this.alertingTargets = true;
+		try {
+			AABB area = this.getBoundingBox().inflate(radius);
+			for (Pebble p : this.level().getEntitiesOfClass(Pebble.class, area)) {
+				if (p == this || p.isRemoved() || p.isInAnimation()) continue;
+				if (!allSizes && p.getSize() > 2) continue;
+				if (p.canTargetEntity(target)) p.setTarget(target);
+			}
+		} finally {
+			this.alertingTargets = false;
+		}
+	}
+
+	private void notifyPebblesOfDamage(@Nullable LivingEntity attacker) {
+		if (attacker == null || attacker == this || this.level().isClientSide) return;
+
+		AABB area = this.getBoundingBox().inflate(DAMAGE_NOTIFY_RADIUS);
+		for (Pebble p : this.level().getEntitiesOfClass(Pebble.class, area)) {
+			if (p == this || p.isRemoved() || p.isInAnimation()) continue;
+			if (p.canTargetEntity(attacker)) {
+
+
+				p.setTarget(attacker);
+			} else if (p.getSize() <= 2 && p.shouldSmallFlee(attacker)) {
+				p.startFleeingFrom(attacker);
+			}
+		}
+	}
+
+	private void stopBeingHostileToPlayerAndFlee() {
+		Player fleePlayer = this.getTarget() instanceof Player p ? p : null;
+
+		if (this.getTarget() instanceof Player) {
+			super.setTarget(null);
+		}
+
+		this.persistentAngerTarget = null;
+		this.remainingPersistentAngerTime = 0;
+
+		if (this.getSize() <= 2) {
+			if (fleePlayer != null) this.startFleeingFrom(fleePlayer);
+			else this.startFleeing();
+		}
+	}
+
 	@Override
 	public void tick() {
 		super.tick();
+
+		if (!this.level().isClientSide
+				&& this.level().getDifficulty() == Difficulty.PEACEFUL
+				&& this.getTarget() instanceof Player) {
+			super.setTarget(null);
+			this.persistentAngerTarget = null;
+			this.remainingPersistentAngerTime = 0;
+		}
 
 		if (this.isInAnimation()) {
 			this.setDeltaMovement(0, this.getDeltaMovement().y, 0);
@@ -501,13 +674,17 @@ public class Pebble extends Monster implements NeutralMob {
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this) {
 			@Override
 			public boolean canUse() {
-				return Pebble.this.getSize() >= 3 && super.canUse();
+				return Pebble.this.getSize() >= 3
+						&& Pebble.this.level().getDifficulty() != Difficulty.PEACEFUL
+						&& super.canUse();
 			}
 		});
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
 			@Override
 			public boolean canUse() {
-				return Pebble.this.getSize() == 4 && super.canUse();
+				return Pebble.this.getSize() == 4
+						&& Pebble.this.level().getDifficulty() != Difficulty.PEACEFUL
+						&& super.canUse();
 			}
 		});
 	}
@@ -518,8 +695,12 @@ public class Pebble extends Monster implements NeutralMob {
 		if (this.level().isClientSide) return false;
 		if (this.isInAnimation()) return false;
 
-		if (source.getEntity() instanceof LivingEntity attacker && attacker != this)
-			notifyAlliesOfAttacker(attacker);
+		LivingEntity attacker = source.getEntity() instanceof LivingEntity le && le != this ? le : null;
+
+		if (attacker != null) {
+			notifyPebblesOfDamage(attacker);
+			respondToThreat(attacker);
+		}
 
 		if (this.getSize() == 2) {
 			float newHealth = this.getHealth() - amount;
@@ -529,14 +710,6 @@ public class Pebble extends Monster implements NeutralMob {
 			}
 		}
 		return super.hurt(source, amount);
-	}
-
-	private void notifyAlliesOfAttacker(LivingEntity attacker) {
-		AABB area = this.getBoundingBox().inflate(16.0);
-		List<Pebble> allies = this.level().getEntitiesOfClass(Pebble.class, area);
-		for (Pebble p : allies) {
-			if (p != this && p.getSize() >= 3 && p.getTarget() == null) p.setTarget(attacker);
-		}
 	}
 
 	private void splitIntoSize1() {
@@ -562,7 +735,6 @@ public class Pebble extends Monster implements NeutralMob {
 			child.setHealth(child.getMaxHealth());
 			child.startFleeing();
 			child.startSplitGlow();
-
 
 			double angle = this.random.nextDouble() * Math.PI * 2.0;
 			double dirX = Math.cos(angle);
@@ -595,12 +767,17 @@ public class Pebble extends Monster implements NeutralMob {
 		Vec3 safe = findSafeMergePosition(mx, my, mz, newSize, newModel);
 		if (safe == null) return;
 
+		LivingEntity mergedTarget = chooseMergedTarget(this.getTarget(), other.getTarget());
+
 		Pebble merged = ModEntities.PEBBLE.get().create(this.level());
 		if (merged == null) return;
 		merged.moveTo(safe.x, safe.y, safe.z, this.getYRot(), 0);
 		merged.setSize(newSize);
 		merged.setModel(newModel);
 		merged.setHealth(merged.getMaxHealth());
+		if (merged.canTargetEntity(mergedTarget)) {
+			merged.setTarget(mergedTarget);
+		}
 		merged.startSpawning();
 		this.level().addFreshEntity(merged);
 
@@ -609,6 +786,14 @@ public class Pebble extends Monster implements NeutralMob {
 
 		float pitch = 1.0F + (this.getRandom().nextFloat() - 0.5F) * 0.4F;
 		this.playSound(RPGSounds.PEBBLE_FUSION.get(), 1.0F, pitch);
+	}
+
+	@Nullable
+	private LivingEntity chooseMergedTarget(@Nullable LivingEntity first, @Nullable LivingEntity second) {
+		if (first == null) return second;
+		if (second == null) return first;
+		if (first == second) return first;
+		return this.getRandom().nextBoolean() ? first : second;
 	}
 
 	private int getMergedModel(int model1, int model2, int newSize) {
@@ -653,8 +838,14 @@ public class Pebble extends Monster implements NeutralMob {
 	}
 
 	public void startFleeing() {
-		if (this.getSize() != 1 || isInAnimation()) return;
+		this.startFleeingFrom(null);
+	}
+
+	public void startFleeingFrom(@Nullable LivingEntity attacker) {
+		if (this.getSize() > 2 || isInAnimation()) return;
+		if (attacker != null && this.getTarget() == attacker) return;
 		this.fleeTicks = FLEE_DURATION;
+		this.fleeFrom = attacker;
 	}
 
 	public int getFleeTicks() {
@@ -724,19 +915,29 @@ public class Pebble extends Monster implements NeutralMob {
 
 	@Override
 	public boolean doHurtTarget(Entity pEntity) {
-		if (pEntity instanceof ServerPlayer player)
-			if (!player.isDamageSourceBlocked(this.damageSources().thorns(this)) && !this.entityData.get(DATA_DEALT_DAMAGE)) {
-				this.entityData.set(DATA_DEALT_DAMAGE, true);
-				if (!hasGoldenKill(player)) this.playSound(RPGSounds.GOLDEN_TOKEN_FAIL.get(), 2.0F, 1.0F);
-			}
+		if (pEntity instanceof Player && this.level().getDifficulty() == Difficulty.PEACEFUL) return false;
+
+		if (pEntity instanceof ServerPlayer player
+				&& this.getAttributeValue(Attributes.ATTACK_DAMAGE) > 0.0D
+				&& !player.isDamageSourceBlocked(this.damageSources().thorns(this))
+				&& !this.entityData.get(DATA_DEALT_DAMAGE)) {
+			this.entityData.set(DATA_DEALT_DAMAGE, true);
+			if (!hasGoldenKill(player)) this.playSound(RPGSounds.GOLDEN_TOKEN_FAIL.get(), 2.0F, 1.0F);
+		}
 		return super.doHurtTarget(pEntity);
 	}
 
 	public void die(@NotNull DamageSource damageSource) {
 		if (this.isInAnimation()) return;
-		if (this.getSize() == 1) notifyFleeNearby(this);
+
+		LivingEntity killer = damageSource.getEntity() instanceof LivingEntity le && le != this ? le : null;
+
+		if (this.getSize() == 1) notifyFleeNearby(this, killer);
+		if (!this.level().isClientSide && this.getSize() >= 3) notifySmallPebblesAfterBigDeath(this, killer);
+
 		if (damageSource.getEntity() instanceof ServerPlayer player && player.getLastDamageSource() == null && !this.entityData.get(DATA_DEALT_DAMAGE))
 			ModAdvancements.GOLDEN_KILL_PEBBLE_TRIGGER.trigger(player);
+
 		super.die(damageSource);
 		if (!level().isClientSide && !isRemoved()) vanishWithEffects();
 	}
@@ -761,7 +962,7 @@ public class Pebble extends Monster implements NeutralMob {
 
 		@Override
 		public boolean canUse() {
-			return !isInAnimation() && Pebble.this.getSize() == 1 && Pebble.this.fleeTicks > 0;
+			return !isInAnimation() && Pebble.this.getSize() <= 2 && Pebble.this.fleeTicks > 0;
 		}
 
 		@Override
@@ -771,19 +972,27 @@ public class Pebble extends Monster implements NeutralMob {
 		}
 
 		private void pickTarget() {
-			Player nearest = null;
-			double best = Double.MAX_VALUE;
-			for (Player p : Pebble.this.level().getEntitiesOfClass(Player.class, Pebble.this.getBoundingBox().inflate(16))) {
-				if (p.isCreative() || p.isSpectator()) continue;
-				double d = Pebble.this.distanceToSqr(p);
-				if (d < best) {
-					best = d;
-					nearest = p;
+			double angle;
+
+			LivingEntity threat = Pebble.this.fleeFrom;
+			if (threat != null && threat.isAlive() && !threat.isRemoved()) {
+				angle = Math.atan2(Pebble.this.getZ() - threat.getZ(), Pebble.this.getX() - threat.getX());
+			} else {
+				Player nearest = null;
+				double best = Double.MAX_VALUE;
+				for (Player p : Pebble.this.level().getEntitiesOfClass(Player.class, Pebble.this.getBoundingBox().inflate(16))) {
+					if (p.isCreative() || p.isSpectator()) continue;
+					double d = Pebble.this.distanceToSqr(p);
+					if (d < best) {
+						best = d;
+						nearest = p;
+					}
 				}
+				angle = nearest != null
+						? Math.atan2(Pebble.this.getZ() - nearest.getZ(), Pebble.this.getX() - nearest.getX())
+						: Pebble.this.getRandom().nextDouble() * Math.PI * 2;
 			}
-			double angle = nearest != null
-					? Math.atan2(Pebble.this.getZ() - nearest.getZ(), Pebble.this.getX() - nearest.getX())
-					: Pebble.this.getRandom().nextDouble() * Math.PI * 2;
+
 			double dist = 10 + Pebble.this.getRandom().nextDouble() * 8;
 			this.targetX = Pebble.this.getX() + Math.cos(angle) * dist;
 			this.targetZ = Pebble.this.getZ() + Math.sin(angle) * dist;
@@ -803,12 +1012,15 @@ public class Pebble extends Monster implements NeutralMob {
 
 		@Override
 		public boolean canContinueToUse() {
-			return !isInAnimation() && Pebble.this.getSize() == 1 && Pebble.this.fleeTicks > 0;
+			return !isInAnimation() && Pebble.this.getSize() <= 2 && Pebble.this.fleeTicks > 0;
 		}
 
 		@Override
 		public void stop() {
 			Pebble.this.getNavigation().stop();
+			if (Pebble.this.fleeTicks <= 0 || Pebble.this.getSize() > 2) {
+				Pebble.this.fleeFrom = null;
+			}
 		}
 	}
 
@@ -909,12 +1121,18 @@ public class Pebble extends Monster implements NeutralMob {
 
 		@Override
 		public boolean canUse() {
-			return !isInAnimation() && Pebble.this.getSize() >= 3 && super.canUse();
+			return !isInAnimation()
+					&& Pebble.this.level().getDifficulty() != Difficulty.PEACEFUL
+					&& Pebble.this.getTarget() != null
+					&& super.canUse();
 		}
 
 		@Override
 		public boolean canContinueToUse() {
-			return !isInAnimation() && Pebble.this.getSize() >= 3 && super.canContinueToUse();
+			return !isInAnimation()
+					&& Pebble.this.level().getDifficulty() != Difficulty.PEACEFUL
+					&& Pebble.this.getTarget() != null
+					&& super.canContinueToUse();
 		}
 	}
 }
