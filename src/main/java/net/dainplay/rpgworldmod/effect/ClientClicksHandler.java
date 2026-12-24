@@ -47,12 +47,15 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -60,6 +63,99 @@ import java.util.stream.Collectors;
 @Mod.EventBusSubscriber(modid = RPGworldMod.MOD_ID, value = Dist.CLIENT)
 public class ClientClicksHandler {
 	private static boolean wasAttackKeyPressed = false;
+
+
+	private static boolean destructionCharging = false;
+	@Nullable
+	private static Entity destructionChargeTarget = null;
+	private static long destructionChargeStartTime = 0L;
+
+	public static boolean isDestructionCharging() {
+		return destructionCharging;
+	}
+
+	@Nullable
+	public static Entity getDestructionChargeTarget() {
+		return destructionChargeTarget;
+	}
+
+
+	public static float getCurrentDestructionHeight(float partialTicks) {
+		if (!destructionCharging) return BottomlessStoneScrollItem.DESTRUCTION_MIN_HEIGHT;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null) return BottomlessStoneScrollItem.DESTRUCTION_MIN_HEIGHT;
+
+		float ticks = (mc.level.getGameTime() - destructionChargeStartTime) + partialTicks;
+		if (ticks < 0F) ticks = 0F;
+
+		float height = BottomlessStoneScrollItem.DESTRUCTION_MIN_HEIGHT
+				+ ticks * BottomlessStoneScrollItem.DESTRUCTION_CHARGE_PER_TICK;
+		return Math.max(BottomlessStoneScrollItem.DESTRUCTION_MIN_HEIGHT,
+				Math.min(BottomlessStoneScrollItem.DESTRUCTION_MAX_HEIGHT, height));
+	}
+
+
+	@Nullable
+	public static Vec3 getCurrentDestructionSpawnPos(float partialTicks) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null) return null;
+		if (!destructionCharging) return null;
+		Entity target = destructionChargeTarget;
+		if (target == null || target.isRemoved() || !target.isAlive()) return null;
+
+		float height = getCurrentDestructionHeight(partialTicks);
+		Vec3 interp = target.getPosition(partialTicks);
+		double topY = interp.y + target.getBbHeight();
+		Vec3 topCenter = new Vec3(interp.x, topY, interp.z);
+		return BottomlessStoneScrollItem.computeDestructionSpawnPosFrom(mc.level, mc.player, topCenter, height);
+	}
+
+	private static void clearDestructionCharge() {
+		destructionCharging = false;
+		destructionChargeTarget = null;
+		destructionChargeStartTime = 0L;
+	}
+
+	@SubscribeEvent
+	public static void onClientTick(TickEvent.ClientTickEvent event) {
+		if (event.phase != TickEvent.Phase.END) return;
+		Minecraft mc = Minecraft.getInstance();
+		Player player = mc.player;
+		if (player == null) return;
+
+		if (!destructionCharging) return;
+
+		if (!player.isUsingItem()) {
+			clearDestructionCharge();
+			return;
+		}
+
+		ItemStack useItem = player.getUseItem();
+		if (!(useItem.getItem() instanceof BottomlessStoneScrollItem)
+				|| EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), useItem) <= 0) {
+			clearDestructionCharge();
+			return;
+		}
+
+
+		if (destructionChargeTarget != null
+				&& (destructionChargeTarget.isRemoved() || !destructionChargeTarget.isAlive())) {
+			clearDestructionCharge();
+			return;
+		}
+
+
+		Entity currentTarget = ClientAnimateTargetData.get();
+		if (currentTarget == null) {
+			clearDestructionCharge();
+			return;
+		}
+		if (destructionChargeTarget == null
+				|| !currentTarget.getUUID().equals(destructionChargeTarget.getUUID())) {
+			destructionChargeTarget = currentTarget;
+			destructionChargeStartTime = player.level().getGameTime();
+		}
+	}
 
 	@SubscribeEvent
 	public static void onScroll(InputEvent.MouseScrollingEvent event) {
@@ -170,7 +266,6 @@ public class ClientClicksHandler {
 					|| Minecraft.getInstance().options.keyHotbarSlots[7].getKey().getValue() == event.getKey()
 					|| Minecraft.getInstance().options.keyHotbarSlots[8].getKey().getValue() == event.getKey())) {
 				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(RPGSounds.PARALISED.get(), 1.0F, 0.1F));
-
 			}
 		}
 	}
@@ -186,15 +281,25 @@ public class ClientClicksHandler {
 		return false;
 	}
 
-
 	private static void handleAttackKey() {
 		Minecraft mc = Minecraft.getInstance();
 		Player player = mc.player;
-
 		if (player == null) return;
 
 		boolean isAttackKeyPressed = mc.options.keyAttack.isDown();
 
+
+		if (player.isUsingItem()) {
+			ItemStack useItem = player.getUseItem();
+			if (useItem.getItem() instanceof BottomlessStoneScrollItem
+					&& EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), useItem) > 0) {
+				handleDestructionChargeInput(player, isAttackKeyPressed);
+			} else if (destructionCharging) {
+				clearDestructionCharge();
+			}
+		} else if (destructionCharging) {
+			clearDestructionCharge();
+		}
 
 		if (isAttackKeyPressed && !wasAttackKeyPressed) {
 			if (player.isUsingItem()) {
@@ -249,10 +354,6 @@ public class ClientClicksHandler {
 						ModMessages.sendToServer(new UseOnAnimateTargetPacket(player.getId(), ClientAnimateTargetData.get().getId()));
 						player.swing(player.getUsedItemHand());
 					}
-					if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), useItem) > 0
-							&& ClientAnimateTargetData.get() != null) {
-						ModMessages.sendToServer(new UseOnAnimateTargetPacket(player.getId(), ClientAnimateTargetData.get().getId()));
-					}
 				}
 
 				if (useItem.getItem() instanceof BottomlessStoneScrollItem scroll) {
@@ -291,7 +392,6 @@ public class ClientClicksHandler {
 					}
 				}
 
-
 				if (useItem.getItem() instanceof FireCoralStaffItem fireCoralStaff && fireCoralStaff.isOffCooldown(useItem, player)) {
 					ModMessages.sendToServer(new UseOnItemTargetPacket(player.getId(), List.of()));
 					player.swing(player.getUsedItemHand());
@@ -312,4 +412,32 @@ public class ClientClicksHandler {
 		wasAttackKeyPressed = isAttackKeyPressed;
 	}
 
+	private static void handleDestructionChargeInput(Player player, boolean isAttackKeyPressed) {
+		if (isAttackKeyPressed) {
+
+			if (!destructionCharging) {
+				Entity target = ClientAnimateTargetData.get();
+				if (target != null) {
+					destructionCharging = true;
+					destructionChargeTarget = target;
+					destructionChargeStartTime = player.level().getGameTime();
+				}
+			}
+		} else {
+
+			if (destructionCharging) {
+				float partialTicks = Minecraft.getInstance().getFrameTime();
+				Vec3 spawnPos = getCurrentDestructionSpawnPos(partialTicks);
+				Entity target = destructionChargeTarget;
+				if (spawnPos != null && target != null) {
+					ModMessages.sendToServer(new UseOnAnimateTargetPacket(
+							player.getId(), target.getId(), spawnPos
+					));
+					player.swing(player.getUsedItemHand());
+					player.stopUsingItem();
+				}
+				clearDestructionCharge();
+			}
+		}
+	}
 }

@@ -3,6 +3,7 @@
 		"minecraft:iron_golem",
 		"minecraft:snow_golem",
 		"minecraft:ravager",
+		"minecraft:armor_stand",
 		"rpgworldmod:friendly_ravager"
 	]
 }

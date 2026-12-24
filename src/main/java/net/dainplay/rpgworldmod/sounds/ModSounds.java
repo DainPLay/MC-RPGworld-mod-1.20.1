@@ -20,9 +20,13 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_CONJURE
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_CONJURE_LOOP;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_CONJURE_SMALL;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_CONJURE_START;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_DESTRUCTION_END;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_DESTRUCTION_LOOP;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_DESTRUCTION_START;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_EXTRACT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_FAIL;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_INSERT;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.BOTTOMLESS_STONE_STALACTITE_LOOP;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BRAMBLEFOX_AGGRO;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BRAMBLEFOX_AMBIENT;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.BRAMBLEFOX_DEATH;
@@ -473,6 +477,10 @@ public class ModSounds {
 		BOTTOMLESS_STONE_CONJURE_LOOP = registerSound("rpgworldmod.bottomless_stone.conjure_loop");
 		BOTTOMLESS_STONE_ALTERATE = registerSound("rpgworldmod.bottomless_stone.alterate");
 		BOTTOMLESS_STONE_FAIL = registerSound("rpgworldmod.bottomless_stone.fail");
+		BOTTOMLESS_STONE_DESTRUCTION_START = registerSound("rpgworldmod.bottomless_stone.destruction_start");
+		BOTTOMLESS_STONE_DESTRUCTION_END = registerSound("rpgworldmod.bottomless_stone.destruction_end");
+		BOTTOMLESS_STONE_DESTRUCTION_LOOP = registerSound("rpgworldmod.bottomless_stone.destruction_loop");
+		BOTTOMLESS_STONE_STALACTITE_LOOP = registerSound("rpgworldmod.bottomless_stone.stalactite_loop");
 	}
 
 	private static RegistryObject<SoundEvent> registerSound(String name) {

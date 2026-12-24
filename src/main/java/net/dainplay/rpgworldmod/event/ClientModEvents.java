@@ -41,6 +41,8 @@ public class ClientModEvents {
 
 	@SubscribeEvent
 	public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+		if (event.phase != TickEvent.Phase.END) return;
+
 		if (event.player instanceof LocalPlayer player) {
 			boolean usingNetherWarpSpell = player.isUsingItem() && player.getUseItem().getItem() instanceof NetherStarScrollItem &&
 					player.getUseItem().getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0;
@@ -48,7 +50,7 @@ public class ClientModEvents {
 				float newIntensity = player.spinningEffectIntensity + 0.032F;
 				player.spinningEffectIntensity = Math.min(1.0F, newIntensity);
 			}
-			if (usingNetherWarpSpell && player.getTicksUsingItem() == 1 && event.phase == TickEvent.Phase.END) {
+			if (usingNetherWarpSpell && player.getTicksUsingItem() == 1) {
 				Minecraft.getInstance().getSoundManager().play(
 						SimpleSoundInstance.forLocalAmbience(
 								SoundEvents.PORTAL_TRIGGER,
@@ -61,13 +63,12 @@ public class ClientModEvents {
 			if (player.isUsingItem() &&
 					player.getUseItemRemainingTicks() > 0 &&
 					player.getUseItem().getItem() instanceof ChooseTargetItem catItem) {
-				ClientAnimateTargetData.set(null);
-				if (catItem.highlightAnimateTarget(player.getUseItem(), player) && catItem.canHighlightYourself(player.getUseItem(), player)) {
-					LivingEntity target = null;
-					if (player.isShiftKeyDown())
-						target = player;
 
-					if (target != null && target.getItemBySlot(EquipmentSlot.HEAD).isEnderMask(player, null))
+				if (catItem.highlightAnimateTarget(player.getUseItem(), player)
+						&& catItem.canHighlightYourself(player.getUseItem(), player) && player.isShiftKeyDown()) {
+					LivingEntity target = player;
+
+					if (target.getItemBySlot(EquipmentSlot.HEAD).isEnderMask(player, null))
 						target = null;
 
 					if (target != null) {
@@ -80,6 +81,7 @@ public class ClientModEvents {
 
 					ClientAnimateTargetData.set(target);
 				}
+
 				if (catItem.highlightItemsInRadius(player.getUseItem(), player)) {
 					List<ItemEntity> itemsInRadius = getAllItemsInRadius(player, 16.0);
 					ClientItemTargetData.clear();

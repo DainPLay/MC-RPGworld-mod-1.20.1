@@ -50,4 +50,8 @@ public class LoopSound extends AbstractTickableSoundInstance {
 			}
 		}
 	}
+
+	public void setPitch(float pitch) {
+		this.pitch = pitch;
+	}
 }

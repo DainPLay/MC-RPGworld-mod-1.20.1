@@ -148,7 +148,7 @@
         "type": "rpgworldmod:pebble",
         "maxCount": 1,
         "minCount": 1,
-        "weight": 6
+        "weight": 16
       }
     ],
     "rpgworldmod:rie_monster": [

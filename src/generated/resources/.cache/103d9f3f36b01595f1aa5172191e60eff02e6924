@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-14T02:52:35.1825381	Registries
+// 1.20.1	2026-12-23T23:15:06.0272325	Registries
 2fc19b562f90757038aeab9cd429fe07704c8b26 data/rpgworldmod/damage_type/bite.json
 121735c6130e035c30f2237589573dcc7be465f7 data/rpgworldmod/damage_type/burr_spike.json
 2dfc7dde2c46eb63bd03f7f21f2674ab09abb923 data/rpgworldmod/damage_type/corrupted_beacon.json
@@ -16,12 +16,13 @@ b9baf0d94223d0411603793155bd0a20a44aae2a data/rpgworldmod/damage_type/prismarine
 6282cf86d8045b378d73e385ff083698f506afdb data/rpgworldmod/damage_type/scream.json
 d72358ea4a37a59ed948d45092394f3b3fc4712e data/rpgworldmod/damage_type/spiky_ivy.json
 95d1bb400eb21539f196ed5f08d645032c6e9f65 data/rpgworldmod/damage_type/stab.json
+bd9141ecd542177554736e685ae45c5c536b9b60 data/rpgworldmod/damage_type/summoned_stalactite.json
 797bfd2520f054e564c4427b0436e60aac012418 data/rpgworldmod/damage_type/swallow.json
 c09a26b4f7ae72db493501bdd2ff8dbbc029b757 data/rpgworldmod/damage_type/widoweed.json
 4ad496819df5b9a249e400d8b95cdca9a3181609 data/rpgworldmod/trim_material/mintal.json
 90a771f3f69d6746571e313d1ba7500de39d37e9 data/rpgworldmod/trim_material/platinum.json
 be748624bdf4acbabcbfd362e488c40ca7064d66 data/rpgworldmod/trim_pattern/leaves.json
-f58c36f7e5e9761c176a3993b6287a5b2c51dad0 data/rpgworldmod/worldgen/biome/rie_weald.json
+09cad670f27c682f60ad83f50671928d24fe858a data/rpgworldmod/worldgen/biome/rie_weald.json
 1aaf063073f37796339d2296c3e43aab5981a770 data/rpgworldmod/worldgen/configured_feature/bibbit_hollow_east_fancy_rie_tree.json
 b8a2395486a1e2ed3b34b59a2f852384fb3f06be data/rpgworldmod/worldgen/configured_feature/bibbit_hollow_east_rie_tree.json
 005edf08c95ebc62270c36a20f02107952f55c73 data/rpgworldmod/worldgen/configured_feature/bibbit_hollow_north_fancy_rie_tree.json

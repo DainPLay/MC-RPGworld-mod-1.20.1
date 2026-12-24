@@ -1,5 +1,6 @@
 package net.dainplay.rpgworldmod.sounds;
 
+import net.dainplay.rpgworldmod.effect.ClientClicksHandler;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.item.custom.BottomlessStoneScrollItem;
 import net.dainplay.rpgworldmod.item.custom.EmberScrollItem;
@@ -12,6 +13,7 @@ import net.dainplay.rpgworldmod.network.ClientPacketHandlers.BeamSoundManager;
 import net.dainplay.rpgworldmod.network.ClientPacketHandlers.SpecialBeamSoundManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -56,7 +58,6 @@ public class ClientLoopSoundHandler {
 
 		Set<Integer> stillUsing = new HashSet<>();
 
-
 		for (Player player : mc.level.players()) {
 			if (!player.isUsingItem()) continue;
 			ItemStack stack = player.getUseItem();
@@ -78,6 +79,12 @@ public class ClientLoopSoundHandler {
 			active.useTicks++;
 			stillUsing.add(player.getId());
 
+
+			if (stack.getItem() instanceof BottomlessStoneScrollItem
+					&& stack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0) {
+				updateDestructionPitch(player, active);
+			}
+
 			if (active.chargeOnly && active.useTicks >= DESTRUCTION_CHARGE_TICKS) {
 				if (active.sound != null) {
 					active.sound.stop();
@@ -87,7 +94,6 @@ public class ClientLoopSoundHandler {
 				active.beamActive = true;
 			}
 		}
-
 
 		ACTIVE.entrySet().removeIf(entry -> {
 			if (stillUsing.contains(entry.getKey())) return false;
@@ -101,7 +107,6 @@ public class ClientLoopSoundHandler {
 			}
 			return true;
 		});
-
 
 		for (Player player : mc.level.players()) {
 			Active active = ACTIVE.get(player.getId());
@@ -121,6 +126,25 @@ public class ClientLoopSoundHandler {
 					player.getId(), hits, endPos,
 					active.useTicks);
 		}
+	}
+
+	private static void updateDestructionPitch(Player player, Active active) {
+		if (active.sound == null) return;
+
+		float targetPitch = 1.0F;
+		Minecraft mc = Minecraft.getInstance();
+
+		if (player == mc.player
+				&& ClientClicksHandler.isDestructionCharging()
+				&& ClientClicksHandler.getDestructionChargeTarget() != null) {
+			float height = ClientClicksHandler.getCurrentDestructionHeight(0.0F);
+			float minH = BottomlessStoneScrollItem.DESTRUCTION_MIN_HEIGHT;
+			float maxH = BottomlessStoneScrollItem.DESTRUCTION_MAX_HEIGHT;
+			float normalized = Mth.clamp((height - minH) / (maxH - minH), 0.0F, 1.0F);
+			targetPitch = 1.0F + normalized / 6F;
+		}
+
+		active.sound.setPitch(targetPitch);
 	}
 
 	private static boolean isDestructionNetherStar(ItemStack stack) {
@@ -219,6 +243,8 @@ public class ClientLoopSoundHandler {
 			if (stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0)
 				sound = RPGSounds.SPELL_ILLUSION_PILLAGER_PREPARE.get();
 		} else if (stack.getItem() instanceof BottomlessStoneScrollItem) {
+			if (stack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0)
+				sound = RPGSounds.BOTTOMLESS_STONE_DESTRUCTION_LOOP.get();
 			if (stack.getEnchantmentLevel(ModEnchantments.CONJURATION.get()) > 0)
 				sound = RPGSounds.BOTTOMLESS_STONE_CONJURE_LOOP.get();
 		} else if (stack.getItem() instanceof StaffItem) {

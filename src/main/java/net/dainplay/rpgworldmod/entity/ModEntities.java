@@ -28,6 +28,7 @@ import net.dainplay.rpgworldmod.entity.projectile.EntRootsEntity;
 import net.dainplay.rpgworldmod.entity.projectile.FairapierSeedEntity;
 import net.dainplay.rpgworldmod.entity.projectile.PrismarineShardEntity;
 import net.dainplay.rpgworldmod.entity.projectile.ProjectruffleArrowEntity;
+import net.dainplay.rpgworldmod.entity.projectile.SummonedStalactiteEntity;
 import net.dainplay.rpgworldmod.entity.projectile.ThrownDrillSpear;
 import net.dainplay.rpgworldmod.entity.projectile.ThrownHurricarrot;
 import net.minecraft.world.entity.Entity;
@@ -74,6 +75,14 @@ public class ModEntities {
 							.updateInterval(1)
 							.build("hurricarrot_projectile")
 			);
+	public static final RegistryObject<EntityType<SummonedStalactiteEntity>> SUMMONED_STALACTITE =
+			ENTITY_TYPES.register("summoned_stalactite",
+					() -> EntityType.Builder.<SummonedStalactiteEntity>of(
+									SummonedStalactiteEntity::new, MobCategory.MISC)
+							.sized(0.98F, 0.98F)
+							.clientTrackingRange(10)
+							.updateInterval(20)
+							.build("summoned_stalactite"));
 
 	public static final RegistryObject<EntityType<EnderEyeViewEntity>> ENDER_EYE_VIEW = ENTITY_TYPES.register("ender_eye_view",
 			() -> EntityType.Builder.<EnderEyeViewEntity>of(EnderEyeViewEntity::new, MobCategory.MISC)

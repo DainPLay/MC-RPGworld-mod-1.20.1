@@ -54,6 +54,7 @@ import net.dainplay.rpgworldmod.entity.client.render.PrismarineShardRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.ProjectruffleArrowRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.RazorleafRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.SheentroutRenderer;
+import net.dainplay.rpgworldmod.entity.client.render.SummonedStalactiteRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.ThrownDrillSpearRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.ThrownHurricarrotRenderer;
 import net.dainplay.rpgworldmod.entity.client.render.TireSwingRenderer;
@@ -145,5 +146,6 @@ public class EntityRendererHandler {
 		event.registerEntityRenderer(ModEntities.TIRE_SWING.get(), TireSwingRenderer::new);
 		event.registerEntityRenderer(ModEntities.MODBOAT.get(), (p_174094_) -> new ModBoatRenderer(p_174094_, false));
 		event.registerEntityRenderer(ModEntities.MODCHESTBOAT.get(), (p_174092_) -> new ModBoatRenderer(p_174092_, true));
+		event.registerEntityRenderer(ModEntities.SUMMONED_STALACTITE.get(), SummonedStalactiteRenderer::new);
 	}
 }

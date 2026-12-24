@@ -1639,5 +1639,27 @@
     "sounds": [
       "rpgworldmod:pebble/fail"
     ]
+  },
+  "rpgworldmod.bottomless_stone.destruction_start": {
+    "sounds": [
+      "rpgworldmod:pebble/start"
+    ],
+    "subtitle": "subtitles.rpgworldmod.spell.destruction_bottomless_stone_start"
+  },
+  "rpgworldmod.bottomless_stone.destruction_end": {
+    "sounds": [
+      "rpgworldmod:pebble/end"
+    ],
+    "subtitle": "subtitles.rpgworldmod.spell.destruction_bottomless_stone_stop"
+  },
+  "rpgworldmod.bottomless_stone.destruction_loop": {
+    "sounds": [
+      "rpgworldmod:pebble/loop"
+    ]
+  },
+  "rpgworldmod.bottomless_stone.stalactite_loop": {
+    "sounds": [
+      "rpgworldmod:pebble/stalactite"
+    ]
   }
 }
