@@ -37,7 +37,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -234,7 +233,6 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 				if (!hasMana.get()) {
 					data.active = false;
 					stopPlayerUse(level, player, usingItem, false);
-					return;
 				}
 			}
 		}

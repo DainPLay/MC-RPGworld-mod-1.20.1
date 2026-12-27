@@ -234,12 +234,7 @@ public class Fireflantern extends Monster {
 	public void tick() {
 		super.tick();
 
-		// Единственное изменение: методы, которые пишут в synced-поля
-		// (DATA_IS_FALLING, DATA_AIRBLOCKSBELOW, DATA_FALLSPEED, DATA_SHOULD_FALL,
-		// DATA_IS_LIT) и локальный deltaMovement, теперь выполняются только на
-		// сервере. Клиент просто читает синхронизированные значения (например,
-		// DATA_IS_FALLING в spawnFallingParticles) — никаких расхождений между
-		// серверной и клиентской симуляцией.
+
 		if (!this.level().isClientSide()) {
 			updateAirBlocksBelow();
 			updateFallingBehavior();

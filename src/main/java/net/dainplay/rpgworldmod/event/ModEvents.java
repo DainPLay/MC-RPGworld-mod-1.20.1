@@ -449,21 +449,24 @@ public class ModEvents {
 		if (!event.getEntity().hasEffect(ModEffects.STONE_SKIN.get())) {
 			return;
 		}
+		if (event.getSource().is(DamageTypeTags.BYPASSES_EFFECTS)) {
+			return;
+		}
 		float originalDamage = event.getAmount();
 		event.setAmount(originalDamage * 0.5f);
 
-		// Воспроизводим звук и партиклы на сервере
+
 		if (event.getEntity().level() instanceof ServerLevel serverLevel) {
 			LivingEntity entity = event.getEntity();
 			BlockPos pos = entity.blockPosition();
 
 			serverLevel.playSound(
-					null,                     // null — звук слышен всем игрокам
-					pos,                      // позиция
-					RPGSounds.STONE_SKIN_DMG.get(),  // звук разрушения камня
-					SoundSource.PLAYERS,      // категория
-					1.0F,                     // громкость
-					1.0F                      // высота тона
+					null,
+					pos,
+					RPGSounds.STONE_SKIN_DMG.get(),
+					SoundSource.PLAYERS,
+					1.0F,
+					1.0F
 			);
 		}
 	}
@@ -490,8 +493,8 @@ public class ModEvents {
 
 		if (target.hasEffect(ModEffects.STONE_SKIN.get()) &&
 				((event.getSource().getEntity() instanceof LivingEntity attacker &&
-				(breaksStoneSkin(attacker.getMainHandItem()) || attacker.getType().is(ModTags.Entity.BREAKS_STONE_SKIN) && !attacker.level().isClientSide)) ||
-				(event.getSource().getDirectEntity() instanceof ThrownDrillSpear drillSpear && !drillSpear.level().isClientSide))
+						(breaksStoneSkin(attacker.getMainHandItem()) || attacker.getType().is(ModTags.Entity.BREAKS_STONE_SKIN) && !attacker.level().isClientSide)) ||
+						(event.getSource().getDirectEntity() instanceof ThrownDrillSpear drillSpear && !drillSpear.level().isClientSide))
 		) {
 			target.removeEffect(ModEffects.STONE_SKIN.get());
 
@@ -501,20 +504,20 @@ public class ModEvents {
 			if (event.getEntity().level() instanceof ServerLevel serverLevel) {
 				serverLevel.sendParticles(
 						particle,
-						target.getX(), target.getY() + 0.5, target.getZ(), // позиция (центр существа)
-						20,        // количество частиц
-						0.5, 0.5, 0.5, // разброс по осям X, Y, Z
-						0.1        // скорость
+						target.getX(), target.getY() + 0.5, target.getZ(),
+						20,
+						0.5, 0.5, 0.5,
+						0.1
 				);
 				BlockPos pos = target.blockPosition();
 
 				serverLevel.playSound(
-						null,                     // null — звук слышен всем игрокам
-						pos,                      // позиция
-						RPGSounds.STONE_SKIN_BREAK.get(),  // звук разрушения камня
-						SoundSource.PLAYERS,      // категория
-						1.0F,                     // громкость
-						1.0F                      // высота тона
+						null,
+						pos,
+						RPGSounds.STONE_SKIN_BREAK.get(),
+						SoundSource.PLAYERS,
+						1.0F,
+						1.0F
 				);
 			}
 		}
