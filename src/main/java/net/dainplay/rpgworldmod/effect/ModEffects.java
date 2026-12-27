@@ -51,6 +51,9 @@ public class ModEffects {
 	public static final RegistryObject<MobEffect> MIRRORING = MOB_EFFECTS.register("mirroring",
 			() -> new MirroringEffect(MobEffectCategory.BENEFICIAL, 0x769EC0));
 
+	public static final RegistryObject<MobEffect> STONE_SKIN = MOB_EFFECTS.register("stone_skin",
+			() -> new StoneSkinEffect(MobEffectCategory.BENEFICIAL, 0x00000000));
+
 	public static void register(IEventBus eventBus) {
 		MOB_EFFECTS.register(eventBus);
 	}

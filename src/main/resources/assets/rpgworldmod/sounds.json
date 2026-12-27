@@ -1518,7 +1518,7 @@
     "sounds": [
       {
         "type": "event",
-        "name": "block.beehive.exit"
+        "name": "block.sniffer_egg.plop"
       }
     ],
     "subtitle": "subtitles.rpgworldmod.coilcarrot_pull"
@@ -1660,6 +1660,22 @@
   "rpgworldmod.bottomless_stone.stalactite_loop": {
     "sounds": [
       "rpgworldmod:pebble/stalactite"
+    ]
+  },
+  "rpgworldmod.stone_skin.damage": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.stone.break"
+      }
+    ]
+  },
+  "rpgworldmod.stone_skin.break": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.zombie.break_wooden_door"
+      }
     ]
   }
 }

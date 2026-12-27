@@ -32,6 +32,17 @@ public abstract class PlayerRendererMixin {
 
 	@Inject(method = "renderHand", at = @At(value = "TAIL"), cancellable = true)
 	private void renderHandMossiosisCheck(PoseStack pMatrixStack, MultiBufferSource pBuffer, int pCombinedLight, AbstractClientPlayer pPlayer, ModelPart pRendererArm, ModelPart pRendererArmwear, CallbackInfo ci) {
+
+		if (pPlayer.hasEffect(ModEffects.STONE_SKIN.get())) {
+			VertexConsumer ivertexbuilder = pBuffer.getBuffer(RenderType.entityCutoutNoCull(new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/stone_skin_overlay.png")));
+			pRendererArmwear.render(pMatrixStack, ivertexbuilder, pCombinedLight, OverlayTexture.NO_OVERLAY);
+		}
+
+		if (pPlayer.hasEffect(ModEffects.MOSSIOSIS.get())) {
+			VertexConsumer ivertexbuilder = pBuffer.getBuffer(RenderType.entityCutoutNoCull(new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/mossiosis_overlay.png")));
+			pRendererArmwear.render(pMatrixStack, ivertexbuilder, pCombinedLight, OverlayTexture.NO_OVERLAY);
+		}
+
 		if (!pPlayer.isInvisible()) {
 			boolean isNecromancy = pPlayer.isUsingItem() && pPlayer.getUseItem().getItem() instanceof NetherStarScrollItem &&
 					EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), pPlayer.getUseItem()) > 0;
@@ -72,11 +83,6 @@ public abstract class PlayerRendererMixin {
 				VertexConsumer ivertexbuilder = pBuffer.getBuffer(RenderType.energySwirl(texture, 0F, 0F));
 				pRendererArmwear.render(pMatrixStack, ivertexbuilder, pCombinedLight, OverlayTexture.NO_OVERLAY, brightness, brightness, brightness, 1.0F);
 			}
-		}
-
-		if (pPlayer.hasEffect(ModEffects.MOSSIOSIS.get())) {
-			VertexConsumer ivertexbuilder = pBuffer.getBuffer(RenderType.entityCutoutNoCull(new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/mossiosis_overlay.png")));
-			pRendererArmwear.render(pMatrixStack, ivertexbuilder, pCombinedLight, OverlayTexture.NO_OVERLAY);
 		}
 
 		RenderSystem.setShaderColor(1F, 1F, 1F, 1.0F);

@@ -17,7 +17,7 @@ public class ModTags {
 		public static final TagKey<Block> SWEET_FOOD = forgeTag("sweet_food");
 		public static final TagKey<Block> SWEET_FOOD_SNEAK = forgeTag("sweet_food_sneak");
 		public static final TagKey<Block> LIVING_WOOD_LOGS = modTag("living_wood_logs");
-		public static final TagKey<Block> UNEXCHANGEABLE = modTag("unexchangeable");
+		public static final TagKey<Block> UNEXCHANGEABLE = forgeTag("unexchangeable");
 
 		private static TagKey<Block> forgeTag(String name) {
 			return BlockTags.create(new ResourceLocation("forge", name));
@@ -31,6 +31,7 @@ public class ModTags {
 	public static class Entity {
 		public static final TagKey<EntityType<?>> SOULLESS = forgeTag("soulless");
 		public static final TagKey<EntityType<?>> SPINELESS = forgeTag("spineless");
+		public static final TagKey<EntityType<?>> BREAKS_STONE_SKIN = forgeTag("breaks_stone_skin");
 
 		private static TagKey<EntityType<?>> forgeTag(String name) {
 			return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("forge", name));
@@ -52,6 +53,7 @@ public class ModTags {
 		public static final TagKey<Item> LIVING_WOOD_LOGS = modTag("living_wood_logs");
 		public static final TagKey<Item> SWEET_FOOD = forgeTag("sweet_food");
 		public static final TagKey<Item> BOTTOMLESS_STONE_UNFITTABLE = forgeTag("bottomless_stone_unfittable");
+		public static final TagKey<Item> BREAKS_STONE_SKIN = forgeTag("breaks_stone_skin");
 
 		private static TagKey<Item> forgeTag(String name) {
 			return ItemTags.create(new ResourceLocation("forge", name));

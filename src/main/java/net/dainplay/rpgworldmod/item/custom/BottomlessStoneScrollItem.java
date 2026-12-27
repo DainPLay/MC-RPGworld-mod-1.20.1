@@ -37,10 +37,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.BlockItem;
@@ -238,71 +238,10 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 				}
 			}
 		}
-
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), usingItem) > 0) {
-			int healInterval = 10;
-			double searchRadius = 32.0D;
-
-			if (data.nearestCrystalId == null) {
-				List<EndCrystal> crystals = level.getEntitiesOfClass(EndCrystal.class, player.getBoundingBox().inflate(searchRadius));
-				EndCrystal nearest = null;
-				double nearestDistSq = Double.MAX_VALUE;
-				for (EndCrystal c : crystals) {
-					double distSq = c.distanceToSqr(player);
-					if (distSq < nearestDistSq) {
-						nearestDistSq = distSq;
-						nearest = c;
-					}
-				}
-				if (nearest != null) {
-					data.nearestCrystalId = nearest.getUUID();
-					data.wasCrystalAliveLastTick = true;
-				}
-			}
-
-			if (data.nearestCrystalId != null) {
-				Entity crystalEntity = level.getEntity(data.nearestCrystalId);
-				if (crystalEntity instanceof EndCrystal crystal) {
-					double distanceSq = crystal.distanceToSqr(player);
-					if (distanceSq > searchRadius * searchRadius) {
-						data.nearestCrystalId = null;
-						data.wasCrystalAliveLastTick = false;
-					} else {
-						boolean alive = crystal.isAlive();
-
-						if (!alive && data.wasCrystalAliveLastTick) {
-							float damageAmount = 10.0F;
-							player.hurt(level.damageSources().explosion(crystal, null), damageAmount);
-						}
-
-						if (alive) {
-							data.wasCrystalAliveLastTick = true;
-
-							long gameTime = level.getGameTime();
-							if (gameTime - data.lastHealGameTime >= healInterval && player.getHealth() < player.getMaxHealth()) {
-								player.heal(1.0F);
-								ModAdvancements.SPELL_RESTORATION_ENDER_EYE_TRIGGER.trigger(player);
-								data.lastHealGameTime = gameTime;
-							}
-						} else {
-							data.nearestCrystalId = null;
-							data.wasCrystalAliveLastTick = false;
-						}
-					}
-				} else {
-					if (data.wasCrystalAliveLastTick) {
-						player.hurt(level.damageSources().explosion(null, null), 10.0F);
-					}
-					data.nearestCrystalId = null;
-					data.wasCrystalAliveLastTick = false;
-				}
-			}
-		}
 	}
 
 	private static boolean hasAnyEnchantForContinuation(ItemStack stack) {
 		return EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), stack) > 0 ||
-				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), stack) > 0 ||
 				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), stack) > 0 ||
 				EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), stack) > 0;
 	}
@@ -332,8 +271,7 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 	private static boolean isMultiBlockStructure(Block block) {
 		return block instanceof DoorBlock
 				|| block instanceof BedBlock
-				|| block instanceof DoublePlantBlock
-				|| block instanceof net.dainplay.rpgworldmod.block.custom.FireCatcherBlock;
+				|| block instanceof DoublePlantBlock;
 	}
 
 	private static void processChainReactionForPlayer(ServerLevel level, Player player, PlayerUseData data) {
@@ -653,17 +591,6 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 		return new Vec3(topCenter.x, rayEndY - 1.0D, topCenter.z);
 	}
 
-	public static Vec3 computeDestructionSpawnPos(Level level, Player player, Entity target, float height) {
-		if (target == null) return null;
-		Vec3 topCenter = new Vec3(target.getX(), target.getBoundingBox().maxY, target.getZ());
-		return computeDestructionSpawnPosFrom(level, player, topCenter, height);
-	}
-
-	public static float computeDestructionHeight(int ticks) {
-		float height = DESTRUCTION_MIN_HEIGHT + ticks * DESTRUCTION_CHARGE_PER_TICK;
-		return Math.max(DESTRUCTION_MIN_HEIGHT, Math.min(DESTRUCTION_MAX_HEIGHT, height));
-	}
-
 	@Override
 	public PoseStack getUsingPose(ItemStack stack, Player player, PoseStack poseStack, float flip) {
 		if (stack.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0
@@ -675,14 +602,6 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 			poseStack.mulPose(Axis.YP.rotationDegrees(shakeRotY));
 		}
 		if (stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
-			poseStack.mulPose(Axis.ZP.rotationDegrees(flip * 36.0F));
-			poseStack.mulPose(Axis.XP.rotationDegrees(-7.0F));
-			poseStack.mulPose(Axis.YP.rotationDegrees((-(float) Math.PI / 6F)));
-			poseStack.translate(0F, 0.4F, 0F);
-			float shakeRotY = (float) (Math.cos(player.getTicksUsingItem() * 1.5) * 0.3F);
-			poseStack.mulPose(Axis.YP.rotationDegrees(shakeRotY));
-		}
-		if (stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
 			poseStack.mulPose(Axis.ZP.rotationDegrees(flip * 36.0F));
 			poseStack.mulPose(Axis.XP.rotationDegrees(-7.0F));
 			poseStack.mulPose(Axis.YP.rotationDegrees((-(float) Math.PI / 6F)));
@@ -724,9 +643,6 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 			poseStack.translate(flip * 0.05F, 0.05F, -0.31F);
 		}
 		if (stack.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) {
-			poseStack.translate(flip * 0.35F, 0.5F, 0F);
-		}
-		if (stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
 			poseStack.translate(flip * 0.35F, 0.5F, 0F);
 		}
 		if (stack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0) {
@@ -776,11 +692,6 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 						return ACTIVE_USE_POSE;
 					}
 				}
-				if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) {
-					if (entityLiving.isUsingItem() && entityLiving.getUseItemRemainingTicks() > 0 && entityLiving.getUsedItemHand() == hand) {
-						return ACTIVE_USE_POSE;
-					}
-				}
 				if (!itemStack.isEmpty() && itemStack.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0) {
 					if (entityLiving.isUsingItem() && entityLiving.getUseItemRemainingTicks() > 0 && entityLiving.getUsedItemHand() == hand) {
 						return DESTRUCTION_POSE;
@@ -799,7 +710,7 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 	@Override
 	public String getDisplayManaCost(ItemStack item, Player player) {
 		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), item) > 0) {
-			return "20";
+			return "25";
 		}
 		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), item) > 0) {
 			return "10";
@@ -808,7 +719,7 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 			return "20";
 		}
 		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), item) > 0) {
-			return "5";
+			return "40";
 		}
 		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), item) > 0) {
 			return "1";
@@ -822,10 +733,10 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 	@Override
 	public int getManaCost(ItemStack item, Player player) {
 		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.DESTRUCTION.get(), item) > 0) {
-			return 20;
+			return 25;
 		}
 		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), item) > 0) {
-			return 1;
+			return 40;
 		}
 		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), item) > 0) {
 			return 10;
@@ -847,9 +758,6 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 	public Component getManaCostAdditionalLine(ItemStack item) {
 		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ALTERATION.get(), item) > 0) {
 			return Component.translatable("tooltip.rpgworldmod.plus_cost_per_block_destroyed", "1").withStyle(ChatFormatting.BLUE);
-		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), item) > 0) {
-			return Component.translatable("tooltip.rpgworldmod.cost_per_second").withStyle(ChatFormatting.BLUE);
 		}
 		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.CONJURATION.get(), item) > 0) {
 			return Component.translatable("tooltip.rpgworldmod.double_cost_number", "5").withStyle(ChatFormatting.BLUE);
@@ -1228,6 +1136,9 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), itemstack) > 0) {
 				return handleNecromancy(level, player, itemstack);
 			}
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), itemstack) > 0) {
+				return handleRestoration(level, player, itemstack);
+			}
 
 			if (!canUse(player, itemstack)) {
 				return InteractionResultHolder.fail(itemstack);
@@ -1238,8 +1149,6 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 			data.useTicks = 0;
 			data.lastManaTick = 0;
 			data.active = true;
-			data.nearestCrystalId = null;
-			data.wasCrystalAliveLastTick = false;
 
 			startEnchantmentSounds(level, player, itemstack);
 			player.startUsingItem(hand);
@@ -1250,10 +1159,38 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.NECROMANCY.get(), itemstack) > 0) {
 				return InteractionResultHolder.success(itemstack);
 			}
+			if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), itemstack) > 0) {
+				return InteractionResultHolder.success(itemstack);
+			}
 			player.startUsingItem(hand);
 		}
 
 		return InteractionResultHolder.consume(itemstack);
+	}
+
+	private InteractionResultHolder<ItemStack> handleRestoration(Level level, Player player, ItemStack stack) {
+		if (!player.getAbilities().instabuild) {
+			AtomicBoolean fail = new AtomicBoolean(false);
+			player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
+				if (mana.getMana() < getManaCost(stack, player)) {
+					fail.set(true);
+				} else {
+					mana.reduceMana((ServerPlayer) player, getManaCost(stack, player));
+				}
+			});
+			if (fail.get()) return InteractionResultHolder.pass(stack);
+		}
+		player.getCooldowns().addCooldown(this, 15);
+		level.playSound(null, player.blockPosition(),
+				RPGSounds.SPELL_RESTORATION_CAST.get(),
+				SoundSource.PLAYERS, 1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F
+		);
+		player.addEffect(new MobEffectInstance(ModEffects.STONE_SKIN.get(), 1200, 0));
+		player.gameEvent(GameEvent.ENTITY_INTERACT, player);
+		if (player instanceof ServerPlayer serverPlayer) {
+			ModAdvancements.SPELL_RESTORATION_HEART_OF_THE_SEA_TRIGGER.trigger(serverPlayer);
+		}
+		return InteractionResultHolder.success(stack);
 	}
 
 	public boolean hasAnyEnchant(ItemStack stack) {
@@ -1347,11 +1284,6 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 					RPGSounds.SPELL_ALTERATION_START.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
 			player.gameEvent(GameEvent.ENTITY_INTERACT, player);
 		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), stack) > 0) {
-			level.playSound(null, player.getX(), player.getY(), player.getZ(),
-					RPGSounds.SPELL_RESTORATION_START.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-			player.gameEvent(GameEvent.ENTITY_INTERACT, player);
-		}
 		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), stack) > 0) {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(),
 					RPGSounds.SPELL_ILLUSION_START.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -1433,9 +1365,8 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 
 
 		double fallDist = Math.max(1.0D, spawnPos.y - target.getBoundingBox().maxY);
-		float hurtAmount = (float) Math.max(fallDist, 6.0D);
 		stalactite.disableDrop();
-		stalactite.setHurtsEntities(hurtAmount, 40);
+		stalactite.setHurtsEntities((float) fallDist, 40);
 		level.addFreshEntity(stalactite);
 
 		level.playSound(null,
@@ -1473,10 +1404,6 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(),
 					RPGSounds.SPELL_ALTERATION_STOP.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
 		}
-		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.RESTORATION.get(), stack) > 0) {
-			level.playSound(null, player.getX(), player.getY(), player.getZ(),
-					RPGSounds.SPELL_RESTORATION_STOP.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-		}
 		if (EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.ILLUSION.get(), stack) > 0) {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(),
 					RPGSounds.SPELL_ILLUSION_STOP.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -1490,6 +1417,7 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 	@Override
 	public int getUseDuration(ItemStack stack) {
 		if (stack.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0) return 0;
+		if (stack.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) return 0;
 		return 72000;
 	}
 
@@ -1638,9 +1566,6 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 		public final Set<BlockPos> chainReactionVisited = new HashSet<>();
 		private final UUID playerId;
 		public boolean active;
-		public UUID nearestCrystalId;
-		public long lastHealGameTime;
-		public boolean wasCrystalAliveLastTick;
 		public BlockState chainReactionOriginalState;
 		public ItemStack chainReactionStoredTemplate = ItemStack.EMPTY;
 		public int chainReactionManaCost = 1;
@@ -1657,9 +1582,6 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 			this.useTicks = 0;
 			this.lastManaTick = 0;
 			this.active = true;
-			this.nearestCrystalId = null;
-			this.lastHealGameTime = 0;
-			this.wasCrystalAliveLastTick = false;
 		}
 
 		public void tick() {
@@ -1669,9 +1591,9 @@ public class BottomlessStoneScrollItem extends ScrollItem {
 		public boolean shouldConsumeMana(ItemStack item, Level level) {
 			int tick = 4;
 			if (item.getEnchantmentLevel(ModEnchantments.ALTERATION.get()) > 0) tick = 4;
-			if (item.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0) tick = 4;
 			if (item.getEnchantmentLevel(ModEnchantments.ILLUSION.get()) > 0
 					|| item.getEnchantmentLevel(ModEnchantments.NECROMANCY.get()) > 0
+					|| item.getEnchantmentLevel(ModEnchantments.RESTORATION.get()) > 0
 					|| item.getEnchantmentLevel(ModEnchantments.DESTRUCTION.get()) > 0
 					|| item.getEnchantmentLevel(ModEnchantments.CONJURATION.get()) > 0)
 				return false;

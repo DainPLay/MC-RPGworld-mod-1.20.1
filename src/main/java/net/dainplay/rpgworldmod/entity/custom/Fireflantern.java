@@ -71,7 +71,6 @@ public class Fireflantern extends Monster {
 			}
 		}
 
-
 		return level.canSeeSky(blockPos.above()) && checkMonsterSpawnRules(fireflantern, level, type, blockPos, random) && level.isEmptyBlock(blockPos) && (level.dayTime() % 24000) >= 13000 && (level.dayTime() % 24000) < 23000;
 	}
 
@@ -139,8 +138,8 @@ public class Fireflantern extends Monster {
 					if (!(entity instanceof Fireflantern) && !entity.isSpectator() && !level.isClientSide()) {
 						entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 140, 0));
 					}
+					this.setDeltaMovement(this.getDeltaMovement().add(0, 0.4, 0));
 				}
-				this.setDeltaMovement(this.getDeltaMovement().add(0, 0.4, 0));
 			}
 
 			return super.hurt(pSource, pAmount);
@@ -234,11 +233,20 @@ public class Fireflantern extends Monster {
 	@Override
 	public void tick() {
 		super.tick();
-		updateAirBlocksBelow();
 
-		updateFallingBehavior();
-		handleFallDamage();
-		moveEastward();
+		// Единственное изменение: методы, которые пишут в synced-поля
+		// (DATA_IS_FALLING, DATA_AIRBLOCKSBELOW, DATA_FALLSPEED, DATA_SHOULD_FALL,
+		// DATA_IS_LIT) и локальный deltaMovement, теперь выполняются только на
+		// сервере. Клиент просто читает синхронизированные значения (например,
+		// DATA_IS_FALLING в spawnFallingParticles) — никаких расхождений между
+		// серверной и клиентской симуляцией.
+		if (!this.level().isClientSide()) {
+			updateAirBlocksBelow();
+			updateFallingBehavior();
+			handleFallDamage();
+			moveEastward();
+		}
+
 		setYRot(0.0F);
 		setXRot(0.0F);
 		spawnFallingParticles();
@@ -253,7 +261,6 @@ public class Fireflantern extends Monster {
 			double speedX = this.getDeltaMovement().x * 0.1;
 			double speedY = this.getDeltaMovement().y * 0.1;
 			double speedZ = this.getDeltaMovement().z * 0.1;
-
 
 			level.addParticle(ParticleTypes.FLAME, x, y, z, speedX, speedY, speedZ);
 		}
@@ -283,7 +290,6 @@ public class Fireflantern extends Monster {
 		} else {
 			entityData.set(DATA_SHOULD_FALL, false);
 		}
-
 
 		if (entityData.get(DATA_SHOULD_FALL)) {
 			entityData.set(DATA_FALLSPEED, entityData.get(DATA_FALLSPEED) + 0.2F);
@@ -388,7 +394,4 @@ public class Fireflantern extends Monster {
 	public boolean canBeCollidedWith() {
 		return true;
 	}
-
 }
-
-

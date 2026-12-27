@@ -14,6 +14,7 @@ import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.data.tags.DepressionDeathCheck;
 import net.dainplay.rpgworldmod.effect.ModEffects;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
+import net.dainplay.rpgworldmod.entity.projectile.ThrownDrillSpear;
 import net.dainplay.rpgworldmod.entity.projectile.ThrownHurricarrot;
 import net.dainplay.rpgworldmod.item.ModItems;
 import net.dainplay.rpgworldmod.item.custom.BottomlessStoneItem;
@@ -53,6 +54,8 @@ import net.dainplay.rpgworldmod.util.RemoteOpenContainerRegistry;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -85,11 +88,13 @@ import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -104,6 +109,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.VanillaGameEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingBreatheEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
@@ -439,7 +445,79 @@ public class ModEvents {
 	}
 
 	@SubscribeEvent
+	public static void onLivingDamage(LivingDamageEvent event) {
+		if (!event.getEntity().hasEffect(ModEffects.STONE_SKIN.get())) {
+			return;
+		}
+		float originalDamage = event.getAmount();
+		event.setAmount(originalDamage * 0.5f);
+
+		// Воспроизводим звук и партиклы на сервере
+		if (event.getEntity().level() instanceof ServerLevel serverLevel) {
+			LivingEntity entity = event.getEntity();
+			BlockPos pos = entity.blockPosition();
+
+			serverLevel.playSound(
+					null,                     // null — звук слышен всем игрокам
+					pos,                      // позиция
+					RPGSounds.STONE_SKIN_DMG.get(),  // звук разрушения камня
+					SoundSource.PLAYERS,      // категория
+					1.0F,                     // громкость
+					1.0F                      // высота тона
+			);
+		}
+	}
+
+	private static boolean breaksStoneSkin(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return false;
+		}
+
+		if (stack.getItem() instanceof PickaxeItem) {
+			return true;
+		}
+
+		if ((stack.is(ModTags.Items.BREAKS_STONE_SKIN))) {
+			return true;
+		}
+
+		return stack.is(ItemTags.PICKAXES);
+	}
+
+	@SubscribeEvent
 	public static void onLivingHurt(LivingHurtEvent event) {
+		LivingEntity target = event.getEntity();
+
+		if (target.hasEffect(ModEffects.STONE_SKIN.get()) &&
+				((event.getSource().getEntity() instanceof LivingEntity attacker &&
+				(breaksStoneSkin(attacker.getMainHandItem()) || attacker.getType().is(ModTags.Entity.BREAKS_STONE_SKIN) && !attacker.level().isClientSide)) ||
+				(event.getSource().getDirectEntity() instanceof ThrownDrillSpear drillSpear && !drillSpear.level().isClientSide))
+		) {
+			target.removeEffect(ModEffects.STONE_SKIN.get());
+
+			BlockState stoneState = Blocks.STONE.defaultBlockState();
+			BlockParticleOption particle = new BlockParticleOption(ParticleTypes.BLOCK, stoneState);
+
+			if (event.getEntity().level() instanceof ServerLevel serverLevel) {
+				serverLevel.sendParticles(
+						particle,
+						target.getX(), target.getY() + 0.5, target.getZ(), // позиция (центр существа)
+						20,        // количество частиц
+						0.5, 0.5, 0.5, // разброс по осям X, Y, Z
+						0.1        // скорость
+				);
+				BlockPos pos = target.blockPosition();
+
+				serverLevel.playSound(
+						null,                     // null — звук слышен всем игрокам
+						pos,                      // позиция
+						RPGSounds.STONE_SKIN_BREAK.get(),  // звук разрушения камня
+						SoundSource.PLAYERS,      // категория
+						1.0F,                     // громкость
+						1.0F                      // высота тона
+				);
+			}
+		}
 
 		if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow &&
 				arrow.getOwner() instanceof Player shooter &&
@@ -447,7 +525,6 @@ public class ModEvents {
 			CompoundTag arrowTag = arrow.getPersistentData();
 
 			if (arrowTag.hasUUID("BoundPlayer") && arrowTag.getBoolean("LivingWoodArrow")) {
-				LivingEntity target = event.getEntity();
 
 
 				if (target == shooter) {

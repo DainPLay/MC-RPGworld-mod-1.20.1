@@ -205,6 +205,8 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_NETHER_STAR_ITEM;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_NETHER_STAR_SCULK;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_START;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_STOP;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.STONE_SKIN_BREAK;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.STONE_SKIN_DMG;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.TIRE_BOUNCE;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.TIRE_BREAK;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.TIRE_FALL;
@@ -481,6 +483,9 @@ public class ModSounds {
 		BOTTOMLESS_STONE_DESTRUCTION_END = registerSound("rpgworldmod.bottomless_stone.destruction_end");
 		BOTTOMLESS_STONE_DESTRUCTION_LOOP = registerSound("rpgworldmod.bottomless_stone.destruction_loop");
 		BOTTOMLESS_STONE_STALACTITE_LOOP = registerSound("rpgworldmod.bottomless_stone.stalactite_loop");
+
+		STONE_SKIN_DMG = registerSound("rpgworldmod.stone_skin.damage");
+		STONE_SKIN_BREAK = registerSound("rpgworldmod.stone_skin.break");
 	}
 
 	private static RegistryObject<SoundEvent> registerSound(String name) {

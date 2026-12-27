@@ -221,4 +221,6 @@ public class RPGSounds {
 	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_DESTRUCTION_END;
 	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_DESTRUCTION_LOOP;
 	public static RegistryObject<SoundEvent> BOTTOMLESS_STONE_STALACTITE_LOOP;
+	public static RegistryObject<SoundEvent> STONE_SKIN_DMG;
+	public static RegistryObject<SoundEvent> STONE_SKIN_BREAK;
 }
