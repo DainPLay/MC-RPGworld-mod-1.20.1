@@ -33,6 +33,8 @@ public class ModDamageTypes {
 	public static final ResourceKey<DamageType> BITE = create("bite");
 	public static final ResourceKey<DamageType> INACARROT_BITE = create("inacarrot_bite");
 	public static final ResourceKey<DamageType> SUMMONED_STALACTITE = create("summoned_stalactite");
+	public static final ResourceKey<DamageType> PETRIFICATION_BREAK = create("petrification_break");
+	public static final ResourceKey<DamageType> SELF_PETRIFICATION_BREAK = create("self_petrification_break");
 
 	public static ResourceKey<DamageType> create(String name) {
 		return ResourceKey.create(Registries.DAMAGE_TYPE, RPGworldMod.prefix(name));
@@ -71,5 +73,7 @@ public class ModDamageTypes {
 		context.register(BITE, new DamageType("bite", 0.0F));
 		context.register(INACARROT_BITE, new DamageType("inacarrot_bite", 0.0F));
 		context.register(SUMMONED_STALACTITE, new DamageType("summoned_stalactite", 0.0F));
+		context.register(PETRIFICATION_BREAK, new DamageType("petrification_break", 0.0F));
+		context.register(SELF_PETRIFICATION_BREAK, new DamageType("self_petrification_break", 0.0F));
 	}
 }

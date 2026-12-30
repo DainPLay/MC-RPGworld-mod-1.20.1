@@ -13,6 +13,7 @@ import net.dainplay.rpgworldmod.entity.custom.Pebble;
 import net.dainplay.rpgworldmod.item.ModItems;
 import net.dainplay.rpgworldmod.network.PlayerManaProvider;
 import net.dainplay.rpgworldmod.util.ModTags;
+import net.dainplay.rpgworldmod.util.PetrificationBreakHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.LocalPlayer;
@@ -374,6 +375,15 @@ public class DaggerItem extends TieredItem implements Vanishable, RPGtooltip {
 		}
 
 		if (entityHit != null && entityHit.getEntity() instanceof LivingEntity target) {
+			if (PetrificationBreakHandler.isPetrified(target)) {
+				player.resetAttackStrengthTicker();
+				player.swing(hand, true);
+				player.getCooldowns().addCooldown(this, 15);
+				player.stopUsingItem();
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+						SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 1.0F, 1.0F);
+				return;
+			}
 			if (!ForgeHooks.onPlayerAttackTarget(player, target) || !target.isAttackable() || target.skipAttackInteraction(player)) {
 				player.resetAttackStrengthTicker();
 				player.swing(hand, true);

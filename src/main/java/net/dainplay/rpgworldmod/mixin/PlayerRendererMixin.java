@@ -36,6 +36,11 @@ public abstract class PlayerRendererMixin {
 		if (pPlayer.hasEffect(ModEffects.STONE_SKIN.get())) {
 			VertexConsumer ivertexbuilder = pBuffer.getBuffer(RenderType.entityCutoutNoCull(new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/stone_skin_overlay.png")));
 			pRendererArmwear.render(pMatrixStack, ivertexbuilder, pCombinedLight, OverlayTexture.NO_OVERLAY);
+		} else if (pPlayer.hasEffect(ModEffects.PETRIFICATION.get())) {
+			int amp = pPlayer.getEffect(ModEffects.PETRIFICATION.get()).getAmplifier();
+			amp = Math.min(amp + 1, 9);
+			VertexConsumer ivertexbuilder = pBuffer.getBuffer(RenderType.entityCutoutNoCull(new ResourceLocation(RPGworldMod.MOD_ID, "textures/entity/petrification/petrification_" + amp + "_overlay.png")));
+			pRendererArmwear.render(pMatrixStack, ivertexbuilder, pCombinedLight, OverlayTexture.NO_OVERLAY);
 		}
 
 		if (pPlayer.hasEffect(ModEffects.MOSSIOSIS.get())) {

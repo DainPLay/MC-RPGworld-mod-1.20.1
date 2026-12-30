@@ -190,6 +190,7 @@ import static net.dainplay.rpgworldmod.sounds.RPGSounds.SPELL_RESTORATION_STOP;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_BOTTOMLESS_STONE_CAST;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_BOTTOMLESS_STONE_FIRE;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_BOTTOMLESS_STONE_ITEM;
+import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_BOTTOMLESS_STONE_SCULK;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_EMBER_GEM_CAST;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_EMBER_GEM_FIRE;
 import static net.dainplay.rpgworldmod.sounds.RPGSounds.STAFF_ENDER_EYE_CAST;
@@ -446,6 +447,7 @@ public class ModSounds {
 		SPELL_NECROMANCY_NETHER_STAR_PRIMED = registerSound("rpgworldmod.spell.necromancy_nether_star_primed");
 		STAFF_HEART_OF_THE_SEA_SCULK = registerSound("rpgworldmod.staff_heart_of_the_sea.sculk");
 		STAFF_NETHER_STAR_SCULK = registerSound("rpgworldmod.staff_nether_star.sculk");
+		STAFF_BOTTOMLESS_STONE_SCULK = registerSound("rpgworldmod.staff_bottomless_stone.sculk");
 		FRIENDLY_RAVAGER_EQUIP_SADDLE = registerSound("rpgworldmod.friendly_ravager.equip_saddle");
 		FRIENDLY_RAVAGER_UNEQUIP_SADDLE = registerSound("rpgworldmod.friendly_ravager.unequip_saddle");
 		FRIENDLY_RAVAGER_DASH = registerSound("rpgworldmod.friendly_ravager.dash");

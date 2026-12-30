@@ -1,5 +1,6 @@
 package net.dainplay.rpgworldmod.item.custom;
 
+import net.dainplay.rpgworldmod.effect.ModEffects;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.network.ClientSculkStaffCDData;
 import net.dainplay.rpgworldmod.network.ModMessages;
@@ -541,6 +542,24 @@ public class SculkStaffItem extends StaffItem {
 									SoundSource.PLAYERS, 1F, 1.0F
 							);
 							target.addEffect(new MobEffectInstance(MobEffects.WITHER, 200, 0));
+						}
+						break;
+						case BOTTOMLESS_STONE: {
+							target.level().playSound(null,
+									target.getX(), target.getY(), target.getZ(),
+									RPGSounds.STAFF_BOTTOMLESS_STONE_SCULK.get(),
+									SoundSource.PLAYERS, 1F, 1.0F
+							);
+
+							MobEffectInstance existing = target.getEffect(ModEffects.PETRIFICATION.get());
+
+							if (existing != null && existing.getAmplifier() < 8) {
+								int newAmplifier = existing.getAmplifier() + 1;
+								int newDuration = existing.getDuration() + 100;
+								target.addEffect(new MobEffectInstance(ModEffects.PETRIFICATION.get(), newDuration, newAmplifier));
+							} else {
+								target.addEffect(new MobEffectInstance(ModEffects.PETRIFICATION.get(), 100, 0));
+							}
 						}
 						break;
 					}

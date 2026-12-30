@@ -24,6 +24,9 @@ public abstract class CreeperMixin {
 					if (effect.getEffect().equals(ModEffects.MOSQUITOING.get())) {
 						return false;
 					}
+					if (effect.getEffect().equals(ModEffects.PETRIFICATION.get())) {
+						return false;
+					}
 					if (effect.getEffect().equals(ModEffects.MOB_BECKON.get())) {
 						return false;
 					}

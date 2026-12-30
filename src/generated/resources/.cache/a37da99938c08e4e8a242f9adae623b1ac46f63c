@@ -1,13 +1,13 @@
-// 1.20.1	2026-12-23T23:15:06.031521	Tags for minecraft:damage_type mod id rpgworldmod
+// 1.20.1	2026-12-29T22:05:29.5783822	Tags for minecraft:damage_type mod id rpgworldmod
 ff08fab59b861c211655bf27b78a4f5ba96738b0 data/minecraft/tags/damage_type/always_triggers_silverfish.json
 77672e2b1d7e3b2dc01e62cdb5896bed9d0c0d3e data/minecraft/tags/damage_type/avoids_guardian_thorns.json
-1e81538cf4672dd252e0f865856f4baa68a40e56 data/minecraft/tags/damage_type/bypasses_armor.json
-6ba4ae1947749a9d68120a4d4a244ec81a2d6345 data/minecraft/tags/damage_type/bypasses_cooldown.json
-c342e9d28e3068cd03c6a06a9729dd91f337b104 data/minecraft/tags/damage_type/bypasses_effects.json
-8788b3e36143323867bec3fa3c1537f0baed5cd9 data/minecraft/tags/damage_type/bypasses_enchantments.json
+f56cbc0faf11afe02bdd4b06212298b7665ba7b6 data/minecraft/tags/damage_type/bypasses_armor.json
+eae5428a7e0d790aba161544583607da72c3471f data/minecraft/tags/damage_type/bypasses_cooldown.json
+4921da02fa1b8be397e910c3309746c5f9b9bed6 data/minecraft/tags/damage_type/bypasses_effects.json
+1e5978854727297cb572275e08cf62d80cd7b5a2 data/minecraft/tags/damage_type/bypasses_enchantments.json
 422fd9ff6514466ff129ceaf4c17567d299718fc data/minecraft/tags/damage_type/bypasses_invulnerability.json
-c342e9d28e3068cd03c6a06a9729dd91f337b104 data/minecraft/tags/damage_type/bypasses_resistance.json
-c2cf1a5cb7269fba3271f1773c6c95ebb12f7c43 data/minecraft/tags/damage_type/bypasses_shield.json
+4921da02fa1b8be397e910c3309746c5f9b9bed6 data/minecraft/tags/damage_type/bypasses_resistance.json
+3174996ad460b99c7ecb3d9279bd305a630a3572 data/minecraft/tags/damage_type/bypasses_shield.json
 b506bb323f00dc0cc27f726d137d28d68243897c data/minecraft/tags/damage_type/damages_helmet.json
 5ca7958aae909dd9a679a64ae46e89e494e3d05c data/minecraft/tags/damage_type/is_fire.json
 69d1dacd1db48861bda5a7969c92ca37080b9977 data/minecraft/tags/damage_type/is_projectile.json

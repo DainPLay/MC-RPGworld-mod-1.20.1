@@ -6,11 +6,14 @@ import net.dainplay.rpgworldmod.network.MirroringEffectSyncPacket;
 import net.dainplay.rpgworldmod.network.MirroringSeedSyncPacket;
 import net.dainplay.rpgworldmod.network.ModMessages;
 import net.dainplay.rpgworldmod.network.ParanoiaSoundPacket;
+import net.dainplay.rpgworldmod.network.PetrificationEffectSyncPacket;
 import net.dainplay.rpgworldmod.network.SyncEffectPacket;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -37,7 +40,6 @@ public class EffectSyncHandler {
 				));
 			}
 
-
 			if (effect.getEffect() == ModEffects.MIRRORING.get()) {
 				ModMessages.sendToClients(new MirroringEffectSyncPacket(
 						entity.getId(),
@@ -48,6 +50,14 @@ public class EffectSyncHandler {
 				generateAndSyncSeed(entity);
 			}
 
+			if (effect.getEffect() == ModEffects.PETRIFICATION.get()) {
+				ModMessages.sendToClients(new PetrificationEffectSyncPacket(
+						entity.getId(),
+						true,
+						effect.getAmplifier(),
+						effect.getDuration()
+				));
+			}
 
 			if (effect.getEffect() == ModEffects.PARANOIA.get()
 					&& entity instanceof Player player) {
@@ -81,6 +91,22 @@ public class EffectSyncHandler {
 				));
 				entity.getPersistentData().remove(MIRRORING_SEED_KEY);
 			}
+			if (event.getEffect() == ModEffects.PETRIFICATION.get()) {
+				ModMessages.sendToClients(new PetrificationEffectSyncPacket(
+						entity.getId(),
+						false,
+						0,
+						0
+				));
+				if (event.getEntity() instanceof Mob mob) {
+					mob.setNoAi(false);
+					mob.setSilent(false);
+				}
+
+				if (event.getEffectInstance() != null && event.getEffectInstance().getAmplifier() >= 8 && !entity.isDeadOrDying() && entity.level() instanceof ServerLevel serverLevel) {
+					PetrificationBreakHandler.spawnScaledBreakEffects(serverLevel, entity, PetrificationBreakHandler.STONE_STATE);
+				}
+			}
 		}
 	}
 
@@ -106,6 +132,22 @@ public class EffectSyncHandler {
 						0
 				));
 				entity.getPersistentData().remove(MIRRORING_SEED_KEY);
+			}
+			if (effect.getEffect() == ModEffects.PETRIFICATION.get()) {
+				ModMessages.sendToClients(new PetrificationEffectSyncPacket(
+						entity.getId(),
+						false,
+						0,
+						0
+				));
+				if (event.getEntity() instanceof Mob mob) {
+					mob.setNoAi(false);
+					mob.setSilent(false);
+				}
+
+				if (event.getEffectInstance() != null && event.getEffectInstance().getAmplifier() >= 8 && !entity.isDeadOrDying() && entity.level() instanceof ServerLevel serverLevel) {
+					PetrificationBreakHandler.spawnScaledBreakEffects(serverLevel, entity, PetrificationBreakHandler.STONE_STATE);
+				}
 			}
 		}
 	}
@@ -139,6 +181,16 @@ public class EffectSyncHandler {
 					ModMessages.sendToPlayer(new MirroringSeedSyncPacket(target.getId(), seed), serverPlayer);
 				}
 			}
+
+			MobEffectInstance petrification = target.getEffect(ModEffects.PETRIFICATION.get());
+			if (petrification != null) {
+				ModMessages.sendToPlayer(new PetrificationEffectSyncPacket(
+						target.getId(),
+						true,
+						petrification.getAmplifier(),
+						petrification.getDuration()
+				), serverPlayer);
+			}
 		}
 	}
 
@@ -169,6 +221,16 @@ public class EffectSyncHandler {
 					if (seed != 0L) {
 						ModMessages.sendToClients(new MirroringSeedSyncPacket(entity.getId(), seed));
 					}
+				}
+
+				MobEffectInstance petrification = entity.getEffect(ModEffects.PETRIFICATION.get());
+				if (petrification != null) {
+					ModMessages.sendToClients(new PetrificationEffectSyncPacket(
+							entity.getId(),
+							true,
+							petrification.getAmplifier(),
+							petrification.getDuration()
+					));
 				}
 			});
 		}

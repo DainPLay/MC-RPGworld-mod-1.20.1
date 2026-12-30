@@ -359,8 +359,4 @@ public class ModItems {
 	public static void register(IEventBus eventbus) {
 		ITEMS.register(eventbus);
 	}
-
-	private static Item get() {
-		return new DaggerItem(Tiers.WOOD, 0, -2F, new Item.Properties());
-	}
 }

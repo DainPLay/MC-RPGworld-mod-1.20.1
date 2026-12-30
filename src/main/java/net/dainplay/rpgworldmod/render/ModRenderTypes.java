@@ -287,4 +287,29 @@ public class ModRenderTypes extends RenderType {
 		);
 	}
 
+	public static RenderType getOverlay(ResourceLocation mossTexture) {
+		return MOSS_OVERLAY_CACHE.computeIfAbsent(mossTexture, ModRenderTypes::createOverlay);
+	}
+
+	private static RenderType createOverlay(ResourceLocation mossTexture) {
+		return RenderType.create(
+				"moss_overlay_" + mossTexture.getPath(),
+				DefaultVertexFormat.NEW_ENTITY,
+				VertexFormat.Mode.QUADS,
+				256,
+				true,
+				true,
+				RenderType.CompositeState.builder()
+						.setShaderState(RenderStateShard.RENDERTYPE_ENTITY_CUTOUT_SHADER)
+						.setTextureState(new RenderStateShard.TextureStateShard(mossTexture, false, false))
+						.setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
+						.setCullState(RenderStateShard.NO_CULL)
+						.setLightmapState(RenderStateShard.LIGHTMAP)
+						.setOverlayState(RenderStateShard.OVERLAY)
+						.setWriteMaskState(RenderStateShard.COLOR_WRITE)
+						.setDepthTestState(RenderStateShard.EQUAL_DEPTH_TEST)
+						.createCompositeState(true)
+		);
+	}
+
 }

@@ -1392,6 +1392,14 @@
     ],
     "subtitle": "subtitles.rpgworldmod.spell.necromancy_nether_star_primed"
   },
+  "rpgworldmod.staff_bottomless_stone.sculk": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.stone.hit"
+      }
+    ]
+  },
   "rpgworldmod.staff_nether_star.sculk": {
     "sounds": [
       {

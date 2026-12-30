@@ -1,5 +1,7 @@
 package net.dainplay.rpgworldmod.mixin;
 
+import com.mojang.serialization.Codec;
+import net.dainplay.rpgworldmod.effect.ModEffects;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.gui.HealthOverlayEventHandler;
 import net.dainplay.rpgworldmod.gui.ManaOverlayEventHandler;
@@ -8,9 +10,13 @@ import net.dainplay.rpgworldmod.item.custom.DaggerItem;
 import net.dainplay.rpgworldmod.item.custom.PillagerScrollItem;
 import net.dainplay.rpgworldmod.network.ClientMaxManaData;
 import net.dainplay.rpgworldmod.util.BeaconSpellStarMenuHandler;
+import net.dainplay.rpgworldmod.util.PetrificationBreakHandler;
 import net.dainplay.rpgworldmod.util.RecolorWoolMenuHandler;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,6 +27,8 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionUtils;
@@ -28,6 +36,7 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -35,10 +44,25 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
+import java.util.Arrays;
+
 import static net.minecraft.world.item.alchemy.PotionUtils.getMobEffects;
 
 @Mixin(Gui.class)
 public abstract class GuiMixin {
+	@Unique
+	private static final OptionInstance<AttackIndicatorStatus> FORCED_OFF = new OptionInstance<>(
+			"options.attackIndicator",
+			OptionInstance.noTooltip(),
+			OptionInstance.forOptionEnum(),
+			new OptionInstance.Enum<>(
+					Arrays.asList(AttackIndicatorStatus.values()),
+					Codec.INT.xmap(AttackIndicatorStatus::byId, AttackIndicatorStatus::getId)
+			),
+			AttackIndicatorStatus.OFF,
+			v -> {
+			}
+	);
 	@Shadow
 	protected ItemStack lastToolHighlight;
 	@Shadow
@@ -250,5 +274,45 @@ public abstract class GuiMixin {
 			return (float) (dagger.getUseDuration(player.getUseItem()) - player.getUseItemRemainingTicks()) / (float) dagger.getAttackCooldown();
 		}
 		return player.getAttackStrengthScale(0.0F);
+	}
+
+	@Redirect(
+			method = "renderCrosshair",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/Options;attackIndicator()Lnet/minecraft/client/OptionInstance;"
+			)
+	)
+	private OptionInstance<AttackIndicatorStatus> redirectAttackIndicator(Options options) {
+		return mC_RPGworld_mod_1_20_1$shouldHideAttackIndicator() ? FORCED_OFF : options.attackIndicator();
+	}
+
+	@Redirect(
+			method = "renderHotbar",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/Options;attackIndicator()Lnet/minecraft/client/OptionInstance;"
+			)
+	)
+	private OptionInstance<AttackIndicatorStatus> redirectHotbarAttackIndicator(Options options) {
+		return mC_RPGworld_mod_1_20_1$shouldHideAttackIndicator() ? FORCED_OFF : options.attackIndicator();
+	}
+
+	@Unique
+	private boolean mC_RPGworld_mod_1_20_1$shouldHideAttackIndicator() {
+		Player player = Minecraft.getInstance().player;
+		if (player == null) return false;
+
+		boolean usingDagger = (player.isUsingItem() && player.getUseItem().getItem() instanceof DaggerItem dagger
+				&& player.getUseItem().getEnchantmentLevel(ModEnchantments.IMMOLATION.get()) <= 0
+				&& (dagger.getUseDuration(player.getUseItem()) - player.getUseItemRemainingTicks()) < dagger.getAttackCooldown());
+
+		if (usingDagger) return false;
+
+		Entity target = PetrificationBreakHandler.getEntityPlayerIsLookingAt(player);
+		if (!(target instanceof LivingEntity living)) return false;
+
+		MobEffectInstance effect = living.getEffect(ModEffects.PETRIFICATION.get());
+		return effect != null && effect.getAmplifier() >= 8;
 	}
 }

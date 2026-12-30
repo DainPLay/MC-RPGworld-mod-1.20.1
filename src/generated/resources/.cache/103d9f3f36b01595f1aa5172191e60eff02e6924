@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-23T23:15:06.0272325	Registries
+// 1.20.1	2026-12-29T22:05:29.5728575	Registries
 2fc19b562f90757038aeab9cd429fe07704c8b26 data/rpgworldmod/damage_type/bite.json
 121735c6130e035c30f2237589573dcc7be465f7 data/rpgworldmod/damage_type/burr_spike.json
 2dfc7dde2c46eb63bd03f7f21f2674ab09abb923 data/rpgworldmod/damage_type/corrupted_beacon.json
@@ -12,8 +12,10 @@ a24718e2427287074077f6d14bb8c094bd55b056 data/rpgworldmod/damage_type/ent_snap.j
 7940f4b263e22528515169af938702e7b75ca283 data/rpgworldmod/damage_type/mossiosis.json
 f6f58e13c6b8105150d241540d716d0402a41ea8 data/rpgworldmod/damage_type/necrosis.json
 97333d0ce5de4a97bea6feb35b21d5cb08920a58 data/rpgworldmod/damage_type/note_ding.json
+2989071d6a49dd133ee12450ec51dd4dde4fa765 data/rpgworldmod/damage_type/petrification_break.json
 b9baf0d94223d0411603793155bd0a20a44aae2a data/rpgworldmod/damage_type/prismarine_shard.json
 6282cf86d8045b378d73e385ff083698f506afdb data/rpgworldmod/damage_type/scream.json
+b4c252174df6d284100a5be39f5a982671706668 data/rpgworldmod/damage_type/self_petrification_break.json
 d72358ea4a37a59ed948d45092394f3b3fc4712e data/rpgworldmod/damage_type/spiky_ivy.json
 95d1bb400eb21539f196ed5f08d645032c6e9f65 data/rpgworldmod/damage_type/stab.json
 bd9141ecd542177554736e685ae45c5c536b9b60 data/rpgworldmod/damage_type/summoned_stalactite.json

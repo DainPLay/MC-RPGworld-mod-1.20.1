@@ -54,6 +54,9 @@ public class ModEffects {
 	public static final RegistryObject<MobEffect> STONE_SKIN = MOB_EFFECTS.register("stone_skin",
 			() -> new StoneSkinEffect(MobEffectCategory.BENEFICIAL, 0x00000000));
 
+	public static final RegistryObject<MobEffect> PETRIFICATION = MOB_EFFECTS.register("petrification",
+			() -> new PetrificationEffect(MobEffectCategory.HARMFUL, 0x00000000));
+
 	public static void register(IEventBus eventBus) {
 		MOB_EFFECTS.register(eventBus);
 	}

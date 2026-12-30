@@ -1,6 +1,8 @@
 {
   "values": [
     "rpgworldmod:mossiosis",
+    "rpgworldmod:petrification_break",
+    "rpgworldmod:self_petrification_break",
     "rpgworldmod:necrosis"
   ]
 }

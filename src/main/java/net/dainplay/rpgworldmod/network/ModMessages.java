@@ -298,6 +298,24 @@ public class ModMessages {
 				.encoder(S2CRenderAlterationBlocksPacket::toBytes)
 				.consumerMainThread(S2CRenderAlterationBlocksPacket::handle)
 				.add();
+
+		net.messageBuilder(PetrificationEffectSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+				.decoder(PetrificationEffectSyncPacket::new)
+				.encoder(PetrificationEffectSyncPacket::toBytes)
+				.consumerMainThread(PetrificationEffectSyncPacket::handle)
+				.add();
+
+		net.messageBuilder(AttackKeyStatePacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+				.decoder(AttackKeyStatePacket::new)
+				.encoder(AttackKeyStatePacket::toBytes)
+				.consumerMainThread(AttackKeyStatePacket::handle)
+				.add();
+
+		net.messageBuilder(EntityDestroyProgressSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+				.decoder(EntityDestroyProgressSyncPacket::new)
+				.encoder(EntityDestroyProgressSyncPacket::toBytes)
+				.consumerMainThread(EntityDestroyProgressSyncPacket::handle)
+				.add();
 	}
 
 	public static <MSG> void sendToServer(MSG message) {

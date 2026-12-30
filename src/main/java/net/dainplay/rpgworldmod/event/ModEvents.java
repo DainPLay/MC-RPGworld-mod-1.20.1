@@ -47,9 +47,11 @@ import net.dainplay.rpgworldmod.network.SculkStaffCDDataSyncS2CPacket;
 import net.dainplay.rpgworldmod.network.SyncBottomlessStonePacket;
 import net.dainplay.rpgworldmod.network.TotemEffectPacket;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;
+import net.dainplay.rpgworldmod.util.AttackKeyStateHandler;
 import net.dainplay.rpgworldmod.util.BoundEntityHelper;
 import net.dainplay.rpgworldmod.util.EffectSyncHandler;
 import net.dainplay.rpgworldmod.util.ModTags;
+import net.dainplay.rpgworldmod.util.PetrificationBreakHandler;
 import net.dainplay.rpgworldmod.util.RemoteOpenContainerRegistry;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
@@ -296,6 +298,7 @@ public class ModEvents {
 
 	@SubscribeEvent
 	public static void onPlayerJoinWorld(PlayerEvent.PlayerLoggedInEvent event) {
+		AttackKeyStateHandler.setAttackKeyPressed(event.getEntity().getUUID(), false);
 		if (event.getEntity() instanceof ServerPlayer player) {
 			syncToPlayer(player);
 			player.getCapability(PlayerManaProvider.PLAYER_MANA).ifPresent(mana -> {
@@ -490,7 +493,6 @@ public class ModEvents {
 	@SubscribeEvent
 	public static void onLivingHurt(LivingHurtEvent event) {
 		LivingEntity target = event.getEntity();
-
 		if (target.hasEffect(ModEffects.STONE_SKIN.get()) &&
 				((event.getSource().getEntity() instanceof LivingEntity attacker &&
 						(breaksStoneSkin(attacker.getMainHandItem()) || attacker.getType().is(ModTags.Entity.BREAKS_STONE_SKIN) && !attacker.level().isClientSide)) ||
@@ -588,6 +590,10 @@ public class ModEvents {
 	public static void onLivingUpdate(LivingEvent.LivingTickEvent event) {
 		LivingEntity entity = event.getEntity();
 
+		if (entity.isDeadOrDying() && PetrificationBreakHandler.isPetrified(entity)) {
+			entity.removeEffect(ModEffects.PETRIFICATION.get());
+			entity.discard();
+		}
 		if (!entity.level().isClientSide && entity.tickCount % 20 == 0) {
 			CompoundTag tag = entity.getPersistentData();
 			if (tag.hasUUID("BoundPlayer") && tag.getBoolean("LivingWoodBound")) {
@@ -979,6 +985,7 @@ public class ModEvents {
 	@SubscribeEvent
 	public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
 		BottomlessStoneScrollItem.clearPlayerData(event.getEntity().getUUID());
+		AttackKeyStateHandler.clear(event.getEntity().getUUID());
 	}
 
 	@SubscribeEvent

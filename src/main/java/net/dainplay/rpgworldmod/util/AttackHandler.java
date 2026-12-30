@@ -1,6 +1,7 @@
 package net.dainplay.rpgworldmod.util;
 
 import net.dainplay.rpgworldmod.RPGworldMod;
+import net.dainplay.rpgworldmod.damage.ModDamageTypes;
 import net.dainplay.rpgworldmod.data.ModAdvancements;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.item.ModItems;
@@ -27,6 +28,11 @@ import net.minecraftforge.fml.common.Mod;
 public class AttackHandler {
 	@SubscribeEvent
 	public static void onEntityDamage(LivingAttackEvent event) {
+
+		if (PetrificationBreakHandler.isPetrified(event.getEntity()) && event.getSource() != event.getEntity().damageSources().genericKill() && !event.getSource().is(ModDamageTypes.PETRIFICATION_BREAK) && !event.getSource().is(ModDamageTypes.SELF_PETRIFICATION_BREAK)) {
+			event.setCanceled(true);
+			return;
+		}
 		if (event.getSource().getEntity() instanceof LivingEntity attacker && !(attacker instanceof Player)) {
 			if (attacker.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof IgniteOnCritItem item) {
 				LivingEntity target = event.getEntity();

@@ -104,7 +104,7 @@ public class LayerStoneSkin extends RenderLayer {
 
 		ModRenderTypes.ensureRepeatWrap(stoneTex);
 
-		VertexConsumer base = bufferIn.getBuffer(ModRenderTypes.getMossOverlay(stoneTex));
+		VertexConsumer base = bufferIn.getBuffer(ModRenderTypes.getOverlay(stoneTex));
 		VertexConsumer tiled = new TilingVertexConsumer(base, scaleU, scaleV);
 
 		pose.pushPose();

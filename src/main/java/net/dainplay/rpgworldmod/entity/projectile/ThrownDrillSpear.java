@@ -3,11 +3,16 @@ package net.dainplay.rpgworldmod.entity.projectile;
 import net.dainplay.rpgworldmod.block.custom.LivingWoodLogBlock;
 import net.dainplay.rpgworldmod.block.custom.RieLeavesBlock;
 import net.dainplay.rpgworldmod.block.entity.custom.EntFaceBlockEntity;
+import net.dainplay.rpgworldmod.damage.ModDamageTypes;
 import net.dainplay.rpgworldmod.enchantment.ModEnchantments;
 import net.dainplay.rpgworldmod.entity.ModEntities;
 import net.dainplay.rpgworldmod.item.ModItems;
 import net.dainplay.rpgworldmod.sounds.RPGSounds;
+import net.dainplay.rpgworldmod.util.ArmorPiercingDamageSource;
+import net.dainplay.rpgworldmod.util.PetrificationBreakHandler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -30,6 +35,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -42,11 +48,19 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 public class ThrownDrillSpear extends AbstractArrow {
 	private static final EntityDataAccessor<Byte> ID_LOYALTY = SynchedEntityData.defineId(ThrownDrillSpear.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Boolean> ID_FOIL = SynchedEntityData.defineId(ThrownDrillSpear.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Float> ID_POWER = SynchedEntityData.defineId(ThrownDrillSpear.class, EntityDataSerializers.FLOAT);
+	private static final BlockState STONE_STATE = Blocks.STONE.defaultBlockState();
+	private static final double BREAK_CELL_SIZE = 0.25D;
+	private static final int MAX_GRID_PARTICLES = 100;
+	private static final double PARTICLE_SPEED = 0.15D;
+	private static final double CELL_SIZE_STEP = 1.1D;
+	private static final int MAX_CELL_SIZE_ITERATIONS = 50;
 	public int clientSideReturnTridentTickCount;
 	private ItemStack drillSpearItem = new ItemStack(ModItems.DRILL_SPEAR.get());
 	private boolean dealtDamage;
@@ -65,6 +79,48 @@ public class ThrownDrillSpear extends AbstractArrow {
 			this.entityData.set(ID_POWER, 1F + 1.5F * (EnchantmentHelper.getEnchantments(pStack).get(Enchantments.BLOCK_EFFICIENCY)));
 	}
 
+	private static void spawnScaledBreakParticles(ServerLevel level, LivingEntity target, BlockState state) {
+		AABB box = target.getBoundingBox();
+		double w = box.getXsize();
+		double h = box.getYsize();
+		double d = box.getZsize();
+		double volume = w * h * d;
+
+		double cellSize = Math.max(BREAK_CELL_SIZE, Math.cbrt(volume / MAX_GRID_PARTICLES));
+
+		int nx = Math.max(2, Mth.ceil(w / cellSize));
+		int ny = Math.max(2, Mth.ceil(h / cellSize));
+		int nz = Math.max(2, Mth.ceil(d / cellSize));
+		int total = nx * ny * nz;
+
+		int iter = 0;
+		while (total > MAX_GRID_PARTICLES && iter++ < MAX_CELL_SIZE_ITERATIONS) {
+			cellSize *= CELL_SIZE_STEP;
+			nx = Math.max(2, Mth.ceil(w / cellSize));
+			ny = Math.max(2, Mth.ceil(h / cellSize));
+			nz = Math.max(2, Mth.ceil(d / cellSize));
+			total = nx * ny * nz;
+		}
+
+		BlockParticleOption option = new BlockParticleOption(ParticleTypes.BLOCK, state);
+
+		for (int ix = 0; ix < nx; ix++) {
+			for (int iy = 0; iy < ny; iy++) {
+				for (int iz = 0; iz < nz; iz++) {
+					double fx = (ix + 0.5D) / nx;
+					double fy = (iy + 0.5D) / ny;
+					double fz = (iz + 0.5D) / nz;
+
+					double px = box.minX + fx * w;
+					double py = box.minY + fy * h;
+					double pz = box.minZ + fz * d;
+
+					level.sendParticles(option, px, py, pz, 1, 0.0D, 0.0D, 0.0D, PARTICLE_SPEED);
+				}
+			}
+		}
+	}
+
 	protected void defineSynchedData() {
 		super.defineSynchedData();
 		this.entityData.define(ID_LOYALTY, (byte) 0);
@@ -72,11 +128,16 @@ public class ThrownDrillSpear extends AbstractArrow {
 		this.entityData.define(ID_POWER, 0F);
 	}
 
-
 	private void checkCollision() {
 		HitResult hitresult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
 		if (hitresult.getType() == HitResult.Type.MISS || !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, hitresult))
 			this.onHit(hitresult);
+	}
+
+	@Override
+	protected boolean canHitEntity(Entity pTarget) {
+		if (!super.canHitEntity(pTarget)) return false;
+		return !(pTarget instanceof LivingEntity living) || !PetrificationBreakHandler.isPetrified(living);
 	}
 
 	public void tick() {
@@ -89,6 +150,7 @@ public class ThrownDrillSpear extends AbstractArrow {
 			int samples = Math.max(1, Mth.ceil(distance / 0.25D));
 
 			java.util.Set<BlockPos> visited = new java.util.HashSet<>();
+			java.util.Set<UUID> visitedEntities = new java.util.HashSet<>();
 
 			for (int i = 0; i <= samples; i++) {
 				double t = (double) i / (double) samples;
@@ -101,6 +163,7 @@ public class ThrownDrillSpear extends AbstractArrow {
 						x + radius, y + radius, z + radius
 				);
 
+
 				for (BlockPos pos : BlockPos.betweenClosed(
 						Mth.floor(sampleBox.minX), Mth.floor(sampleBox.minY), Mth.floor(sampleBox.minZ),
 						Mth.floor(sampleBox.maxX), Mth.floor(sampleBox.maxY), Mth.floor(sampleBox.maxZ))) {
@@ -108,6 +171,14 @@ public class ThrownDrillSpear extends AbstractArrow {
 					if (visited.add(pos.immutable())) {
 						this.processBlock(pos);
 					}
+				}
+
+
+				for (LivingEntity living : this.level().getEntitiesOfClass(
+						LivingEntity.class,
+						sampleBox.inflate(1.0D),
+						e -> !e.isSpectator() && e.isAlive() && e.isPickable())) {
+					this.processEntity(living, visitedEntities);
 				}
 
 				if (this.entityData.get(ID_POWER) <= 0F) break;
@@ -143,6 +214,44 @@ public class ThrownDrillSpear extends AbstractArrow {
 		}
 
 		super.tick();
+	}
+
+	private void processEntity(LivingEntity entity, Set<UUID> visited) {
+		if (!visited.add(entity.getUUID())) return;
+
+		Level level = this.level();
+
+
+		if (entity.isSpectator()) return;
+		if (entity instanceof Player player && player.getAbilities().instabuild) return;
+
+
+		if (!PetrificationBreakHandler.isPetrified(entity)) return;
+
+
+		if (level.isClientSide()) return;
+
+		if (!(level instanceof ServerLevel serverLevel)) return;
+
+		float reduction = STONE_STATE.getBlock().defaultDestroyTime();
+
+
+		spawnScaledBreakParticles(serverLevel, entity, STONE_STATE);
+
+
+		entity.invulnerableTime = 0;
+		DamageSource baseSource = ModDamageTypes.getEntityDamageSource(entity.level(), ModDamageTypes.PETRIFICATION_BREAK, this.getOwner());
+		DamageSource deathSource = new ArmorPiercingDamageSource(baseSource);
+		entity.hurt(deathSource, Float.MAX_VALUE);
+		if (entity.isAlive() && !(entity instanceof Player lplayer && lplayer.getAbilities().instabuild)) {
+			entity.kill();
+		}
+
+
+		this.entityData.set(ID_POWER, this.entityData.get(ID_POWER) - reduction);
+
+
+		this.playSound(RPGSounds.DRILL.get(), 0.5F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
 	}
 
 	private void processBlock(BlockPos pos) {
@@ -254,12 +363,10 @@ public class ThrownDrillSpear extends AbstractArrow {
 		return this.entityData.get(ID_FOIL);
 	}
 
-
 	@Nullable
 	protected EntityHitResult findHitEntity(Vec3 pStartVec, Vec3 pEndVec) {
 		return this.dealtDamage ? null : super.findHitEntity(pStartVec, pEndVec);
 	}
-
 
 	protected void onHitEntity(EntityHitResult pResult) {
 		Entity entity = pResult.getEntity();
@@ -294,19 +401,15 @@ public class ThrownDrillSpear extends AbstractArrow {
 		return super.tryPickup(pPlayer) || this.isNoPhysics() && this.ownedBy(pPlayer) && pPlayer.getInventory().add(this.getPickupItem());
 	}
 
-
 	protected SoundEvent getDefaultHitGroundSoundEvent() {
 		return RPGSounds.DRILL_SPEAR_HIT_GROUND.get();
 	}
-
 
 	public void playerTouch(Player pEntity) {
 		if (this.ownedBy(pEntity) || this.getOwner() == null) {
 			super.playerTouch(pEntity);
 		}
-
 	}
-
 
 	public void readAdditionalSaveData(CompoundTag pCompound) {
 		super.readAdditionalSaveData(pCompound);
@@ -329,7 +432,6 @@ public class ThrownDrillSpear extends AbstractArrow {
 		if (this.pickup != AbstractArrow.Pickup.ALLOWED || i <= 0) {
 			super.tickDespawn();
 		}
-
 	}
 
 	protected float getWaterInertia() {

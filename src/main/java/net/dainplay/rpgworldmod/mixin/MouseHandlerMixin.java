@@ -258,6 +258,14 @@ public class MouseHandlerMixin {
 			return;
 		}
 
+		if (player.hasEffect(ModEffects.PETRIFICATION.get()) && !player.isCreative() && !player.isSpectator() &&
+				player.getEffect(ModEffects.PETRIFICATION.get()).getAmplifier() >= 8) {
+			this.accumulatedDX = this.frozenAccumulatedDX;
+			this.accumulatedDY = this.frozenAccumulatedDY;
+			ci.cancel();
+			return;
+		}
+
 		BlockPos targetPos = ClientEntPositionData.get();
 		if (targetPos != null) {
 			Vec3 targetVec = new Vec3(ClientEntPositionData.getX(), ClientEntPositionData.getY(), ClientEntPositionData.getZ());

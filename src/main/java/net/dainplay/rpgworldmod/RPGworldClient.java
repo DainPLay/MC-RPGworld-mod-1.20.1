@@ -10,6 +10,7 @@ import net.dainplay.rpgworldmod.entity.client.render.CurioRenderers;
 import net.dainplay.rpgworldmod.entity.client.render.SkirtArmorLayer;
 import net.dainplay.rpgworldmod.event.ClientModEvents;
 import net.dainplay.rpgworldmod.fluid.ModFluids;
+import net.dainplay.rpgworldmod.gui.ChargesHotbarOverlayEventHandler;
 import net.dainplay.rpgworldmod.gui.ChargesOverlayEventHandler;
 import net.dainplay.rpgworldmod.gui.HealthOverlayEventHandler;
 import net.dainplay.rpgworldmod.gui.ManaOverlayEventHandler;
@@ -74,6 +75,7 @@ public class RPGworldClient {
 		event.registerAbove(VanillaGuiOverlay.PLAYER_HEALTH.id(), RPGworldMod.MOD_ID + "_hearts_overlay", new HealthOverlayEventHandler());
 		event.registerAbove(VanillaGuiOverlay.FOOD_LEVEL.id(), RPGworldMod.MOD_ID + "_mana_overlay", new ManaOverlayEventHandler());
 		event.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), RPGworldMod.MOD_ID + "_crosshair_overlay", new ChargesOverlayEventHandler());
+		event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), RPGworldMod.MOD_ID + "_hotbar_overlay", new ChargesHotbarOverlayEventHandler());
 	}
 
 	@SubscribeEvent
